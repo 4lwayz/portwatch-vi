@@ -241,7 +241,7 @@ html:not([lang="en"]) .nav-links a { padding-inline: 9px; }
 .join-fx svg { fill: #fff; }
 .join-fx:hover { border-color: #fff; box-shadow: 0 10px 30px rgba(70, 65, 217, .7); }
 .show-trmnl { gap: 9px; padding-right: 15px; border-color: rgba(255, 255, 255, .4); background: rgba(13, 17, 23, .72); }
-.show-trmnl svg { padding: 4px; fill: #fff; }
+.show-trmnl svg { padding: 3px; fill: #fff; }
 .show-trmnl:hover { border-color: #F8654B; box-shadow: 0 6px 22px rgba(248, 101, 75, .4); }
 .follow-x:hover, .star-gh:hover, .join-fx:hover, .show-trmnl:hover { transform: translateY(-2px); }
 .follow-x:active, .star-gh:active, .join-fx:active, .show-trmnl:active { transform: none; }
