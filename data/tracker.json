@@ -857,6 +857,56 @@
   ],
   "efforts": [
     {
+      "id": "strix-halo",
+      "name": "Strix Halo",
+      "repo": null,
+      "basedOn": [
+        "avatarmanz",
+        "marvis"
+      ],
+      "evidence": "Videos shared by the author",
+      "byline": "Private code \u00b7 built on AvatarManz's public VIctory fork",
+      "proof": {
+        "label": "Watch on Streamable",
+        "url": "https://streamable.com/mzeh4v"
+      },
+      "tier": "tracked",
+      "gpu": [
+        "AMD"
+      ],
+      "approach": "Compatibility layer",
+      "target": "GTA VI only",
+      "summary": "A private build on AvatarManz's public VIctory fork, on Strix Halo (Ryzen AI Max+ 395, Radeon 8060S, 128 GB unified memory). Open world playable with full graphics: up to 32 fps in game, 60 in cutscenes, with frame generation.",
+      "highlights": [
+        "Platform: AMD Ryzen AI Max+ 395, 16 cores, Radeon 8060S (RDNA 3.5), 128 GB LPDDR5X-8000 unified memory, Windows 11 x64",
+        "Up to 32 fps in game and 60 in cutscenes, with FSR 3 frame generation (about 16-20 frames rendered)",
+        "The open world renders close to the retail game: lighting, textures, people, vehicles, vegetation, water, sky",
+        "Sessions of 1h+ without a crash; sound works; saves load and store"
+      ],
+      "blockers": [
+        "Frame generation shows about twice the rendered rate: 16-20 frames are rendered, the rest are interpolated",
+        "Self-measured on one Strix Halo APU; the code is private, so nobody outside can reproduce it",
+        "Early in the story (prologue); trees flicker outdoors and ray-traced light in the shade still stands in"
+      ],
+      "provenOn": null,
+      "gta": {
+        "loads": 1,
+        "boots": 1,
+        "menu": 1,
+        "world": 1,
+        "playable": 1,
+        "story": 0.1,
+        "render": 0.85,
+        "fps": 32,
+        "stability": 0.7
+      },
+      "verification": "self-reported",
+      "stats": {},
+      "assessedAt": "2026-11-28",
+      "assessedBy": "manual",
+      "claims": []
+    },
+    {
       "id": "kelvaroq",
       "name": "Kelvaroq",
       "repo": "stellarr-studio/kelvaroq",
@@ -8717,6 +8767,11 @@
     }
   ],
   "changes": [
+    {
+      "date": "2026-11-28",
+      "kind": "up",
+      "text": "Strix Halo (private build): up to 32 fps in game and 60 in cutscenes with frame generation (self-reported)."
+    },
     {
       "date": "2026-11-28",
       "kind": "new",
