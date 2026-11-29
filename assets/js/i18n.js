@@ -1,4 +1,4 @@
-// Interface translations for the public pages (index.html, board.html).
+// Interface translations for the public tracker and news pages.
 // UI strings live in assets/i18n/<code>.json; en.json is the fallback for any key a language lacks.
 // Tracker data (project summaries, news, changes) stays in English, so the scout needs no changes.
 // Milestone, groundwork and stability names come from scoring.js in English and are translated under
@@ -8,6 +8,7 @@ export const LANGS = [
   { code: 'en', name: 'English', short: 'EN' },
   { code: 'pt-BR', name: 'Português (Brasil)', short: 'PT' },
   { code: 'es', name: 'Español', short: 'ES' },
+  { code: 'zh-CN', name: '简体中文', short: '简中' },
 ];
 const KEY = 'pw-lang';
 const CODES = LANGS.map((l) => l.code);
@@ -32,6 +33,7 @@ export function pickLang() {
     const low = String(l).toLowerCase();
     if (low.startsWith('pt')) return 'pt-BR';
     if (low.startsWith('es')) return 'es';
+    if (low === 'zh' || low.startsWith('zh-')) return 'zh-CN';
     if (low.startsWith('en')) return 'en';
   }
   return 'en';
@@ -81,11 +83,15 @@ export function tn(key, n, vars) {
 // Static markup: data-i18n="key" sets the text; data-i18n-attr="title:key;aria-label:key2" sets attributes.
 // Translations are always inserted as text, never as HTML.
 export function applyStatic(root = document) {
-  for (const el of root.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of root.querySelectorAll('[data-i18n]')) {
+    const text = dict[el.dataset.i18n] ?? en[el.dataset.i18n];
+    if (typeof text === 'string') el.textContent = text;
+  }
   for (const el of root.querySelectorAll('[data-i18n-attr]')) {
     for (const pair of el.dataset.i18nAttr.split(';')) {
       const [attr, key] = pair.split(':').map((s) => s.trim());
-      if (attr && key) el.setAttribute(attr, t(key));
+      const text = dict[key] ?? en[key];
+      if (attr && typeof text === 'string') el.setAttribute(attr, text);
     }
   }
 }
