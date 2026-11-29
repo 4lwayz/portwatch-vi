@@ -202,7 +202,7 @@ async function me(req, env) {
   });
 }
 
-async function saveRig(req, env, user) {
+async function saveRig(req, env, user, ctx) {
   const b = await req.json().catch(() => ({}));
   if (b.delete) {
     const used = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE rig_id = ?').bind(b.delete).first();
@@ -228,7 +228,9 @@ async function saveRig(req, env, user) {
   await env.LAB_DB.prepare(`INSERT INTO rigs (user_id, label, gpu, gpu_vram, cpu, ram, os, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(user_id, label) DO UPDATE SET gpu = excluded.gpu, gpu_vram = excluded.gpu_vram, cpu = excluded.cpu, ram = excluded.ram, os = excluded.os`)
     .bind(user.id, label, gpu.name, gpu.vram, cpu.name, ram, ['Windows 11', 'Windows 10', 'Linux'].includes(b.os) ? b.os : 'Other', Date.now()).run();
-  return json({ ok: true, level: (await relevel(env, user.id))?.level });
+  // With ctx, a level change (saving a first PC makes a Tester) sends the Fluxer role straight away
+  // instead of waiting for the bot's or the scoring run's pass over the queue.
+  return json({ ok: true, level: (await relevel(env, user.id, ctx))?.level });
 }
 
 async function builds(req, env) {
@@ -444,7 +446,7 @@ export async function onRequest(context) {
       if (badOrigin(req, env)) return fail(403, 'Forms must be sent from the Lab page.');
       const user = await currentUser(req, env);
       if (!user) return fail(401, 'Sign in with Fluxer first.');
-      if (path === 'rig') return saveRig(req, env, user);
+      if (path === 'rig') return saveRig(req, env, user, context);
       if (path === 'report') return submitReport(req, env, user, context);
       if (path === 'nominate') return nominate(req, env, user, context);
       if (path === 'endorse') return endorse(req, env, user, context);
