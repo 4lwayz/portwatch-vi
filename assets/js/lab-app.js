@@ -1,7 +1,7 @@
 // PortWatch Lab page (lab/index.html): builds being tested, the report form, specs, nominations, profile.
 // Talks to functions/api/lab (same site) and reads the trial scores from data/community.json.
 import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
-import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, checkReport } from './lab-engine.js';
+import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, checkReport } from './lab-engine.js';
 import { openStats, statsOpenFor, closeStats } from './lab-stats.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -157,6 +157,7 @@ function renderReportForm() {
   $('#report-body').disabled = !f.native1440.checked;
   f.build.innerHTML = state.builds.filter((b) => b.status === 'testing').map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('') || '<option value="">Nothing open for testing</option>';
   f.rig.innerHTML = (state.me?.rigs || []).map((r) => `<option value="${r.id}">${esc(r.label)}: ${esc(r.gpu)}, ${esc(r.cpu)}, ${r.ram} GB</option>`).join('') || '<option value="">Add your PC first</option>';
+  $('#upscaler').innerHTML = Object.entries(UPSCALERS).map(([k, l]) => `<label><input type="radio" name="upscaler" value="${k}" required> ${esc(l)}</label>`).join('');
   $('#rt').innerHTML = Object.entries(RT_CHOICES).map(([k, l]) => `<label><input type="radio" name="rt" value="${k}" required> <span><b>${k === 'on' ? 'On' : 'Off'}</b>: ${esc(l.replace(/^(On|Off)[.,]? ?/, ''))}</span></label>`).join('');
   $('#reached').innerHTML = LADDER.map((k) => `<label><input type="radio" name="reached" value="${k}" required> ${esc(LADDER_LABELS[k])}</label>`).join('');
   $('#picture').innerHTML = PICTURE_STEPS.map((s) => `<label><input type="radio" name="picture" value="${s.v}"> ${esc(s.label)}</label>`).join('');
@@ -182,7 +183,7 @@ function renderReportForm() {
     ev.preventDefault();
     const num = (el) => (el.value === '' ? null : Number(el.value));
     const body = {
-      native1440: f.native1440.checked, upscaler: 'none', frameGen: 'none', rt: f.rt.value || null,
+      native1440: f.native1440.checked, upscaler: f.upscaler.value || null, frameGen: 'none', rt: f.rt.value || null,
       build: f.build.value, rig: Number(f.rig.value), version: f.version.value,
       reached: f.reached.value, minutes: num(f.minutes), crashes: num(f.crashes),
       fps: { avg: num(f.fpsAvg), low: num(f.fpsLow), max: num(f.fpsMax) },

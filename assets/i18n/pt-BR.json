@@ -84,7 +84,7 @@
   "lab.builds_one": "{n} versão com nota",
   "lab.builds_other": "{n} versões com nota",
   "lab.empty": "Coletando dados. Uma versão ganha nota aqui quando testadores suficientes a avaliam.",
-  "lab.rule": "1440p nativo · sem upscaling · sem geração de quadros",
+  "lab.rule": "1440p com upscaling para 4K · sem geração de quadros",
   "lab.note": "Em teste antes de poder substituir a barra principal.",
   "lab.join": "Testar uma versão",
   "lab.barLabel": "Nota experimental do PortWatch Lab",

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PortWatch Lab: test GTA VI PC builds and score them together</title>
-  <meta name="description" content="Community testing for GTA VI PC builds: report how a build runs on your PC at 1440p native, and the Lab works out a fair score from everyone's reports.">
+  <meta name="description" content="Community testing for GTA VI PC builds: report how a build runs on your PC at 1440p upscaled to 4K, and the Lab works out a fair score from everyone's reports.">
   <link rel="canonical" href="https://portwatch-vi.xyz/lab/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/lab.css">
@@ -34,9 +34,9 @@
   <section id="view-report" class="view hidden">
     <h1>Report a test</h1>
     <div class="notice danger" id="rule-box">
-      <h3 style="margin-top:0">The one rule: 1440p native, nothing added</h3>
+      <h3 style="margin-top:0">The one rule: 1440p upscaled to 4K, no frame generation</h3>
       <p id="rule-text"></p>
-      <p class="small muted" style="margin-bottom:0">That's how the Xbox Series X renders the game, so every report compares like with like. Reports with upscaling or frame generation are refused, and hidden ones show up: they make a card look 1.5 to 3 times faster than every other card like it, and that tester's reports stop counting.</p>
+      <p class="small muted" style="margin-bottom:0">Everyone renders at 1440p and outputs 4K, so every report compares like with like. Reports with frame generation are refused, and hidden frame generation or a lower upscaling preset shows up: it makes a card look 1.5 to 3 times faster than every other card like it, and that tester's reports stop counting.</p>
     </div>
     <form id="report-form" novalidate>
       <div class="choices"><label><input type="checkbox" name="native1440" required> <b>I followed the rule above for this whole test.</b> The form unlocks once this is ticked.</label></div>
@@ -47,6 +47,8 @@
           <label>PC <select name="rig" required></select><small><a href="#specs">Add or change a PC</a></small></label>
           <label>Version <input name="version" maxlength="60" placeholder="commit or release, e.g. a1b2c3d"><small>Optional, helps when a build changes fast</small></label>
         </div>
+        <h3>Upscaler, from 1440p to 4K</h3>
+        <div class="choices" id="upscaler"></div>
         <h3>Ray tracing</h3>
         <div class="choices" id="rt"></div>
         <p class="small muted">Either is fine. On and off are scored separately and never averaged together; a build shows whichever scores higher, labelled. Only ray tracing on can reach full parity with the Series X.</p>
@@ -68,7 +70,7 @@
           <label>Frame-time log (optional, counts 4×) <input name="log" type="file" accept=".csv,.json,.txt"><small>PresentMon, CapFrameX or OCAT, at least a minute of play. It's read in your browser; only the numbers are sent.</small></label>
           <p id="log-out" class="small"></p>
 
-          <h3>Memory, at 1440p native</h3>
+          <h3>Memory, at 1440p upscaled to 4K</h3>
           <div class="row">
             <label>Video memory used (GB) <input name="vramUsed" type="number" step="0.1" min="0" max="48"></label>
             <label>RAM used by the game (GB) <input name="ramUsed" type="number" step="0.5" min="0" max="256"></label>
@@ -85,7 +87,7 @@
         </div>
 
         <h3>Evidence (optional, makes your report count more)</h3>
-        <label>Link to your screenshot in #evidence <input name="screenshot" placeholder="right-click your message → Copy message link"><small>A 2560×1440 screenshot in the world with your fps overlay showing. It backs your report up.</small></label>
+        <label>Link to your screenshot in #evidence <input name="screenshot" placeholder="right-click your message → Copy message link"><small>A 4K (3840×2160) screenshot in the world with your fps overlay showing. It backs your report up.</small></label>
         <label>Anything else <textarea name="note" rows="2" maxlength="500"></textarea></label>
         <ul class="issues" id="report-issues"></ul>
         <p><button class="btn primary" type="submit">Send report</button></p>

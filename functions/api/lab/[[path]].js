@@ -241,7 +241,8 @@ async function builds(req, env) {
   return json({ builds: rows.results || [], endorsementsNeeded: ENDORSEMENTS_NEEDED }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 
-// Checks a screenshot posted in #evidence: the tester's own message, with an image at 2560×1440, posted
+// Checks a screenshot posted in #evidence: the tester's own message, with a 4K image (3840×2160, the
+// output of the 1440p-upscaled-to-4K rule), posted
 // while the build was being tested, and not used for another report.
 async function checkScreenshot(env, link, user, build, key) {
   const ids = String(link || '').match(/(\d{5,30})\/(\d{5,30})\/?(?:[?#].*)?$/);
@@ -255,7 +256,7 @@ async function checkScreenshot(env, link, user, build, key) {
   if (String(msg.body?.author?.id) !== user.id) return { ok: false, why: 'That screenshot was posted by someone else.' };
   const img = (msg.body?.attachments || []).find((a) => /^image\//.test(a.content_type || '') || /\.(png|jpe?g|webp)$/i.test(a.filename || ''));
   if (!img) return { ok: false, why: 'That message has no screenshot attached.' };
-  if (img.width && img.height && !(img.width === 2560 && img.height === 1440)) return { ok: false, why: `The screenshot is ${img.width}×${img.height}. Take it in the game at 2560×1440.` };
+  if (img.width && img.height && !(img.width === 3840 && img.height === 2160)) return { ok: false, why: `The screenshot is ${img.width}×${img.height}. Take it in the game at the 4K output, 3840×2160.` };
   const at = Date.parse(msg.body?.timestamp || '') || 0;
   if (build.testing_at && at && at < build.testing_at - DAY) return { ok: false, why: 'That screenshot is older than this build\'s testing round.' };
   return { ok: true, messageId };
@@ -353,7 +354,7 @@ async function endorse(req, env, user, ctx) {
   if ((sum?.pts || 0) >= ENDORSEMENTS_NEEDED) {
     status = 'testing';
     await env.LAB_DB.prepare("UPDATE builds SET status = 'testing', testing_at = ? WHERE id = ?").bind(Date.now(), build.id).run();
-    ctx.waitUntil(webhook(env.LAB_WEBHOOK_TESTING, `🧪 **${build.name}** is open for testing. Remember: 1440p native, no upscaling, no frame generation. Report at <https://portwatch-vi.xyz/lab/#report/${build.id}>`));
+    ctx.waitUntil(webhook(env.LAB_WEBHOOK_TESTING, `🧪 **${build.name}** is open for testing. Remember: 1440p upscaled to 4K, no frame generation. Report at <https://portwatch-vi.xyz/lab/#report/${build.id}>`));
   }
   return json({ ok: true, points: sum?.pts || 0, needed: ENDORSEMENTS_NEEDED, status });
 }

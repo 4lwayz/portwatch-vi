@@ -84,7 +84,7 @@
   "lab.builds_one": "{n} build scored",
   "lab.builds_other": "{n} builds scored",
   "lab.empty": "Collecting data. A build gets a score here once enough testers have reported it.",
-  "lab.rule": "1440p native · no upscaling · no frame generation",
+  "lab.rule": "1440p upscaled to 4K · no frame generation",
   "lab.note": "Being tested before it can replace the main bar.",
   "lab.join": "Test a build",
   "lab.barLabel": "PortWatch Lab experimental score",

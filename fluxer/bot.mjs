@@ -5,7 +5,7 @@
 // What it does:
 //  - Welcomes new members by DM with the way in: log in at the Lab, add your PC, test.
 //  - Answers !report, !specs, !nominate, !me, !builds, !rule and !help (Fluxer has no slash commands yet).
-//  - Keeps #evidence to screenshots, and reacts ✅ to a 2560×1440 image or ❌ to any other size.
+//  - Keeps #evidence to screenshots, and reacts ✅ to a 4K (3840×2160) image or ❌ to any other size.
 //  - Deletes download links, file-host links, invites to other servers and executables or archives,
 //    because Fluxer has no automod. Three strikes in a day mean a one-hour timeout.
 //  - Every two minutes, asks the Lab API to send queued role changes (levels → roles).
@@ -30,7 +30,7 @@ const GUILD = env.FLUXER_GUILD_ID;
 const STAFF = new Set((env.STAFF_ROLE_IDS || '').split(',').map((s) => s.trim()).filter(Boolean));
 if (!TOKEN || !GUILD) { console.error('Set FLUXER_BOT_TOKEN and FLUXER_GUILD_ID.'); process.exit(1); }
 
-const RULE = 'Test at **2560×1440 native**. **No upscaling** of any kind (DLSS, FSR, XeSS, TSR, a render scale under 100%, RSR, NIS) and **no frame generation** of any kind (DLSS FG, FSR FG, AFMF, Smooth Motion, Lossless Scaling). Reports that break this are refused, and hidden ones stand out against every other card like yours. **Ray tracing** can be on or off, but say which: the two are scored separately, and only RT on can reach full Series X parity.';
+const RULE = 'Test at **1440p upscaled to 4K**: a **3840×2160 output**, rendered at 2560×1440 with **DLSS or FSR on Quality, XeSS on Ultra Quality**, or the game\'s own upscaler at a 67% render scale. No extra driver upscaling (RSR, NIS) and **no frame generation** of any kind (DLSS FG, FSR FG, AFMF, Smooth Motion, Lossless Scaling). Reports that break this are refused, and hidden frame generation stands out against every other card like yours. **Ray tracing** can be on or off, but say which: the two are scored separately, and only RT on can reach full Series X parity.';
 const HELP = [
   '**PortWatch Lab**: community testing for GTA VI PC builds.',
   `• \`!report [build]\`: report how a build ran on your PC → ${SITE}/lab/#report`,
@@ -189,9 +189,9 @@ async function onMessage(msg) {
     if (env.LAB_EVIDENCE_CHANNEL && msg.channel_id === env.LAB_EVIDENCE_CHANNEL && !(member?.roles || []).some((r) => STAFF.has(r))) {
       const img = (msg.attachments || []).find((a) => /^image\//.test(a.content_type || '') || /\.(png|jpe?g|webp)$/i.test(a.filename || ''));
       if (!img) return enforce(msg, '#evidence is for screenshots only. Post one, then use "Copy message link" and paste it into your report.');
-      const right = img.width === 2560 && img.height === 1440;
+      const right = img.width === 3840 && img.height === 2160;
       await rest(`/channels/${msg.channel_id}/messages/${msg.id}/reactions/${encodeURIComponent(right ? '✅' : '❌')}/@me`, { method: 'PUT' }).catch(() => {});
-      if (!right && img.width) await dm(msg.author.id, `Your screenshot is ${img.width}×${img.height}. Evidence must be taken in the game at 2560×1440 native, with your fps overlay showing.`);
+      if (!right && img.width) await dm(msg.author.id, `Your screenshot is ${img.width}×${img.height}. Evidence must be taken in the game at the 4K output (3840×2160, rendered at 1440p and upscaled), with your fps overlay showing.`);
       return;
     }
   }

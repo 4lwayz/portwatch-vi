@@ -1,7 +1,7 @@
 {
   "updated": "2026-11-29T21:19:49.903Z",
   "note": "Trial scores from PortWatch Lab reports. They are not used by the site's progress bar.",
-  "reference": "an RTX 4070 / Ryzen 7 7700X-class PC at 1440p native",
+  "reference": "an RTX 4070 / Ryzen 7 7700X-class PC at 1440p upscaled to 4K",
   "totals": {
     "testers": 0,
     "reports": 0

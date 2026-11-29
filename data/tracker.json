@@ -65,7 +65,7 @@
       "dek": "Run a build on your own PC, report how it went, and help us build a community score, starting with VIctory-NVIDIA and DexNom.",
       "body": [
         "PortWatch Lab is open. Until now, every number on our board came from us: we read the code, watched the footage and checked the claims. The Lab brings in the people who actually run these builds. Log in with your Fluxer account, save your PC's specs once, then tell us how a build ran on your machine.",
-        "Every test follows one rule, so results from different PCs can be compared: 2560×1440 native, with no upscaling and no frame generation of any kind. Ray tracing can be on or off, as long as you say which. A screenshot or a frame-time log backs your report up.",
+        "Every test follows one rule, so results from different PCs can be compared: rendered at 1440p and upscaled to a 4K output (DLSS or FSR on Quality, XeSS on Ultra Quality), with no frame generation of any kind. Ray tracing can be on or off, as long as you say which. A screenshot or a frame-time log backs your report up.",
         "Reports become a community score for each build, shown in a new experimental bar under our main one. It's a trial: while it collects data, it doesn't change the main progress bar or the race. Testers earn levels on our Fluxer server as their reports hold up, and Trusted Testers can put new builds forward.",
         "The first two builds open for testing are VIctory-NVIDIA and DexNom. Join the PortWatch Lab server on Fluxer, a free, open-source Discord alternative, to compare results, get help and hear when new builds open."
       ],

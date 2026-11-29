@@ -8,15 +8,17 @@
 //
 // The Lab's scale (owner's choice, 2026-11-29). Getting in is the site's ladder squeezed into 0-30%: exe runs 6,
 // first frame 12, main menu 18, in the world 24, Playable 30. Playing well fills the other 70 points, from
-// three tracks, all measured at 2560×1440 native like the Xbox Series X, with no upscaling and no frame
-// generation of any kind:
+// three tracks, all measured at one standard (owner's call, 2026-11-29, replacing "1440p native"): rendered at
+// 2560×1440 and upscaled to a 3840×2160 output (DLSS or FSR Quality, XeSS Ultra Quality, or the game's own
+// upscaler at a 67% render scale), with no frame generation of any kind:
 //   frame rate 40% (average fps ÷ 30)  ·  graphical fidelity 40%  ·  memory use 20%
 // Fidelity counts in full from 20 fps and proportionally less below that: a perfect picture at 3 fps
 // isn't the Series X experience, and without this a ray-traced slideshow scored like a smooth build.
 //
 // How it gets a fair number out of reports that are partly wrong or made up:
 //  1. Hard checks refuse impossible reports (average above maximum, more video memory than the card has…)
-//     and any report not played at 1440p native without upscaling or frame generation.
+//     and any report not played at 1440p upscaled to 4K without frame generation. Reports made under the
+//     old 1440p-native rule (upscaler "none") fail this check, so they drop out of scores but keep their points.
 //  2. One vote per tester per build. Reports identical to the last digit across accounts count as one.
 //  3. Every report has a weight: time in the server, evidence (a frame-time log counts four times a typed
 //     number), and how reliable the tester's reports have been.
@@ -25,8 +27,8 @@
 //  5. Each build's numbers are robust averages (Huber for fps, weighted medians for the rest), so a
 //     minority of wild reports can't drag them far.
 //  6. Truth discovery: testers whose reports keep landing far from what others see lose weight, which
-//     moves the averages, which updates the weights again. Six rounds settle it. Hidden upscaling or frame
-//     generation shows up here: it makes a card look 1.5 to 3 times faster than every other card like it.
+//     moves the averages, which updates the weights again. Six rounds settle it. Hidden frame generation or a
+//     lower upscaling preset shows up here: it makes a card look 1.5 to 3 times faster than every other card like it.
 //  7. "How far it gets" is the furthest ladder step several independent testers confirm, with evidence
 //     needed from "In the world" on.
 //  8. A number is published only once enough independent weight is behind it.
@@ -66,9 +68,9 @@ export const FEATURES = [
 export const LADDER_SHARE = 30; // Playable sits at 30%: the site's 0-50 ladder × 0.6
 export const FIDELITY_FULL_FPS = 20; // fidelity counts in full from this frame rate, proportionally less below
 export const LAB_TRACKS = [
-  { key: 'perf', label: 'Frame rate', weight: 0.4, desc: 'Average fps ÷ 30 on the reference PC, 1440p native, no upscaling, no frame generation.' },
-  { key: 'render', label: 'Graphical fidelity', weight: 0.4, desc: `How close the picture is to the Xbox Series X version, both at 1440p native. Counts in full from ${FIDELITY_FULL_FPS} fps, proportionally less below.` },
-  { key: 'memory', label: 'Memory use', weight: 0.2, desc: 'Video memory (60%) and RAM (40%) the build needs at 1440p native, against what most gaming PCs have.' },
+  { key: 'perf', label: 'Frame rate', weight: 0.4, desc: 'Average fps ÷ 30 on the reference PC, 1440p upscaled to 4K, no frame generation.' },
+  { key: 'render', label: 'Graphical fidelity', weight: 0.4, desc: `How close the picture is to the Xbox Series X version, at 1440p upscaled to 4K. Counts in full from ${FIDELITY_FULL_FPS} fps, proportionally less below.` },
+  { key: 'memory', label: 'Memory use', weight: 0.2, desc: 'Video memory (60%) and RAM (40%) the build needs at 1440p upscaled to 4K, against what most gaming PCs have.' },
 ];
 // Memory use as 0 to 1, sliding in a straight line between the points: full marks fit in 8 GB of
 // video memory and 16 GB of RAM (most gaming PCs), none at 24 GB and 64 GB.
@@ -78,7 +80,7 @@ export const MEMORY = {
 };
 
 export const CONFIG = {
-  reference: { gpu: 'RTX 4070', cpu: 'Ryzen 7 7700X', label: 'an RTX 4070 / Ryzen 7 7700X-class PC at 1440p native' },
+  reference: { gpu: 'RTX 4070', cpu: 'Ryzen 7 7700X', label: 'an RTX 4070 / Ryzen 7 7700X-class PC at 1440p upscaled to 4K' },
   gpuExponentPrior: 0.85, cpuExponentPrior: 0.35, exponentPriorStrength: 40,
   cardCorrectionStrength: 25, // reports a card needs before its learned correction counts for half
   halfLifeDays: 2, // builds change daily: a report loses half its weight every 2 days
@@ -140,7 +142,14 @@ const modeSuffix = (rt) => (rt === 'on' ? '~rt' : '~nort');
 // ---------- 1. Checking one report ----------
 
 // The rule every tester agrees to before the form unlocks. Shown word for word on the form and in the server.
-export const SETTINGS_RULE = 'I played at 2560×1440 native. No upscaling of any kind (DLSS, FSR, XeSS, TSR, a render scale under 100%, or a driver upscaler such as RSR or NIS) and no frame generation of any kind (DLSS Frame Generation, FSR Frame Generation, AFMF, Smooth Motion or Lossless Scaling).';
+export const SETTINGS_RULE = 'I played at a 4K output (3840×2160), rendered at 1440p (2560×1440) and upscaled: DLSS or FSR on Quality, XeSS on Ultra Quality, or the game\'s own upscaler at a 67% render scale. No extra driver upscaling (RSR or NIS) and no frame generation of any kind (DLSS Frame Generation, FSR Frame Generation, AFMF, Smooth Motion or Lossless Scaling).';
+// The upscalers a report can name: each set to the preset that renders at 1440p for a 4K output.
+export const UPSCALERS = {
+  dlss: 'DLSS, on Quality',
+  fsr: 'FSR, on Quality',
+  xess: 'XeSS, on Ultra Quality',
+  game: 'The game\'s own upscaler (TSR or similar), at a 67% render scale',
+};
 
 // Returns { ok, issues: [{ t, hard }] }. Hard issues mean the report is refused. Soft ones are shown and kept.
 export function checkReport(r, now = Date.now()) {
@@ -150,8 +159,9 @@ export function checkReport(r, now = Date.now()) {
   const rig = r.rig || {};
   const f = r.fps || {};
   const avg = num(f.avg), low = num(f.low), max = num(f.max);
-  if (r.native1440 !== true) hard('Reports are only accepted at 2560×1440 native, with no upscaling and no frame generation. Change your settings and test again.');
-  if (r.upscaler && r.upscaler !== 'none') hard('Upscaling (DLSS, FSR, XeSS, TSR, render scale under 100%) is not allowed. Test again at 1440p native.');
+  // `native1440` is the form's "I followed the rule" tick; the name stays from the first rule so old clients still work.
+  if (r.native1440 !== true) hard('Reports are only accepted at 1440p upscaled to 4K (a 3840×2160 output), with no frame generation. Change your settings and test again.');
+  if (!Object.hasOwn(UPSCALERS, r.upscaler)) hard('Say which upscaler you used to go from 1440p to 4K: DLSS or FSR on Quality, XeSS on Ultra Quality, or the game\'s own at a 67% render scale.');
   if (r.frameGen && r.frameGen !== 'none') hard('Frame generation is not allowed. Switch it off, including AFMF and Lossless Scaling, and test again.');
   if (r.rt !== 'on' && r.rt !== 'off') hard('Say whether ray tracing was on or off.');
   if (!LADDER.includes(r.reached)) hard('Pick how far the build got.');

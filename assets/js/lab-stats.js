@@ -119,7 +119,7 @@ function renderMode() {
       ${section('Median frame rate by graphics card', 'Up to 12 cards with the most reports', s.fps.byCard.length ? cardBars(s.fps.byCard) : empty('No frame rates yet.'))}
       ${section('Median frame rate by day', 'As builds update, by the day each report was sent', s.fps.daily.length ? '<div class="ls-chart" data-chart="daily"></div>' : empty('No frame rates yet.'))}
       ${section('Crashes', `Over ${plural(s.crashes.sessions, 'session')} and ${fmt(s.hours)} hours`, crashTiles(s.crashes))}
-      ${section('Video memory and RAM', 'Used at 1440p native, and how many ran out', memory(s))}
+      ${section('Video memory and RAM', 'Used at 1440p upscaled to 4K, and how many ran out', memory(s))}
       ${section('Picture compared with the Series X', `${plural(s.picture.reduce((a, b) => a + b, 0), 'rating')}`, pictureList(s.picture))}
       ${section('What works', 'Each part of the picture, as testers rated it', features(s.features))}
       ${section('Evidence', 'What backs each report up', meterList(EVIDENCE.map((label, i) => ({ label, n: s.evidence[i] })), s.reports, 'reports'))}
