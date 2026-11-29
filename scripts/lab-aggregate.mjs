@@ -1,4 +1,4 @@
-// PortWatch Lab scoring run (.github/workflows/lab.yml, every 3 hours).
+// PortWatch Lab scoring run (.github/workflows/lab.yml, every hour at :47).
 //  1. Downloads the last 30 days of reports from the Lab API (functions/api/lab, admin token).
 //  2. Runs the engine (assets/js/lab-engine.js) over all of them.
 //  3. Writes data/community.json, which the Lab pages read. TRIAL ONLY: nothing here touches
@@ -79,7 +79,7 @@ for (const [id, b] of Object.entries(out.builds)) {
 }
 
 if (DRY) { console.log(JSON.stringify(out, null, 2)); process.exit(0); }
-// Only a real change is written. A new timestamp alone would mean a commit and a site deploy every 3 hours
+// Only a real change is written. A new timestamp alone would mean a commit and a site deploy every hour
 // with nothing to show.
 const same = JSON.stringify({ ...out, updated: null }) === JSON.stringify({ ...previous, updated: null });
 if (same) console.log('Scores unchanged: community.json left as it is.');

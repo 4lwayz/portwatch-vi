@@ -2,6 +2,7 @@
 // Talks to functions/api/lab (same site) and reads the trial scores from data/community.json.
 import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
 import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, checkReport } from './lab-engine.js';
+import { openStats, statsOpenFor, closeStats } from './lab-stats.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -78,7 +79,10 @@ function renderBuilds() {
   const testing = state.builds.filter((b) => b.status === 'testing');
   const waiting = state.builds.filter((b) => b.status === 'nominated');
   const card = (b) => {
-    const r = c[b.id];
+    const entry = c[b.id];
+    // The scoring run also lists builds that have no reports yet, with only testers: 0, reports: 0 (no
+    // `lab`, `gta` or `need`). Those show as "no score yet"; reading `need` on them stopped the whole page.
+    const r = entry?.lab ? entry : null;
     const g = r?.gta || {};
     const rows = r ? LAB_TRACKS.map((t) => {
       // Fidelity's bar shows what counts after the frame-rate rule; the text shows what testers saw.
@@ -93,11 +97,11 @@ function renderBuilds() {
       <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap">
         <h3 style="margin:0">${esc(b.name)}</h3>
         ${b.repo ? `<a class="small" href="https://github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow">github.com/${esc(b.repo)}</a>` : ''}
-        <span class="pill" style="margin-left:auto">${r?.lab ? `Trial score ${r.lab.score}%${r.rt ? ` · RT ${r.rt}` : ''}` : 'No score yet'}</span>${r?.siteScore != null ? `<span class="pill" title="The score on PortWatch's main progress bar, set by hand. It doesn't change while the Lab is on trial.">Main bar ${r.siteScore}%</span>` : ''}
+        <span class="pill" style="margin-left:auto">${r?.lab ? `Trial score ${r.lab.score}%${r.rt ? ` · RT ${r.rt}` : ''}` : 'No score yet'}</span>${entry?.siteScore != null ? `<span class="pill" title="The score on PortWatch's main progress bar, set by hand. It doesn't change while the Lab is on trial.">Main bar ${entry.siteScore}%</span>` : ''}
       </div>
       ${r ? `<p class="small muted">${r.testers} testers, ${r.withEvidence} with evidence · furthest confirmed step: <b>${esc(LADDER_LABELS[reached] || reached)}</b>${r.worksShare ? ` (on ${pct(r.worksShare)} of tested PCs)` : ''}${r.crashesPerHour != null ? ` · ${r.crashesPerHour} crashes an hour` : ''}${r.burst ? ' · <b class="warn">many new accounts: under review</b>' : ''}</p>
-        ${r.lab?.playable ? `<table><tbody>${rows}</tbody></table>` : '<p class="small muted">The three tracks start once several testers confirm it\'s Playable.</p>'}` : `<p class="small muted">${b.testers || 0} testers so far. Scores are worked out every few hours.</p>`}
-      <p style="margin:12px 0 0"><a class="btn primary" href="#report/${esc(b.id)}">Report a test</a></p>
+        ${r.lab?.playable ? `<table><tbody>${rows}</tbody></table>` : '<p class="small muted">The three tracks start once several testers confirm it\'s Playable.</p>'}` : `<p class="small muted">${b.testers || 0} testers so far. Scores are worked out every hour.</p>`}
+      <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#report/${esc(b.id)}">Report a test</a><a class="btn" href="#stats/${esc(b.id)}">Stats</a></p>
     </div>`;
   };
   const waitCard = (b) => `<div class="card"><h3 style="margin:0">${esc(b.name)}</h3>
@@ -252,6 +256,15 @@ function route() {
   $$('[data-nav]').forEach((a) => (a.dataset.nav === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const b = location.hash.match(/^#report\/([a-z0-9-]+)/)?.[1];
   if (b && $('#report-form').build.querySelector(`option[value="${b}"]`)) $('#report-form').build.value = b;
+  // #stats/<build> opens that build's stats over the builds list; closing it goes back to #builds.
+  const s = location.hash.match(/^#stats\/([a-z0-9-]+)/)?.[1];
+  if (!s && statsOpenFor()) closeStats(); // Back, or a link inside the stats, left the stats route
+  if (s && statsOpenFor() !== s) {
+    openStats(s, {
+      preferMode: state.community?.builds?.[s]?.rt,
+      onClose: () => { if (location.hash.startsWith('#stats/')) history.replaceState(null, '', `${location.pathname}${location.search}#builds`); },
+    });
+  }
 }
 window.addEventListener('hashchange', route);
 load();

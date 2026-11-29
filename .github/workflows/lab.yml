@@ -1,11 +1,11 @@
 name: Lab scoring
 
-# Turns PortWatch Lab reports into trial scores (data/community.json) every 3 hours, at :47 so it doesn't
+# Turns PortWatch Lab reports into trial scores (data/community.json) every hour, at :47 so it doesn't
 # overlap the scout's :17. Does nothing until the LAB_ADMIN_TOKEN secret exists (see LAB.md).
 # It never touches data/tracker.json: the site's progress bar is unchanged while the Lab is on trial.
 on:
   schedule:
-    - cron: '47 */3 * * *'
+    - cron: '47 * * * *' # every hour at :47; a quiet hour writes nothing, so it makes no commit or deploy
   workflow_dispatch: {}
 
 permissions:

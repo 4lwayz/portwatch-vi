@@ -16,7 +16,7 @@
 //   LAB_ADMIN_TOKEN                          another long random string, shared with the bot and the GitHub Action
 //   optional: FLUXER_API (default https://fluxer.com/api/v1), FLUXER_AUTHORIZE_URL, LAB_INVITE_URL,
 //             LAB_WEBHOOK_NOMINATIONS, LAB_WEBHOOK_TESTING, LAB_WEBHOOK_STAFF (webhook URLs for those channels)
-import { checkReport, reportPoints, levelFor, nextLevelGap, LEVELS, POINTS, SETTINGS_RULE } from '../../../assets/js/lab-engine.js';
+import { checkReport, reportPoints, levelFor, nextLevelGap, LEVELS, POINTS, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
 import { findGpu, findCpu } from '../../../assets/js/lab-hardware.js';
 
 const DAY = 864e5;
@@ -365,6 +365,144 @@ async function publicUser(env, id) {
   return json({ name: u.name, points: u.points, level: LEVELS[u.level], reports: r?.reports || 0, builds: r?.builds || 0 }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 
+// ---------- public stats: GET /api/lab/stats/<build>, for the Stats button on each build card ----------
+// Plain descriptive numbers: what testers reported in the last 30 days, as they typed it. No tester names or
+// ids, and nothing about how reports are weighted or checked (owner's call, 2026-11-29). The trial score on
+// the card stays the number to quote. Each answer is kept for 5 minutes, first in this isolate, then in the
+// data centre's cache, so page views don't each read D1.
+const STATS_TTL = 5 * 60e3;
+const STATS_DAYS = 30;
+const statsMemo = new Map(); // build id -> { body, at, status }
+
+const finite = (v) => (v === '' || v == null || !Number.isFinite(+v) ? null : +v);
+const round1 = (v) => (v == null || !Number.isFinite(v) ? null : Math.round(v * 10) / 10);
+const stepOf = (k) => Math.max(0, LADDER.indexOf(k));
+function quantile(sorted, q) {
+  if (!sorted.length) return null;
+  const i = (sorted.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+function spread(values) {
+  const s = values.filter((v) => v != null && Number.isFinite(v)).sort((a, b) => a - b);
+  return { n: s.length, median: round1(quantile(s, 0.5)), p25: round1(quantile(s, 0.25)), p75: round1(quantile(s, 0.75)) };
+}
+const groupBy = (xs, keyOf) => xs.reduce((m, x) => { const k = keyOf(x); if (k != null) (m.get(k) || m.set(k, []).get(k)).push(x); return m; }, new Map());
+const fpsOf = (d) => finite(d.log?.avg) ?? finite(d.fps?.avg);
+const lowOf = (d) => finite(d.log?.low1) ?? finite(d.fps?.low);
+const inWorld = (x) => stepOf(x.d.reached) >= stepOf('world');
+// Version labels are typed by testers and shown to everyone, so a label is named only when it looks like a
+// commit or a release number, or when at least two testers typed it. The rest are counted under "other".
+const VERSION_LIKE = /^(?:[0-9a-f]{7,40}|v?\d+(?:\.\d+){0,3}(?:[-+.][0-9a-z]{1,12})?)$/i;
+
+// One ray-tracing mode's reports (`list`: [{ user, at, evidence, version, d }]) as chart-ready numbers.
+function summariseMode(list) {
+  const furthest = new Map();
+  for (const x of list) furthest.set(x.user, Math.max(furthest.get(x.user) ?? 0, stepOf(x.d.reached)));
+  const world = list.filter(inWorld);
+  const fpsRows = world.map((x) => ({ x, fps: fpsOf(x.d) })).filter((r) => r.fps > 0);
+  const top = Math.max(0, ...fpsRows.map((r) => r.fps));
+  const width = [1, 2, 5, 10, 20, 50].find((w) => Math.floor(top / w) + 1 <= 16) || 50;
+  const bins = Array(Math.floor(top / width) + 1).fill(0);
+  for (const r of fpsRows) bins[Math.floor(r.fps / width)] += 1;
+  const played = list.filter((x) => finite(x.d.minutes) > 0);
+  const hours = played.reduce((s, x) => s + finite(x.d.minutes) / 60, 0);
+  const crashes = played.reduce((s, x) => s + (finite(x.d.crashes) || 0), 0);
+  const memory = (usedKey, outKey, capOf) => {
+    const used = world.filter((x) => !x.d[outKey] && finite(x.d[usedKey]) > 0).map((x) => finite(x.d[usedKey]));
+    const byCap = [...groupBy(world.filter((x) => x.d[outKey] || finite(x.d[usedKey]) > 0), (x) => capOf(x)).entries()]
+      .map(([gb, xs]) => ({ gb, reports: xs.length, out: xs.filter((x) => x.d[outKey]).length, median: spread(xs.filter((x) => !x.d[outKey]).map((x) => finite(x.d[usedKey]))).median }))
+      .sort((a, b) => a.gb - b.gb);
+    return { ...spread(used), out: world.filter((x) => x.d[outKey]).length, answered: world.filter((x) => x.d[outKey] || finite(x.d[usedKey]) > 0).length, byCap };
+  };
+  const versions = [...groupBy(list, (x) => String(x.version || '').trim() || null).entries()].map(([v, xs]) => ({
+    v, reports: xs.length, testers: new Set(xs.map((x) => x.user)).size, last: Math.floor(Math.max(...xs.map((x) => x.at)) / 36e5) * 36e5,
+  }));
+  const named = versions.filter((v) => VERSION_LIKE.test(v.v) || v.testers >= 2).sort((a, b) => b.last - a.last);
+  const shown = named.slice(0, 8);
+  return {
+    testers: new Set(list.map((x) => x.user)).size,
+    reports: list.length,
+    hours: round1(hours),
+    // How far it gets: testers by the furthest step they reached (their best report in this mode).
+    ladder: LADDER.map((_, i) => [...furthest.values()].filter((s) => s === i).length),
+    fps: {
+      ...spread(fpsRows.map((r) => r.fps)),
+      low: spread(world.map((x) => lowOf(x.d))).median,
+      hist: { width, counts: bins },
+      byCard: [...groupBy(fpsRows, (r) => r.x.d.rig?.gpu || null).entries()]
+        .map(([card, rs]) => ({ card, n: rs.length, median: spread(rs.map((r) => r.fps)).median }))
+        .sort((a, b) => b.n - a.n || b.median - a.median).slice(0, 12),
+      daily: [...groupBy(fpsRows, (r) => new Date(r.x.at).toISOString().slice(0, 10)).entries()]
+        .map(([day, rs]) => ({ day, n: rs.length, median: spread(rs.map((r) => r.fps)).median }))
+        .sort((a, b) => (a.day < b.day ? -1 : 1)),
+    },
+    crashes: { total: crashes, sessions: played.length, crashFree: played.filter((x) => !finite(x.d.crashes)).length, perHour: hours > 0 ? Math.round((crashes / hours) * 100) / 100 : null },
+    vram: memory('vramUsed', 'vramOut', (x) => finite(x.d.rig?.gpuVram)),
+    ram: memory('ramUsed', 'ramOut', (x) => finite(x.d.rig?.ram)),
+    picture: PICTURE_STEPS.map((p) => world.filter((x) => finite(x.d.picture) === p.v).length),
+    features: Object.fromEntries(FEATURES.map((f) => [f.key, [1, 0.5, 0].map((v) => world.filter((x) => finite(x.d.features?.[f.key]) === v).length)])),
+    evidence: [0, 1, 2, 3].map((e) => list.filter((x) => x.evidence === e).length),
+    versions: { shown, other: list.length - shown.reduce((s, v) => s + v.reports, 0) },
+  };
+}
+
+function summariseBuild(build, rows, at) {
+  const list = rows.map((r) => {
+    let d = {};
+    try { d = JSON.parse(r.data) || {}; } catch { /* an unreadable report is skipped below */ }
+    return { user: r.user_id, rt: r.rt, at: r.at, evidence: r.evidence, version: r.version, d };
+  }).filter((x) => x.d.reached);
+  return {
+    build: { id: build.id, name: build.name, status: build.status }, at, days: STATS_DAYS,
+    totals: { testers: new Set(list.map((x) => x.user)).size, reports: list.length },
+    modes: { off: summariseMode(list.filter((x) => x.rt !== 'on')), on: summariseMode(list.filter((x) => x.rt === 'on')) },
+    // The latest reports, without who sent them; times are rounded down to the hour.
+    recent: list.slice(0, 15).map((x) => ({
+      at: Math.floor(x.at / 36e5) * 36e5, gpu: x.d.rig?.gpu || null, cpu: x.d.rig?.cpu || null, rt: x.rt,
+      reached: x.d.reached, fps: inWorld(x) ? round1(fpsOf(x.d)) : null, low: inWorld(x) ? round1(lowOf(x.d)) : null,
+    })),
+  };
+}
+
+const statsReply = ({ body, at, status }, source) => new Response(body, {
+  status,
+  headers: {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': `public, max-age=${Math.max(1, Math.ceil((at + STATS_TTL - Date.now()) / 1000))}`,
+    'X-Lab-Cache': source,
+  },
+});
+
+async function buildStats(req, env, ctx, id) {
+  if (!/^[a-z0-9-]{1,40}$/.test(id)) return fail(404, 'No such build.');
+  const fresh = (m) => m && Date.now() - m.at < STATS_TTL;
+  if (fresh(statsMemo.get(id))) return statsReply(statsMemo.get(id), 'memo');
+  const cache = globalThis.caches?.default;
+  const key = new Request(new URL(`/api/lab/stats/${id}`, req.url).toString());
+  try {
+    const hit = cache && await cache.match(key);
+    if (hit) {
+      const m = { body: await hit.text(), status: hit.status };
+      m.at = Number(JSON.parse(m.body).at);
+      if (fresh(m)) { statsMemo.set(id, m); return statsReply(m, 'cache'); }
+    }
+  } catch { /* a cache problem must not stop the answer */ }
+  const at = Date.now();
+  const build = await env.LAB_DB.prepare("SELECT id, name, status FROM builds WHERE id = ? AND status IN ('testing', 'held', 'retired')").bind(id).first();
+  let result;
+  if (!build) result = { body: JSON.stringify({ error: 'No stats for that build.', at }), at, status: 404 };
+  else {
+    // Flagged reports, and reports from testers staff marked untrusted, are left out, as in the scores.
+    const rows = await env.LAB_DB.prepare(`SELECT r.user_id, r.rt, r.at, r.evidence, r.version, r.data FROM reports r JOIN users u ON u.id = r.user_id
+      WHERE r.build_id = ? AND r.at >= ? AND r.flagged = 0 AND u.untrusted = 0 ORDER BY r.at DESC LIMIT 5000`).bind(id, at - STATS_DAYS * DAY).all();
+    result = { body: JSON.stringify(summariseBuild(build, rows.results || [], at)), at, status: 200 };
+  }
+  if (statsMemo.size > 200) statsMemo.clear();
+  statsMemo.set(id, result);
+  if (cache) ctx.waitUntil(cache.put(key, statsReply(result, 'cache')).catch(() => {}));
+  return statsReply(result, 'fresh');
+}
+
 // ---------- admin (the GitHub Action, the bot and the owner) ----------
 
 async function adminExport(req, env) {
@@ -422,6 +560,80 @@ async function adminAction(req, env) {
   return fail(400, 'Unknown action');
 }
 
+// The owner's private dashboard (dashboard/, which only ever runs on this PC through tools/serve.ps1) reads
+// this with the admin token. Browsers may only call it from those two local addresses.
+const DASHBOARD_ORIGINS = ['http://localhost:8080', 'http://localhost:8081'];
+function dashboardCors(req) {
+  const origin = req.headers.get('Origin');
+  if (!DASHBOARD_ORIGINS.includes(origin)) return { Vary: 'Origin' };
+  return { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+}
+
+async function adminStats(req, env) {
+  const now = Date.now();
+  const since = now - 30 * DAY;
+  const db = env.LAB_DB;
+  const [levels, joined, rigs, perDay, perBuild, top, recent, totals, queue] = await db.batch([
+    db.prepare('SELECT level, COUNT(*) AS n, SUM(untrusted) AS untrusted, SUM(staff) AS staff FROM users GROUP BY level'),
+    db.prepare('SELECT CAST(first_seen / 86400000 AS INTEGER) AS day, COUNT(*) AS n FROM users WHERE first_seen >= ? GROUP BY day ORDER BY day').bind(since),
+    db.prepare('SELECT COUNT(*) AS rigs, COUNT(DISTINCT user_id) AS owners FROM rigs'),
+    db.prepare('SELECT CAST(at / 86400000 AS INTEGER) AS day, build_id, rt, COUNT(*) AS n FROM reports WHERE at >= ? GROUP BY day, build_id, rt ORDER BY day').bind(since),
+    db.prepare(`SELECT b.id, b.name, b.status, b.testing_at, COUNT(r.id) AS reports, COUNT(DISTINCT r.user_id) AS testers,
+        COALESCE(SUM(CASE WHEN r.evidence = 0 THEN 1 ELSE 0 END), 0) AS ev0, COALESCE(SUM(CASE WHEN r.evidence = 1 THEN 1 ELSE 0 END), 0) AS ev1,
+        COALESCE(SUM(CASE WHEN r.evidence = 2 THEN 1 ELSE 0 END), 0) AS ev2, COALESCE(SUM(CASE WHEN r.evidence = 3 THEN 1 ELSE 0 END), 0) AS ev3,
+        MAX(r.at) AS last, COALESCE(SUM(r.flagged), 0) AS flagged, COALESCE(SUM(CASE WHEN r.rt = 'on' THEN 1 ELSE 0 END), 0) AS rt_on,
+        COALESCE(SUM(CASE WHEN u.untrusted = 1 THEN 1 ELSE 0 END), 0) AS untrusted, COALESCE(SUM(CASE WHEN u.joined_at > ? THEN 1 ELSE 0 END), 0) AS new_accounts,
+        (SELECT COUNT(*) FROM endorsements e WHERE e.build_id = b.id) AS endorsements
+      FROM builds b LEFT JOIN reports r ON r.build_id = b.id LEFT JOIN users u ON u.id = r.user_id
+      WHERE b.status IN ('testing', 'held', 'nominated') GROUP BY b.id ORDER BY b.status = 'testing' DESC, last DESC`).bind(now - 2 * DAY),
+    db.prepare(`SELECT u.id, u.name, u.points, u.level, u.untrusted, u.staff, u.joined_at,
+        (SELECT COUNT(*) FROM reports r WHERE r.user_id = u.id) AS reports, (SELECT COUNT(*) FROM reports r WHERE r.user_id = u.id AND r.flagged = 1) AS flagged
+      FROM users u ORDER BY u.points DESC, reports DESC LIMIT 15`),
+    db.prepare(`SELECT r.id, r.at, r.build_id, r.rt, r.evidence, r.points, r.bonus, r.flagged, r.data, u.id AS uid, u.name, u.level, u.untrusted, u.staff, u.joined_at
+      FROM reports r JOIN users u ON u.id = r.user_id ORDER BY r.at DESC LIMIT 40`),
+    db.prepare('SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM reports) AS reports, (SELECT COUNT(*) FROM reports WHERE flagged = 1) AS flagged, (SELECT COUNT(DISTINCT user_id) FROM reports) AS reporters'),
+    db.prepare('SELECT COUNT(*) AS n FROM role_queue'),
+  ]);
+  // The trial scores and the scoring run's own flags, from the deployed data/community.json.
+  let community = null;
+  try { community = await env.ASSETS.fetch(new Request(new URL('/data/community.json', req.url))).then((r) => (r.ok ? r.json() : null)); } catch { /* shown as unknown */ }
+  const t = totals.results?.[0] || {};
+  const byLevel = LEVELS.map((L) => (levels.results || []).find((r) => r.level === L.level) || { n: 0, untrusted: 0, staff: 0 });
+  return {
+    at: now,
+    levels: LEVELS.map((L) => L.name),
+    testers: {
+      total: t.users || 0, reporters: t.reporters || 0, byLevel: byLevel.map((r) => r.n || 0),
+      untrusted: byLevel.reduce((s, r) => s + (r.untrusted || 0), 0), staff: byLevel.reduce((s, r) => s + (r.staff || 0), 0),
+      newPerDay: (joined.results || []).map((r) => ({ day: r.day * DAY, n: r.n })),
+      rigs: rigs.results?.[0]?.rigs || 0, withRig: rigs.results?.[0]?.owners || 0,
+    },
+    reports: { total: t.reports || 0, flagged: t.flagged || 0, perDay: (perDay.results || []).map((r) => ({ day: r.day * DAY, build: r.build_id, rt: r.rt, n: r.n })) },
+    roleQueue: queue.results?.[0]?.n || 0,
+    community: community ? { updated: community.updated, totals: community.totals } : null,
+    builds: (perBuild.results || []).map((b) => {
+      const c = community?.builds?.[b.id];
+      return {
+        id: b.id, name: b.name, status: b.status, testingAt: b.testing_at, reports: b.reports, testers: b.testers,
+        evidence: [b.ev0, b.ev1, b.ev2, b.ev3], last: b.last, flagged: b.flagged, rtOn: b.rt_on, untrusted: b.untrusted,
+        newAccounts: b.new_accounts, endorsements: b.endorsements,
+        score: c?.lab?.score ?? null, rt: c?.rt ?? null, burst: Boolean(c?.burst), scoredTesters: c?.testers ?? null,
+      };
+    }),
+    top: (top.results || []).map((u) => ({ id: u.id, name: u.name, points: u.points, level: u.level, untrusted: Boolean(u.untrusted), staff: Boolean(u.staff), joinedAt: u.joined_at, reports: u.reports, flagged: u.flagged })),
+    recent: (recent.results || []).map((r) => {
+      let d = {};
+      try { d = JSON.parse(r.data) || {}; } catch { /* keep the row */ }
+      return {
+        id: r.id, at: r.at, build: r.build_id, rt: r.rt, evidence: r.evidence, points: r.points + r.bonus, flagged: Boolean(r.flagged),
+        user: { id: r.uid, name: r.name, level: r.level, untrusted: Boolean(r.untrusted), staff: Boolean(r.staff), joinedAt: r.joined_at },
+        gpu: d.rig?.gpu || null, cpu: d.rig?.cpu || null, reached: d.reached || null, minutes: d.minutes ?? null, crashes: d.crashes ?? null,
+        fps: d.log?.avg ?? d.fps?.avg ?? null, low: d.log?.low1 ?? d.fps?.low ?? null, log: Boolean(d.log), version: d.version || '', note: d.note || '',
+      };
+    }),
+  };
+}
+
 export async function onRequest(context) {
   const { request: req, env, params } = context;
   const path = (params.path || []).join('/');
@@ -434,6 +646,15 @@ export async function onRequest(context) {
     if (path === 'me' && method === 'GET') return me(req, env);
     if (path === 'builds' && method === 'GET') return builds(req, env);
     if (path.startsWith('user/') && method === 'GET') return publicUser(env, path.slice(5).replace(/\D/g, ''));
+    if (path.startsWith('stats/') && method === 'GET') return buildStats(req, env, context, path.slice(6));
+    if (path === 'admin/stats') {
+      // Cross-origin from the local dashboard, so every answer (errors too) carries its CORS headers.
+      const cors = dashboardCors(req);
+      if (method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (!isAdmin(req, env)) return json({ error: 'Not allowed' }, 401, cors);
+      if (method !== 'GET') return json({ error: 'Not found' }, 404, cors);
+      try { return json(await adminStats(req, env), 200, cors); } catch (err) { return json({ error: 'Something went wrong on our side.', detail: String(err?.message || err).slice(0, 200) }, 500, cors); }
+    }
     if (path.startsWith('admin/')) {
       if (!isAdmin(req, env)) return fail(401, 'Not allowed');
       if (path === 'admin/export' && method === 'GET') return adminExport(req, env);
