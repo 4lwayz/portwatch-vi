@@ -3311,6 +3311,64 @@
       "claims": [],
       "readmeSha": "606a7825ed39f0f9bc4443d316cc86eb625a4752eb940e39c636467f8768e241",
       "readmeChangedAt": "2026-11-28"
+    },
+    {
+      "id": "moxya-gta6",
+      "name": "moxya_gta6",
+      "repo": "mmmoxya-tech/moxya_gta6",
+      "branch": "main",
+      "proof": {
+        "label": "RTX 4060 8 GB gameplay screenshot",
+        "url": "https://github.com/mmmoxya-tech/moxya_gta6/releases/download/lowend-8gb-2026.11.29/moxya_gta6-rtx4060-boat-scene-20261129.jpg"
+      },
+      "tier": "watchlist",
+      "gpu": [
+        "NVIDIA"
+      ],
+      "approach": "Compatibility layer",
+      "target": "GTA VI only",
+      "summary": "A public VIctory fork tuned for 8 GB cards: 20–22 rendered / 40+ displayed FPS on an RTX 4060 with 16 GB RAM, and a 6 h 40 min crash-free session. Self-reported.",
+      "highlights": [
+        "RTX 4060 8 GB, 16 GB RAM: 20–22 rendered / 40+ displayed FPS with FSR3 2x.",
+        "6 h 40 min continuous session with no crash, TDR or WER; ended normally.",
+        "Low-end preset: 1,536 MB card buffers, 4,096 MB textures, 128 MB staging."
+      ],
+      "blockers": [
+        "20–22 FPS is rendered performance; 40+ uses FSR3 frame generation.",
+        "Texture streaming pop-in and some flicker remain.",
+        "Self-reported on one low-end PC; not independently reproduced yet."
+      ],
+      "provenOn": null,
+      "gta": {
+        "loads": 1,
+        "boots": 1,
+        "menu": 1,
+        "world": 1,
+        "playable": 1,
+        "story": 0.1,
+        "render": 0.5,
+        "fps": 21,
+        "stability": 1
+      },
+      "basedOn": [
+        "marvis",
+        "victory-gta6"
+      ],
+      "verification": "self-reported",
+      "stats": {
+        "stars": 0,
+        "forks": 0,
+        "openIssues": 0,
+        "createdAt": "2026-11-26T23:26:55Z",
+        "pushedAt": "2026-11-29T14:32:35Z",
+        "archived": false,
+        "missing": false,
+        "commits7d": 6,
+        "mentions7d": 0
+      },
+      "claims": [],
+      "readmeSha": "3c18936f9ce55f404da2f86dfa825910675df7a231959cd844712ea167ae79b9",
+      "readmeChangedAt": "2026-11-29"
     }
   ],
   "tools": [
