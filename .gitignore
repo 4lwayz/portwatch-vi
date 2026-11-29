@@ -16,3 +16,5 @@ HANDOFF-LAB.md
 LAB.md
 lab/sim.html
 assets/js/lab-sim.js
+# Launch promo video and its renderer (owner's PC only)
+promo/
