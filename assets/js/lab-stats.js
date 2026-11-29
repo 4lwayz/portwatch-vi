@@ -22,7 +22,7 @@ dlg.className = 'lab-stats';
 dlg.setAttribute('aria-labelledby', 'ls-title');
 dlg.innerHTML = `
   <header class="ls-head">
-    <div><p class="ls-kicker">Stats · last 30 days</p><h2 id="ls-title">Stats</h2></div>
+    <div><p class="ls-kicker">Stats · last 30 days · reports under the 4K rule</p><h2 id="ls-title">Stats</h2></div>
     <button type="button" class="ls-close" aria-label="Close">×</button>
   </header>
   <div class="ls-body" id="ls-body"></div>

@@ -76,8 +76,13 @@ async function load() {
 const pct = (v) => `${Math.round(v * 100)}%`;
 function renderBuilds() {
   const c = state.community?.builds || {};
-  const testing = state.builds.filter((b) => b.status === 'testing');
-  const waiting = state.builds.filter((b) => b.status === 'nominated');
+  // Open builds: best trial score first, then builds with no score yet by how many have tested them.
+  // Nominations: closest to opening first. Newest first breaks ties (the API's own order).
+  const scoreOf = (b) => c[b.id]?.lab?.score ?? -1;
+  const testing = state.builds.filter((b) => b.status === 'testing')
+    .sort((a, b) => scoreOf(b) - scoreOf(a) || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
+  const waiting = state.builds.filter((b) => b.status === 'nominated')
+    .sort((a, b) => (b.endorsements || 0) - (a.endorsements || 0) || (b.created_at || 0) - (a.created_at || 0));
   const card = (b) => {
     const entry = c[b.id];
     // The scoring run also lists builds that have no reports yet, with only testers: 0, reports: 0 (no

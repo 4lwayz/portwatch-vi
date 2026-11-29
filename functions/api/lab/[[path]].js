@@ -477,7 +477,9 @@ function summariseBuild(build, rows, at) {
     let d = {};
     try { d = JSON.parse(r.data) || {}; } catch { /* an unreadable report is skipped below */ }
     return { user: r.user_id, rt: r.rt, at: r.at, evidence: r.evidence, version: r.version, d };
-  }).filter((x) => x.d.reached);
+  // Only reports that meet the current testing rule, the same ones the scores use: reports sent under the
+  // first "1440p native" rule (before 2026-11-29 22:58 UTC) made the Stats view count ~3× the card's testers.
+  }).filter((x) => x.d.reached && checkReport({ ...x.d, at: x.at, evidence: x.evidence }, at).ok);
   return {
     build: { id: build.id, name: build.name, status: build.status }, at, days: STATS_DAYS,
     totals: { testers: new Set(list.map((x) => x.user)).size, reports: list.length },
