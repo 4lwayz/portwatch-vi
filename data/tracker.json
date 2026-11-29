@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T10:03:42.776Z",
+  "updated": "2026-11-29T12:09:42.000Z",
   "site": {
     "title": "PortWatch VI",
     "heroImage": "assets/img/hero-miami.jpg"
@@ -1632,6 +1632,64 @@
       "claims": [],
       "readmeSha": "7aa3bf9a409402b32f6d645b36cf90277c790b174f7264d210f018959dc41402",
       "readmeChangedAt": "2026-11-26"
+    },
+    {
+      "id": "ame",
+      "name": "AME",
+      "repo": "amedevteam/AME",
+      "branch": "master",
+      "tier": "tracked",
+      "gpu": [
+        "AMD",
+        "NVIDIA"
+      ],
+      "approach": "Compatibility layer",
+      "target": "Any Xbox Series game",
+      "summary": "Self-contained C++23 Linux runtime running the Xbox Series build's own x86-64 code with no CPU emulation, translating all 26,781 GTA VI shader programs to SPIR-V on Vulkan. Its README reports loading in-game with major glitches; very experimental.",
+      "highlights": [
+        "Runs the Xbox Series build's own x86-64 code on Linux, with no CPU emulation",
+        "All 26,781 GTA VI shader programs translate to SPIR-V and pass spirv-val; 25,599 are unique by code hash",
+        "Self-contained C++23 build with its dependencies shipped in-tree"
+      ],
+      "blockers": [
+        "Major visual glitches; the README calls it very experimental",
+        "Validation isn't driver compilation: NVIDIA rejected three large compute shaders",
+        "Linux-first, Windows in progress; needs AVX2 and an RDNA2-class GPU; 3,104 use fallback bindings"
+      ],
+      "groundwork": {
+        "loader": 0.85,
+        "shaders": 1,
+        "graphics": 0.45,
+        "proven": 0
+      },
+      "provenOn": null,
+      "gta": {
+        "loads": 1,
+        "boots": 1,
+        "menu": 1,
+        "world": 1,
+        "playable": 0,
+        "story": 0,
+        "render": 0,
+        "fps": 0,
+        "stability": "unknown"
+      },
+      "verification": "self-reported",
+      "stats": {
+        "stars": 0,
+        "forks": 0,
+        "openIssues": 0,
+        "createdAt": "2026-11-29T02:25:10Z",
+        "pushedAt": "2026-11-29T12:09:10Z",
+        "commits7d": 11,
+        "archived": false,
+        "missing": false
+      },
+      "assessedAt": "2026-11-29",
+      "assessedBy": "manual",
+      "claims": [],
+      "readmeSha": "b99f51fc24139304b8798cbffd36850250d3b74b2793109c0c1614564e0fcb66",
+      "readmeChangedAt": "2026-11-29"
     },
     {
       "id": "xbox-emulator",
@@ -9257,6 +9315,11 @@
       "date": "2026-11-29",
       "kind": "new",
       "text": "Scout spotted gitlab.com/Ahmet-Dedeler/Percy6Stars (substance 44)."
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "new",
+      "text": "Added AME at In the world (40%): its README reports GTA VI loading in-game, and its shader census translates all 26,781 programs with no spirv-val failures."
     }
   ],
   "history": [
@@ -9330,7 +9393,7 @@
       "leaderId": "belobug",
       "top3": 90.3,
       "furthest": "playable",
-      "tracked": 45
+      "tracked": 46
     }
   ],
   "scout": {
