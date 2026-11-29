@@ -1,7 +1,29 @@
 {
-  "updated": null,
+  "updated": "2026-11-29T21:19:49.903Z",
   "note": "Trial scores from PortWatch Lab reports. They are not used by the site's progress bar.",
-  "reference": null,
-  "totals": { "testers": 0, "reports": 0 },
-  "builds": {}
+  "reference": "an RTX 4070 / Ryzen 7 7700X-class PC at 1440p native",
+  "totals": {
+    "testers": 0,
+    "reports": 0
+  },
+  "builds": {
+    "victory-nvidia": {
+      "name": "VIctory-NVIDIA",
+      "repo": "trustno1-coder/VIctory-NVIDIA",
+      "effortId": "victory-nvidia",
+      "status": "testing",
+      "siteScore": 90,
+      "testers": 0,
+      "reports": 0
+    },
+    "dexnom": {
+      "name": "DexNom",
+      "repo": "DexNom/VIctory",
+      "effortId": "dexnom",
+      "status": "testing",
+      "siteScore": 77.4,
+      "testers": 0,
+      "reports": 0
+    }
+  }
 }
