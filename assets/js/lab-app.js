@@ -30,6 +30,26 @@ function flash(html, bad = false) {
   el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
+// "It worked": a dialog with a checkmark that draws itself, after a report, a PC or a nomination is saved.
+// The first real tester (2026-11-29) missed the banner at the top of the page and took the emptied form
+// for lost work. Errors still use the banner. `actions`: [{ label, go }], the first one is the main button.
+const doneDlg = document.createElement('dialog');
+doneDlg.className = 'lab-done';
+doneDlg.setAttribute('aria-labelledby', 'lab-done-title');
+document.body.append(doneDlg);
+doneDlg.addEventListener('click', (ev) => { if (ev.target === doneDlg) doneDlg.close(); });
+function done(title, html, actions = [{ label: 'Done' }]) {
+  if (doneDlg.open) doneDlg.close();
+  doneDlg.innerHTML = `
+    <svg class="done-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7.5 7.5L37.5 19"/></svg>
+    <h2 id="lab-done-title">${esc(title)}</h2>
+    <div class="done-body">${html}</div>
+    <div class="done-actions">${actions.map((a, i) => `<button type="button" class="btn${i === 0 ? ' primary' : ''}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div>`;
+  doneDlg.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => { doneDlg.close(); actions[Number(b.dataset.i)].go?.(); }));
+  doneDlg.showModal();
+  doneDlg.querySelector('.btn.primary')?.focus();
+}
+
 // ---------- loading ----------
 
 async function load() {
@@ -113,7 +133,13 @@ function renderSpecs() {
   };
   f.onsubmit = async (ev) => {
     ev.preventDefault();
-    try { await post('rig', { label: f.label.value, gpu: f.gpu.value, cpu: f.cpu.value, ram: Number(f.ram.value), os: f.os.value }); flash('PC saved.'); await load(); location.hash = '#report'; } catch (e) { flash(esc(e.message), true); }
+    const pc = { label: f.label.value, gpu: f.gpu.value, cpu: f.cpu.value, ram: Number(f.ram.value), os: f.os.value };
+    try {
+      await post('rig', pc);
+      await load();
+      done('PC saved', `<p><b>${esc(pc.label || 'My PC')}</b>: ${esc(pc.gpu)}, ${esc(pc.cpu)}, ${pc.ram} GB RAM</p><p class="muted">You can report tests on this PC now.</p>`,
+        [{ label: 'Report a test', go: () => { location.hash = '#report'; } }, { label: 'Done' }]);
+    } catch (e) { flash(esc(e.message), true); }
   };
 }
 
@@ -168,8 +194,16 @@ function renderReportForm() {
     if (!pre.ok) return;
     try {
       const r = await post('report', body);
-      flash(`Report ${r.replaced ? 'updated' : 'saved'}: <b>+${r.points} points</b>${r.evidence >= 2 ? ' (with your log)' : r.evidence ? ' (with your screenshot)' : ''}. You're a ${esc(r.level.name)}.${r.warnings.length ? `<ul class="issues">${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}`);
+      const build = state.builds.find((x) => x.id === body.build);
+      const proof = r.evidence >= 2 ? ' · with your frame-time log' : r.evidence ? ' · with your screenshot' : '';
+      done(r.replaced ? 'Report updated' : 'Report submitted', `
+        <p class="done-points">${r.points > 0 ? `+${r.points} points` : 'Saved'}</p>
+        <p><b>${esc(build?.name || body.build)}</b> · RT ${body.rt === 'on' ? 'on' : 'off'}${proof}</p>
+        <p class="muted">${r.replaced ? 'It replaces your earlier report for this build, PC and RT mode. ' : ''}You're a ${esc(r.level.name)}. Thanks for testing!</p>
+        ${r.warnings.length ? `<ul class="issues">${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}`,
+        [{ label: 'See the builds', go: () => { location.hash = '#builds'; } }, { label: 'Report another', go: () => { location.hash = '#report'; window.scrollTo({ top: 0 }); } }]);
       f.reset(); state.log = null; $('#report-body').disabled = true; $('#report-issues').innerHTML = '';
+      $('#log-out').textContent = '';
       load();
     } catch (e) {
       flash(esc(e.message), true);
@@ -183,7 +217,13 @@ function renderReportForm() {
 $('#nominate-form').onsubmit = async (ev) => {
   ev.preventDefault();
   const f = ev.target;
-  try { const r = await post('nominate', { repo: f.repo.value, name: f.elements.title.value, exeName: f.elements.exeName.value, reason: f.reason.value }); flash(r.status === 'testing' ? 'It\'s already on PortWatch, so it\'s open for testing now.' : 'Nominated. It opens for testing once Trusted Testers endorse it.'); f.reset(); load(); } catch (e) { flash(esc(e.message), true); }
+  try {
+    const r = await post('nominate', { repo: f.repo.value, name: f.elements.title.value, exeName: f.elements.exeName.value, reason: f.reason.value });
+    done(r.status === 'testing' ? 'Open for testing' : 'Nomination sent',
+      r.status === 'testing' ? '<p>It\'s already on PortWatch, so it\'s open for testing now.</p>' : '<p>It opens for testing once Trusted Testers endorse it.</p>',
+      [{ label: 'See the builds', go: () => { location.hash = '#builds'; } }, { label: 'Done' }]);
+    f.reset(); load();
+  } catch (e) { flash(esc(e.message), true); }
 };
 
 function renderMe() {

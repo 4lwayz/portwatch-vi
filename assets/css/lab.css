@@ -72,3 +72,20 @@ code { font-size: 13px; background: var(--soft); padding: 1px 5px; border-radius
 .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
 .controls label { min-width: 160px; }
 fieldset:disabled { opacity: .5; }
+
+/* "It worked" dialog (done() in lab-app.js): a checkmark that draws itself, then what was saved. */
+.lab-done { width: min(420px, calc(100vw - 32px)); padding: 30px 26px 22px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink); text-align: center; box-shadow: 0 24px 70px rgba(16, 18, 30, .28); }
+.lab-done::backdrop { background: rgba(13, 14, 20, .45); backdrop-filter: blur(3px); }
+.lab-done[open] { animation: done-in .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes done-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.done-check { display: block; width: 76px; height: 76px; margin: 0 auto 12px; fill: none; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 6px 16px rgba(22, 163, 106, .35)); }
+.done-check circle { stroke: var(--green); stroke-width: 3; fill: rgba(22, 163, 106, .12); stroke-dasharray: 145; stroke-dashoffset: 145; animation: done-draw .5s ease-out forwards; }
+.done-check path { stroke: var(--green); stroke-width: 4; stroke-dasharray: 36; stroke-dashoffset: 36; animation: done-draw .35s .4s ease-out forwards; }
+@keyframes done-draw { to { stroke-dashoffset: 0; } }
+.lab-done h2 { margin: 0 0 8px; font: 800 24px/1.2 var(--display); letter-spacing: -.02em; }
+.done-body p { margin: 0 0 6px; }
+.done-body .done-points { margin-bottom: 10px; font: 900 30px/1.1 var(--display); letter-spacing: -.02em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.done-body .issues { margin: 12px 0 0; text-align: left; }
+.done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.done-actions .btn { font-family: inherit; }
+@media (prefers-reduced-motion: reduce) { .lab-done[open] { animation: none; } .done-check circle, .done-check path { animation: none; stroke-dashoffset: 0; } }
