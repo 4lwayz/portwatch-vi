@@ -223,7 +223,7 @@ $('#nominate-form').onsubmit = async (ev) => {
   ev.preventDefault();
   const f = ev.target;
   try {
-    const r = await post('nominate', { repo: f.repo.value, name: f.elements.title.value, exeName: f.elements.exeName.value, reason: f.reason.value });
+    const r = await post('nominate', { repo: f.repo.value, exeName: f.elements.exeName.value, reason: f.reason.value });
     done(r.status === 'testing' ? 'Open for testing' : 'Nomination sent',
       r.status === 'testing' ? '<p>It\'s already on PortWatch, so it\'s open for testing now.</p>' : '<p>It opens for testing once Trusted Testers endorse it.</p>',
       [{ label: 'See the builds', go: () => { location.hash = '#builds'; } }, { label: 'Done' }]);

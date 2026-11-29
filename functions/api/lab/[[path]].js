@@ -16,7 +16,7 @@
 //   LAB_ADMIN_TOKEN                          another long random string, shared with the bot and the GitHub Action
 //   optional: FLUXER_API (default https://fluxer.com/api/v1), FLUXER_AUTHORIZE_URL, LAB_INVITE_URL,
 //             LAB_WEBHOOK_NOMINATIONS, LAB_WEBHOOK_TESTING, LAB_WEBHOOK_STAFF (webhook URLs for those channels)
-import { checkReport, reportPoints, levelFor, nextLevelGap, LEVELS, POINTS, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
+import { checkReport, reportPoints, levelFor, nextLevelGap, evidenceSizeOk, LEVELS, POINTS, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
 import { findGpu, findCpu } from '../../../assets/js/lab-hardware.js';
 
 const DAY = 864e5;
@@ -258,7 +258,7 @@ async function checkScreenshot(env, link, user, build, key) {
   if (String(msg.body?.author?.id) !== user.id) return { ok: false, why: 'That screenshot was posted by someone else.' };
   const img = (msg.body?.attachments || []).find((a) => /^image\//.test(a.content_type || '') || /\.(png|jpe?g|webp)$/i.test(a.filename || ''));
   if (!img) return { ok: false, why: 'That message has no screenshot attached.' };
-  if (img.width && img.height && !(img.width === 3840 && img.height === 2160)) return { ok: false, why: `The screenshot is ${img.width}×${img.height}. Take it in the game at the 4K output, 3840×2160.` };
+  if (img.width && img.height && !evidenceSizeOk(img.width, img.height)) return { ok: false, why: `The screenshot is ${img.width}×${img.height}. Take it in the game at the 4K output, about 3840×2160.` };
   const at = Date.parse(msg.body?.timestamp || '') || 0;
   if (build.testing_at && at && at < build.testing_at - DAY) return { ok: false, why: 'That screenshot is older than this build\'s testing round.' };
   return { ok: true, messageId };
@@ -333,7 +333,6 @@ async function nominate(req, env, user, ctx) {
   const b = await req.json().catch(() => ({}));
   const repo = String(b.repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$|\/$/g, '');
   if (!/^[A-Za-z0-9_.-]{1,39}\/[A-Za-z0-9_.-]{1,100}$/.test(repo)) return fail(400, 'Give the build\'s public GitHub repository, like owner/name. No download links.');
-  const name = String(b.name || repo.split('/')[1]).trim().slice(0, 40);
   const reason = String(b.reason || '').trim().slice(0, 500);
   if (reason.length < 20) return fail(400, 'Say in a sentence or two why it deserves testing.');
   const dupe = await env.LAB_DB.prepare('SELECT id, status FROM builds WHERE lower(repo) = lower(?)').bind(repo).first();
@@ -351,6 +350,9 @@ async function nominate(req, env, user, ctx) {
   if (!gh || gh.private) return fail(400, 'There\'s no public GitHub repository at that address.');
   if (gh.archived) return fail(400, 'That repository is archived.');
   if (gh.size != null && gh.size < 50) return fail(400, 'That repository has almost no code.');
+  // The shown name is the repository's own name, not free text: the first day brought a joke build named
+  // to offend (2026-11-30). Staff can rename a build with !open.
+  const name = String(gh.full_name || repo).split('/')[1].slice(0, 40);
   const id = effort?.id || slug(name) || slug(repo);
   const now = Date.now();
   // Only nominations that went through count towards the day's limit, so a refused try costs nothing.
@@ -360,7 +362,7 @@ async function nominate(req, env, user, ctx) {
     .bind(id, effort?.name || name, gh.full_name, effort?.id || null, String(b.exeName || '').slice(0, 60) || null, effort ? 'testing' : 'nominated', user.id, reason, now, effort ? now : null).run();
   ctx.waitUntil(webhook(effort ? env.LAB_WEBHOOK_TESTING : env.LAB_WEBHOOK_NOMINATIONS, effort
     ? `🧪 **${effort.name}** is open for testing (already on PortWatch). Report at <https://portwatch-vi.xyz/lab/#report/${id}>`
-    : `📥 New nomination: **${name}** (github.com/${gh.full_name}) by ${user.name}. ${reason}\nTrusted Testers can endorse it at <https://portwatch-vi.xyz/lab/#builds>. It opens for testing at ${ENDORSEMENTS_NEEDED} endorsement points.`));
+    : `📥 New nomination: **${name}** (github.com/${gh.full_name}) by ${user.name}.\nTrusted Testers can endorse it at <https://portwatch-vi.xyz/lab/#builds>. It opens for testing at ${ENDORSEMENTS_NEEDED} endorsement points.`));
   return json({ ok: true, id, status: effort ? 'testing' : 'nominated' });
 }
 
@@ -571,7 +573,9 @@ async function adminAction(req, env) {
       ON CONFLICT(id) DO UPDATE SET name = COALESCE(excluded.name, builds.name), repo = COALESCE(excluded.repo, builds.repo), effort_id = COALESCE(excluded.effort_id, builds.effort_id),
         exe_name = COALESCE(excluded.exe_name, builds.exe_name), status = excluded.status, testing_at = CASE WHEN excluded.status = 'testing' THEN COALESCE(builds.testing_at, excluded.testing_at) ELSE builds.testing_at END`)
       .bind(b.id, b.name || b.id, b.repo || null, b.effortId || null, b.exeName || null, b.status || 'testing', now, now).run();
-    return json({ ok: true });
+    // Who nominated it, so staff can deal with a joke nomination they've just rejected.
+    const by = await env.LAB_DB.prepare('SELECT b.nominated_by AS id, u.name FROM builds b LEFT JOIN users u ON u.id = b.nominated_by WHERE b.id = ?').bind(b.id).first();
+    return json({ ok: true, nominatedBy: by?.id ? { id: by.id, name: by.name } : null });
   }
   if (b.action === 'untrust' || b.action === 'trust') {
     await env.LAB_DB.prepare('UPDATE users SET untrusted = ?, updated_at = ? WHERE id = ?').bind(b.action === 'untrust' ? 1 : 0, now, String(b.user)).run();
@@ -607,7 +611,7 @@ async function adminStats(req, env) {
     db.prepare('SELECT CAST(first_seen / 86400000 AS INTEGER) AS day, COUNT(*) AS n FROM users WHERE first_seen >= ? GROUP BY day ORDER BY day').bind(since),
     db.prepare('SELECT COUNT(*) AS rigs, COUNT(DISTINCT user_id) AS owners FROM rigs'),
     db.prepare('SELECT CAST(at / 86400000 AS INTEGER) AS day, build_id, rt, COUNT(*) AS n FROM reports WHERE at >= ? GROUP BY day, build_id, rt ORDER BY day').bind(since),
-    db.prepare(`SELECT b.id, b.name, b.status, b.testing_at, COUNT(r.id) AS reports, COUNT(DISTINCT r.user_id) AS testers,
+    db.prepare(`SELECT b.id, b.name, b.status, b.testing_at, b.repo, b.nominated_by, (SELECT name FROM users n WHERE n.id = b.nominated_by) AS nominator, COUNT(r.id) AS reports, COUNT(DISTINCT r.user_id) AS testers,
         COALESCE(SUM(CASE WHEN r.evidence = 0 THEN 1 ELSE 0 END), 0) AS ev0, COALESCE(SUM(CASE WHEN r.evidence = 1 THEN 1 ELSE 0 END), 0) AS ev1,
         COALESCE(SUM(CASE WHEN r.evidence = 2 THEN 1 ELSE 0 END), 0) AS ev2, COALESCE(SUM(CASE WHEN r.evidence = 3 THEN 1 ELSE 0 END), 0) AS ev3,
         MAX(r.at) AS last, COALESCE(SUM(r.flagged), 0) AS flagged, COALESCE(SUM(CASE WHEN r.rt = 'on' THEN 1 ELSE 0 END), 0) AS rt_on,

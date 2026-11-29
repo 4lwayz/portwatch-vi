@@ -143,6 +143,13 @@ const modeSuffix = (rt) => (rt === 'on' ? '~rt' : '~nort');
 
 // The rule every tester agrees to before the form unlocks. Shown word for word on the form and in the server.
 export const SETTINGS_RULE = 'I played at a 4K output (3840×2160), rendered at 1440p (2560×1440) and upscaled: DLSS or FSR on Quality, XeSS on Ultra Quality, or the game\'s own upscaler at a 67% render scale. No extra driver upscaling (RSR or NIS) and no frame generation of any kind (DLSS Frame Generation, FSR Frame Generation, AFMF, Smooth Motion or Lossless Scaling).';
+// Evidence screenshots show the 4K output: 3840×2160, give or take 3% on each side, so a windowed game
+// (title bar and borders, even at 200% display scaling) or a slightly cropped capture still counts.
+// fluxer/bot.mjs repeats these numbers (it's deployed on its own and can't import this file).
+export const EVIDENCE_SIZE = { width: 3840, height: 2160, margin: 0.03 };
+export const evidenceSizeOk = (w, h) => Math.abs(w - EVIDENCE_SIZE.width) <= EVIDENCE_SIZE.width * EVIDENCE_SIZE.margin
+  && Math.abs(h - EVIDENCE_SIZE.height) <= EVIDENCE_SIZE.height * EVIDENCE_SIZE.margin;
+
 // The upscalers a report can name: each set to the preset that renders at 1440p for a 4K output.
 export const UPSCALERS = {
   dlss: 'DLSS, on Quality',
@@ -567,7 +574,9 @@ export const POINTS = { report: 10, screenshot: 10, log: 25, pioneer: 5, accurat
 export const LEVELS = [
   { level: 0, key: 'visitor', name: 'Visitor', needs: {} },
   { level: 1, key: 'tester', name: 'Tester', needs: { specs: true } },
-  { level: 2, key: 'trusted', name: 'Trusted Tester', needs: { specs: true, builds: 3, reliability: 0.6 } },
+  // Evidence since 2026-11-30: three typed-in reports were enough, and the first day's Trusted Testers
+  // included people who nominated joke builds.
+  { level: 2, key: 'trusted', name: 'Trusted Tester', needs: { specs: true, builds: 3, evidence: 2, reliability: 0.6 } },
   { level: 3, key: 'veteran', name: 'Veteran Tester', needs: { specs: true, builds: 8, reports: 15, evidence: 3, reliability: 0.75, points: 300 } },
   { level: 4, key: 'lead', name: 'Lab Lead', needs: { specs: true, builds: 15, reports: 50, evidence: 10, reliability: 0.85, points: 1000 } },
 ];

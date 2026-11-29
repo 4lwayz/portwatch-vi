@@ -189,7 +189,8 @@ async function onMessage(msg) {
     if (env.LAB_EVIDENCE_CHANNEL && msg.channel_id === env.LAB_EVIDENCE_CHANNEL && !(member?.roles || []).some((r) => STAFF.has(r))) {
       const img = (msg.attachments || []).find((a) => /^image\//.test(a.content_type || '') || /\.(png|jpe?g|webp)$/i.test(a.filename || ''));
       if (!img) return enforce(msg, '#evidence is for screenshots only. Post one, then use "Copy message link" and paste it into your report.');
-      const right = img.width === 3840 && img.height === 2160;
+      // 3840×2160 give or take 3% (windowed title bars, small crops): the same margin as evidenceSizeOk in lab-engine.js.
+      const right = Math.abs(img.width - 3840) <= 115 && Math.abs(img.height - 2160) <= 64;
       await rest(`/channels/${msg.channel_id}/messages/${msg.id}/reactions/${encodeURIComponent(right ? '✅' : '❌')}/@me`, { method: 'PUT' }).catch(() => {});
       if (!right && img.width) await dm(msg.author.id, `Your screenshot is ${img.width}×${img.height}. Evidence must be taken in the game at the 4K output (3840×2160, rendered at 1440p and upscaled), with your fps overlay showing.`);
       return;

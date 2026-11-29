@@ -22,7 +22,17 @@ export const GPUS = [
   ['RTX 2060 Super', 'NVIDIA', 8, 43], ['RTX 2060', 'NVIDIA', 6, 37], ['GTX 1080', 'NVIDIA', 8, 36],
   ['RTX 3050', 'NVIDIA', 8, 32], ['GTX 1660 Super', 'NVIDIA', 6, 30], ['GTX 1660 Ti', 'NVIDIA', 6, 30],
   ['GTX 1070', 'NVIDIA', 8, 29], ['GTX 1660', 'NVIDIA', 6, 27], ['GTX 1060 6GB', 'NVIDIA', 6, 21],
-  ['GTX 1650', 'NVIDIA', 4, 17],
+  ['GTX 1650', 'NVIDIA', 4, 17], ['GTX 750 Ti', 'NVIDIA', 2, 8], ['GT 1030', 'NVIDIA', 2, 6],
+  // NVIDIA workstation
+  ['RTX PRO 6000', 'NVIDIA', 96, 270], ['Quadro RTX 4000', 'NVIDIA', 8, 45],
+  // NVIDIA laptops (added 2026-11-30 from testers' PCs; laptop chips run well below the desktop card of the same name)
+  ['RTX 5090 Laptop', 'NVIDIA', 24, 118], ['RTX 4090 Laptop', 'NVIDIA', 16, 105], ['RTX 5080 Laptop', 'NVIDIA', 16, 103],
+  ['RTX 4080 Laptop', 'NVIDIA', 12, 90], ['RTX 5070 Ti Laptop', 'NVIDIA', 12, 88], ['RTX 3080 Ti Laptop', 'NVIDIA', 16, 70],
+  ['RTX 5070 Laptop', 'NVIDIA', 8, 68], ['RTX 3080 Laptop 16GB', 'NVIDIA', 16, 64], ['RTX 3080 Laptop 8GB', 'NVIDIA', 8, 62],
+  ['RTX 4070 Laptop', 'NVIDIA', 8, 62], ['RTX 5060 Laptop', 'NVIDIA', 8, 58], ['RTX 3070 Ti Laptop', 'NVIDIA', 8, 58],
+  ['RTX 3070 Laptop', 'NVIDIA', 8, 54], ['RTX 4060 Laptop', 'NVIDIA', 8, 52], ['RTX 5050 Laptop', 'NVIDIA', 8, 46],
+  ['RTX 2000 Ada Laptop', 'NVIDIA', 8, 44], ['RTX 3060 Laptop', 'NVIDIA', 6, 42], ['RTX 4050 Laptop', 'NVIDIA', 6, 41],
+  ['RTX 3050 Laptop', 'NVIDIA', 4, 25], ['RTX 2050 Laptop', 'NVIDIA', 4, 18],
   // AMD
   ['RX 7900 XTX', 'AMD', 24, 155], ['RX 9070 XT', 'AMD', 16, 140], ['RX 7900 XT', 'AMD', 20, 132],
   ['RX 9070', 'AMD', 16, 125], ['RX 7900 GRE', 'AMD', 16, 112], ['RX 6950 XT', 'AMD', 16, 110],
@@ -32,7 +42,9 @@ export const GPUS = [
   ['RX 7600 XT', 'AMD', 16, 60], ['RX 6700', 'AMD', 10, 60], ['RX 7600', 'AMD', 8, 57],
   ['RX 6650 XT', 'AMD', 8, 56], ['RX 6600 XT', 'AMD', 8, 53], ['RX 5700 XT', 'AMD', 8, 50],
   ['RX 6600', 'AMD', 8, 46], ['RX 5700', 'AMD', 8, 45], ['RX 5600 XT', 'AMD', 6, 40],
-  ['RX 6500 XT', 'AMD', 4, 22], ['RX 580', 'AMD', 8, 20],
+  ['RX 6500 XT', 'AMD', 4, 22], ['RX 580', 'AMD', 8, 20], ['RX 9070 GRE', 'AMD', 12, 112],
+  // Built into the Ryzen AI Max+ 395; its video memory is a share of system RAM (32 GB is a common setting)
+  ['Radeon 8060S', 'AMD', 32, 58],
   // Intel
   ['Arc B580', 'Intel', 12, 62], ['Arc B570', 'Intel', 10, 53], ['Arc A770', 'Intel', 16, 52],
   ['Arc A750', 'Intel', 8, 47], ['Arc A580', 'Intel', 8, 41], ['Arc A380', 'Intel', 6, 18],
@@ -45,12 +57,29 @@ export const CPUS = [
   ['Ryzen 7 5800X3D', 98], ['Ryzen 5 7600X', 93], ['Ryzen 5 7600', 90], ['Ryzen 9 5950X', 85],
   ['Ryzen 9 5900X', 84], ['Ryzen 7 5800X', 80], ['Ryzen 7 5700X', 77], ['Ryzen 5 5600X', 74],
   ['Ryzen 5 5600', 72], ['Ryzen 5 5500', 62], ['Ryzen 7 3700X', 62], ['Ryzen 5 3600', 58], ['Ryzen 5 2600', 45],
+  // Added 2026-11-30 from testers' PCs
+  ['Ryzen 7 9850X3D', 138], ['Ryzen 5 7600X3D', 118], ['Ryzen 7 5700X3D', 92], ['Ryzen 5 7500F', 88], ['Ryzen 7 8700F', 86],
+  ['Ryzen 9 5900XT', 85], ['Ryzen 7 5800XT', 82], ['Ryzen 5 8400F', 80], ['Ryzen 7 5700', 70], ['Ryzen 7 5700G', 68],
+  ['Ryzen 9 3950X', 66], ['Ryzen 9 3900X', 64], ['Ryzen 7 3800X', 64], ['Ryzen 5 4600G', 56], ['Ryzen 5 4500', 55],
+  ['Ryzen 5 1600', 38], ['Threadripper Pro 9995WX', 100],
+  // AMD laptops and handheld-class chips
+  ['Ryzen AI Max+ 395', 92], ['Ryzen 7 260', 80], ['Ryzen 9 5900HX', 70], ['Ryzen 7 6800H', 70], ['Ryzen 7 7435HS', 65],
+  ['Ryzen 5 7235H', 58],
   ['Core i9-14900K', 112], ['Core i9-13900K', 110], ['Core Ultra 9 285K', 108], ['Core i7-14700K', 108],
   ['Core i7-13700K', 104], ['Core Ultra 7 265K', 102], ['Core i5-14600K', 100], ['Core i5-13600K', 97],
   ['Core i9-12900K', 95], ['Core Ultra 5 245K', 92], ['Core i7-12700K', 90], ['Core i5-12600K', 86],
   ['Core i5-13400F', 80], ['Core i5-12400F', 75], ['Core i7-11700K', 72], ['Core i9-10900K', 70],
   ['Core i7-10700K', 66], ['Core i5-11400F', 62], ['Core i7-9700K', 60], ['Core i5-10400F', 57],
   ['Core i5-9600K', 52], ['Core i7-8700K', 52],
+  // Added 2026-11-30 from testers' PCs: the F and KF versions (no built-in graphics) game like the K or plain chip
+  ['Core i9-14900KF', 112], ['Core i9-13900KF', 110], ['Core i7-14700KF', 108], ['Core i7-14700F', 104], ['Core i7-13700KF', 104],
+  ['Core i5-14600KF', 100], ['Core i7-13700F', 98], ['Core i5-13600KF', 97], ['Core i5-14600', 92], ['Core Ultra 5 245KF', 92],
+  ['Core i5-14400F', 82], ['Core i9-11900K', 75], ['Core i9-11900KF', 75], ['Core i3-12100F', 65], ['Core i9-9900K', 64],
+  ['Core i5-10600K', 58], ['Core i7-8700', 50], ['Core i5-11400T', 50], ['Core i5-9400F', 48], ['Core i5-4590', 30],
+  ['Core i5-4460', 28], ['Celeron N4020', 6],
+  // Intel laptops
+  ['Core Ultra 9 275HX', 100], ['Core Ultra 7 255HX', 96], ['Core i7-14700HX', 92], ['Core i7-13850HX', 90],
+  ['Core i7-13645HX', 85], ['Core i7-13620H', 72], ['Core i5-12500H', 68], ['Core i5-12450H', 62],
 ].map(([name, index]) => ({ name, index }));
 
 const norm = (s) => String(s || '').toLowerCase().replace(/nvidia|geforce|amd|radeon|intel\(r\)|intel|\(tm\)|\(r\)|graphics|processor|\d+-core|cpu|@.*$/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
