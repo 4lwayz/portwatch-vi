@@ -312,6 +312,22 @@ async function submitReport(req, env, user, ctx) {
 
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
+// Looks a repository up on GitHub: { full_name, private, archived, size }, null when there's no public one,
+// or { down: true }. Without a token, API calls from Cloudflare share GitHub's 60-an-hour limit with every
+// other site on the same addresses and are often refused (the first real nomination, 2026-11-30, hit this),
+// so then the public page is asked instead: it answers 200 only for a public repository. GITHUB_TOKEN
+// (optional, a fine-grained token with no permissions) gives the Lab its own limit.
+async function githubRepo(env, repo) {
+  const headers = { 'User-Agent': 'PortWatchLab', Accept: 'application/vnd.github+json', ...(env.GITHUB_TOKEN ? { Authorization: `Bearer ${env.GITHUB_TOKEN}` } : {}) };
+  const res = await fetch(`https://api.github.com/repos/${repo}`, { headers, signal: AbortSignal.timeout(6000) }).catch(() => null);
+  if (res?.ok) return res.json();
+  if (res?.status === 404) return null;
+  const page = await fetch(`https://github.com/${repo}`, { method: 'HEAD', headers: { 'User-Agent': 'PortWatchLab' }, signal: AbortSignal.timeout(6000) }).catch(() => null);
+  if (page?.ok) return { full_name: decodeURIComponent(new URL(page.url).pathname).replace(/^\/|\/$/g, '') || repo, private: false, archived: false, size: null };
+  if (page?.status === 404) return null;
+  return { down: true };
+}
+
 async function nominate(req, env, user, ctx) {
   if (user.level < 2) return fail(403, 'Nominating needs the Trusted Tester level: test 3 builds first.');
   const b = await req.json().catch(() => ({}));
@@ -320,7 +336,6 @@ async function nominate(req, env, user, ctx) {
   const name = String(b.name || repo.split('/')[1]).trim().slice(0, 40);
   const reason = String(b.reason || '').trim().slice(0, 500);
   if (reason.length < 20) return fail(400, 'Say in a sentence or two why it deserves testing.');
-  if (await limited(env, 'nominate', user.id)) return fail(429, 'That\'s 3 nominations today.');
   const dupe = await env.LAB_DB.prepare('SELECT id, status FROM builds WHERE lower(repo) = lower(?)').bind(repo).first();
   if (dupe) return fail(400, `Already ${dupe.status === 'rejected' ? 'turned down' : 'on the list'} as "${dupe.id}".`);
   // PortWatch's own lists: tracked efforts go straight to testing; copies, spam and download lures are refused.
@@ -331,10 +346,16 @@ async function nominate(req, env, user, ctx) {
   const banned = tracker && ((tracker.ignored || []).some((i) => String(i.repo).toLowerCase() === lower)
     || (tracker.flagged || []).some((g) => (g.members || []).some((m) => String(m).toLowerCase() === lower)));
   if (banned) return fail(400, 'PortWatch has already ruled this repository out (a copy, spam or a download lure).');
-  const gh = await fetch(`https://api.github.com/repos/${repo}`, { headers: { 'User-Agent': 'PortWatchLab', Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  if (!gh || gh.private || gh.archived || gh.size < 50) return fail(400, 'That repository isn\'t public, is archived, or has almost no code.');
+  const gh = await githubRepo(env, repo);
+  if (gh?.down) return fail(503, 'GitHub isn\'t answering the Lab right now. Try again in a few minutes.');
+  if (!gh || gh.private) return fail(400, 'There\'s no public GitHub repository at that address.');
+  if (gh.archived) return fail(400, 'That repository is archived.');
+  if (gh.size != null && gh.size < 50) return fail(400, 'That repository has almost no code.');
   const id = effort?.id || slug(name) || slug(repo);
   const now = Date.now();
+  // Only nominations that went through count towards the day's limit, so a refused try costs nothing.
+  const today = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM builds WHERE nominated_by = ? AND created_at > ?').bind(user.id, now - LIMITS.nominate[1]).first();
+  if ((today?.n || 0) >= LIMITS.nominate[0]) return fail(429, `That's ${LIMITS.nominate[0]} nominations today.`);
   await env.LAB_DB.prepare(`INSERT INTO builds (id, name, repo, effort_id, exe_name, status, nominated_by, reason, created_at, testing_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(id, effort?.name || name, gh.full_name, effort?.id || null, String(b.exeName || '').slice(0, 60) || null, effort ? 'testing' : 'nominated', user.id, reason, now, effort ? now : null).run();
   ctx.waitUntil(webhook(effort ? env.LAB_WEBHOOK_TESTING : env.LAB_WEBHOOK_NOMINATIONS, effort
