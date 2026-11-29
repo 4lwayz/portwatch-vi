@@ -589,9 +589,10 @@ export function levelFor(stats) {
   return got;
 }
 
-// What's missing for the next level, in words, for the Lab's "me" page.
-export function nextLevelGap(stats) {
-  const cur = levelFor(stats);
+// What's missing for the next level, in words, for the Lab's "me" page. atLeast: the level the tester
+// already holds, when that's above what their stats earn (staff).
+export function nextLevelGap(stats, atLeast = 0) {
+  const cur = LEVELS[Math.max(atLeast || 0, levelFor(stats).level)];
   const next = LEVELS[cur.level + 1];
   if (!next) return null;
   const n = next.needs, gap = [];

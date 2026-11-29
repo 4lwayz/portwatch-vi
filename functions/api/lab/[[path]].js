@@ -107,7 +107,9 @@ async function relevel(env, userId, ctx) {
   const user = await env.LAB_DB.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first();
   if (!user) return null;
   const stats = await statsFor(env, user);
-  const level = user.untrusted ? Math.min(1, levelFor(stats).level) : levelFor(stats).level;
+  const earned = levelFor(stats).level;
+  // Staff (the owner's "staff" switch) are Trusted Testers at least, so they can nominate and endorse straight away.
+  const level = user.untrusted ? Math.min(1, earned) : user.staff ? Math.max(2, earned) : earned;
   if (level !== user.level) {
     await env.LAB_DB.batch([
       env.LAB_DB.prepare('UPDATE users SET level = ?, updated_at = ? WHERE id = ?').bind(level, Date.now(), userId),
@@ -197,7 +199,7 @@ async function me(req, env) {
   return json({
     signedIn: true,
     user: { id: user.id, name: user.name, points: user.points, level: LEVELS[user.level], joinedAt: user.joined_at },
-    next: nextLevelGap(stats), stats: { ...stats, reliability: undefined },
+    next: nextLevelGap(stats, user.level), stats: { ...stats, reliability: undefined },
     rigs: rigs.results || [], reports: reports.results || [], rule: SETTINGS_RULE,
   });
 }
@@ -537,8 +539,8 @@ async function adminApply(req, env) {
   return json({ ok: true, users: entries.length });
 }
 
-// The owner's switches: open, hold, reject or retire a build, add one by hand, mark a tester untrusted,
-// or mark a report as checked by staff (evidence 3).
+// The owner's switches: open, hold, reject or retire a build, add one by hand, mark a tester untrusted
+// or staff (Trusted Tester at least, full weight from day one), or mark a report as checked by staff (evidence 3).
 async function adminAction(req, env) {
   const b = await req.json().catch(() => ({}));
   const now = Date.now();
@@ -552,6 +554,11 @@ async function adminAction(req, env) {
   }
   if (b.action === 'untrust' || b.action === 'trust') {
     await env.LAB_DB.prepare('UPDATE users SET untrusted = ?, updated_at = ? WHERE id = ?').bind(b.action === 'untrust' ? 1 : 0, now, String(b.user)).run();
+    return json({ ok: true, level: (await relevel(env, String(b.user)))?.level });
+  }
+  if (b.action === 'staff' || b.action === 'unstaff') {
+    const r = await env.LAB_DB.prepare('UPDATE users SET staff = ?, updated_at = ? WHERE id = ?').bind(b.action === 'staff' ? 1 : 0, now, String(b.user)).run();
+    if (!r.meta?.changes) return fail(404, 'No Lab profile with that id: they need to sign in to the Lab once.');
     return json({ ok: true, level: (await relevel(env, String(b.user)))?.level });
   }
   if (b.action === 'verify') {

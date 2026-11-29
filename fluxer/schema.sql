@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   level INTEGER NOT NULL DEFAULT 0,    -- lab-engine.js LEVELS
   reliability REAL NOT NULL DEFAULT 1, -- written back by the aggregation run
   untrusted INTEGER NOT NULL DEFAULT 0,-- set by staff: their reports count 0, silently
-  staff INTEGER NOT NULL DEFAULT 0,
+  staff INTEGER NOT NULL DEFAULT 0,    -- set by the owner: Trusted Tester at least, reports count fully from day one
   updated_at INTEGER NOT NULL
 );
 
