@@ -401,28 +401,42 @@ async function connect() {
       else if (p.t === 'GUILD_MEMBER_ADD') await onMemberAdd(p.d);
     } catch (e) { log('handler error', p.t, e.message); }
   };
-  ws.onclose = (ev) => {
+  // Each socket reconnects once, whichever comes first: it closes, it errors before opening, or it hasn't
+  // opened after 30 s. On 2026-11-30 a failed handshake ("network error or non-101 status") fired an error
+  // but no close, and the bot sat with no connection.
+  let gone = false;
+  const lost = (ev) => {
+    if (gone) return;
+    gone = true;
     clearInterval(beat);
+    clearTimeout(openTimer);
     log('gateway closed', ev.code, ev.reason || '');
     if ([4004, 4010, 4011, 4012, 4013, 4014].includes(ev.code)) { log('fatal close code; check the token and gateway version'); process.exit(1); }
     if (ev.code === 4007 || ev.code === 4009) { sessionId = null; resumeUrl = null; }
-    setTimeout(() => connect().catch((e) => { log('reconnect failed', e.message); ws.onclose({ code: 0 }); }), backoff);
-    backoff = Math.min(backoff * 2, 60_000);
+    if (ev.code === 0) resumeUrl = null; // a resume address that won't open is no use: ask for a fresh one
+    try { if (ws.readyState !== WebSocket.CLOSED) ws.close(); } catch { /* already going */ }
+    reconnectLater();
   };
-  ws.onerror = (e) => log('gateway error', e.message || '');
+  const openTimer = setTimeout(() => { if (ws.readyState !== WebSocket.OPEN) lost({ code: 0, reason: 'did not open within 30 s' }); }, 30_000);
+  ws.onopen = () => clearTimeout(openTimer);
+  ws.onclose = lost;
+  ws.onerror = (e) => {
+    log('gateway error', e.message || '');
+    if (ws.readyState !== WebSocket.OPEN) lost({ code: 0, reason: 'failed to open' });
+  };
+}
+
+function reconnectLater() {
+  log(`reconnecting in ${backoff / 1000} s`);
+  setTimeout(() => connect().catch((e) => { log('reconnect failed', e.cause?.code || e.message); reconnectLater(); }), backoff);
+  backoff = Math.min(backoff * 2, 60_000);
 }
 
 // Role changes queued by the Lab API (levels → roles), sent a few at a time.
 setInterval(() => { if (env.LAB_ADMIN_TOKEN) lab('/admin/roles', { method: 'POST', body: '{}' }).then((r) => r.done && log('roles synced', r.done)).catch((e) => log('role sync failed', e.message)); }, 120_000);
 
 // A failed start retries with backoff instead of quitting: the host only restarts a crashed bot 10 times.
-(function start() {
-  connect().catch((e) => {
-    log('could not connect', e.cause?.code || e.message, `(trying again in ${backoff / 1000} s)`);
-    setTimeout(start, backoff);
-    backoff = Math.min(backoff * 2, 60_000);
-  });
-})();
+connect().catch((e) => { log('could not connect', e.cause?.code || e.message); reconnectLater(); });
 
 // For tests.
 export { verdict };
