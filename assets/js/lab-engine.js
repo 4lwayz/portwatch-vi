@@ -168,7 +168,10 @@ export function checkReport(r, now = Date.now()) {
   const avg = num(f.avg), low = num(f.low), max = num(f.max);
   // `native1440` is the form's "I followed the rule" tick; the name stays from the first rule so old clients still work.
   if (r.native1440 !== true) hard('Reports are only accepted at 1440p upscaled to 4K (a 3840×2160 output), with no frame generation. Change your settings and test again.');
-  if (!Object.hasOwn(UPSCALERS, r.upscaler)) hard('Say which upscaler you used to go from 1440p to 4K: DLSS or FSR on Quality, XeSS on Ultra Quality, or the game\'s own at a 67% render scale.');
+  // "none" only comes from a Lab page opened before the rule changed (its form had no upscaler question),
+  // or from the bot's old text: say so, or the tester reads it as the form contradicting the rules.
+  if (r.upscaler === 'none') hard('The testing rule changed on 29 November: it\'s now 1440p upscaled to 4K, not 1440p native. This page is from before the change, so reload it (Ctrl+F5), pick your upscaler and send the report again.');
+  else if (!Object.hasOwn(UPSCALERS, r.upscaler)) hard('Say which upscaler you used to go from 1440p to 4K: DLSS or FSR on Quality, XeSS on Ultra Quality, or the game\'s own at a 67% render scale.');
   if (r.frameGen && r.frameGen !== 'none') hard('Frame generation is not allowed. Switch it off, including AFMF and Lossless Scaling, and test again.');
   if (r.rt !== 'on' && r.rt !== 'off') hard('Say whether ray tracing was on or off.');
   if (!LADDER.includes(r.reached)) hard('Pick how far the build got.');

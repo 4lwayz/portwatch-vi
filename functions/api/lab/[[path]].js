@@ -21,7 +21,7 @@ import { findGpu, findCpu } from '../../../assets/js/lab-hardware.js';
 
 const DAY = 864e5;
 const ENDORSEMENTS_NEEDED = 5; // Trusted Testers count 1, Veterans and Lab Leads 2
-const LIMITS = { report: [20, DAY], nominate: [3, DAY], endorse: [30, DAY], rig: [10, DAY] };
+const LIMITS = { report: [20, DAY], nominate: [3, DAY], endorse: [30, DAY], rig: [10, DAY], flag: [10, DAY] };
 
 // ---------- small helpers ----------
 
@@ -196,8 +196,15 @@ async function me(req, env) {
   const reports = await env.LAB_DB.prepare(`SELECT r.id, r.build_id, b.name AS build_name, r.at, r.evidence, r.points, r.bonus, r.flagged FROM reports r JOIN builds b ON b.id = r.build_id
     WHERE r.user_id = ? ORDER BY r.at DESC LIMIT 50`).bind(user.id).all();
   const stats = await statsFor(env, user);
+  // What they've endorsed and flagged, so the builds list shows "Take back" and "Flagged" on those.
+  await ensureFlags(env);
+  const [endorsed, flagged] = await env.LAB_DB.batch([
+    env.LAB_DB.prepare('SELECT build_id FROM endorsements WHERE user_id = ?').bind(user.id),
+    env.LAB_DB.prepare('SELECT build_id FROM flags WHERE user_id = ?').bind(user.id),
+  ]);
   return json({
     signedIn: true,
+    endorsed: (endorsed.results || []).map((r) => r.build_id), flagged: (flagged.results || []).map((r) => r.build_id),
     user: { id: user.id, name: user.name, points: user.points, level: LEVELS[user.level], joinedAt: user.joined_at },
     next: nextLevelGap(stats, user.level), stats: { ...stats, reliability: undefined },
     rigs: rigs.results || [], reports: reports.results || [], rule: SETTINGS_RULE,
@@ -382,6 +389,58 @@ async function endorse(req, env, user, ctx) {
     ctx.waitUntil(webhook(env.LAB_WEBHOOK_TESTING, `🧪 **${build.name}** is open for testing. Remember: 1440p upscaled to 4K, no frame generation. Report at <https://portwatch-vi.xyz/lab/#report/${build.id}>`));
   }
   return json({ ok: true, points: sum?.pts || 0, needed: ENDORSEMENTS_NEEDED, status });
+}
+
+// Taking an endorsement back, while the build is still waiting.
+async function unendorse(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const build = await env.LAB_DB.prepare("SELECT id FROM builds WHERE id = ? AND status = 'nominated'").bind(String(b.build || '')).first();
+  if (!build) return fail(400, 'That build isn\'t waiting for endorsements any more.');
+  const r = await env.LAB_DB.prepare('DELETE FROM endorsements WHERE build_id = ? AND user_id = ?').bind(build.id, user.id).run();
+  if (!r.meta?.changes) return fail(400, 'You haven\'t endorsed it.');
+  return json({ ok: true });
+}
+
+// ---------- flags: Trusted Testers holding a bad build back for staff ----------
+// Added 2026-11-30 after a tester asked for a way to "dislike" builds. Flags never cancel endorsements
+// (a group of fans could then keep a rival build shut for good). They carry a reason, go to staff in
+// #mod-log, and FLAGS_TO_HOLD points put a build on hold until staff !open or !reject it. Builds already
+// on PortWatch were checked by hand, so flags on them only reach staff.
+const FLAG_REASONS = {
+  fake: 'Fake or a joke', copy: 'A copy of another build', lure: 'Malware or a download lure',
+  'not-gta': 'Not a GTA VI build', dead: 'Abandoned or broken repository',
+};
+const FLAGS_TO_HOLD = 2; // Trusted Testers count 1, Veterans and Lab Leads 2, as with endorsements
+const STAFF_CHANNEL = (env) => env.LAB_STAFF_CHANNEL || '1576685598259810306'; // #mod-log
+
+// The flags table came after the first schema run, so the API makes it on first use, once per isolate.
+let flagsReady = null;
+function ensureFlags(env) {
+  flagsReady ||= env.LAB_DB.prepare(`CREATE TABLE IF NOT EXISTS flags (build_id TEXT NOT NULL, user_id TEXT NOT NULL,
+    reason TEXT NOT NULL, note TEXT, at INTEGER NOT NULL, PRIMARY KEY (build_id, user_id))`).run().catch((e) => { flagsReady = null; throw e; });
+  return flagsReady;
+}
+
+async function flagBuild(req, env, user, ctx) {
+  if (user.level < 2 || user.untrusted) return fail(403, 'Flagging needs the Trusted Tester level.');
+  const b = await req.json().catch(() => ({}));
+  const reason = String(b.reason || '');
+  if (!Object.hasOwn(FLAG_REASONS, reason)) return fail(400, 'Pick why you\'re flagging it.');
+  const note = String(b.note || '').trim().slice(0, 300);
+  const build = await env.LAB_DB.prepare("SELECT * FROM builds WHERE id = ? AND status IN ('nominated', 'testing')").bind(String(b.build || '')).first();
+  if (!build) return fail(400, 'That build isn\'t open or waiting.');
+  if (build.nominated_by === user.id) return fail(400, 'That\'s your own nomination.');
+  if (await limited(env, 'flag', user.id)) return fail(429, 'That\'s enough flags for today.');
+  await ensureFlags(env);
+  await env.LAB_DB.prepare('INSERT OR REPLACE INTO flags (build_id, user_id, reason, note, at) VALUES (?, ?, ?, ?, ?)').bind(build.id, user.id, reason, note || null, Date.now()).run();
+  const sum = await env.LAB_DB.prepare('SELECT COALESCE(SUM(CASE WHEN u.level >= 3 THEN 2 ELSE 1 END), 0) AS pts FROM flags f JOIN users u ON u.id = f.user_id WHERE f.build_id = ? AND u.untrusted = 0').bind(build.id).first();
+  const pts = sum?.pts || 0;
+  const held = pts >= FLAGS_TO_HOLD && !build.effort_id;
+  if (held) await env.LAB_DB.prepare("UPDATE builds SET status = 'held' WHERE id = ?").bind(build.id).run();
+  const text = `🚩 **${user.name}** flagged **${build.name}** (github.com/${build.repo}): ${FLAG_REASONS[reason]}.${note ? ` "${note}"` : ''} ${pts} flag point${pts === 1 ? '' : 's'}.`
+    + (held ? ` It's now **on hold**: \`!open ${build.id}\` or \`!reject ${build.id}\`.` : build.effort_id ? ' It\'s on PortWatch, so it stays open.' : '');
+  ctx.waitUntil(fluxer(env, `/channels/${STAFF_CHANNEL(env)}/messages`, { method: 'POST', body: JSON.stringify({ content: text.slice(0, 1900), allowed_mentions: { parse: [] } }) }).catch(() => {}));
+  return json({ ok: true, points: pts, held });
 }
 
 async function publicUser(env, id) {
@@ -572,7 +631,7 @@ async function adminAction(req, env) {
   if (b.action === 'build') {
     if (!/^[a-z0-9-]{1,40}$/.test(b.id || '')) return fail(400, 'id must be a slug');
     await env.LAB_DB.prepare(`INSERT INTO builds (id, name, repo, effort_id, exe_name, status, created_at, testing_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET name = COALESCE(excluded.name, builds.name), repo = COALESCE(excluded.repo, builds.repo), effort_id = COALESCE(excluded.effort_id, builds.effort_id),
+      ON CONFLICT(id) DO UPDATE SET name = CASE WHEN excluded.name = excluded.id THEN builds.name ELSE excluded.name END, repo = COALESCE(excluded.repo, builds.repo), effort_id = COALESCE(excluded.effort_id, builds.effort_id),
         exe_name = COALESCE(excluded.exe_name, builds.exe_name), status = excluded.status, testing_at = CASE WHEN excluded.status = 'testing' THEN COALESCE(builds.testing_at, excluded.testing_at) ELSE builds.testing_at END`)
       .bind(b.id, b.name || b.id, b.repo || null, b.effortId || null, b.exeName || null, b.status || 'testing', now, now).run();
     // Who nominated it, so staff can deal with a joke nomination they've just rejected.
@@ -706,6 +765,8 @@ export async function onRequest(context) {
       if (path === 'report') return submitReport(req, env, user, context);
       if (path === 'nominate') return nominate(req, env, user, context);
       if (path === 'endorse') return endorse(req, env, user, context);
+      if (path === 'unendorse') return unendorse(req, env, user);
+      if (path === 'flag') return flagBuild(req, env, user, context);
     }
     return fail(404, 'Not found');
   } catch (err) {

@@ -79,6 +79,10 @@ function renderBuilds() {
   // Open builds: best trial score first, then builds with no score yet by how many have tested them.
   // Nominations: closest to opening first. Newest first breaks ties (the API's own order).
   const scoreOf = (b) => c[b.id]?.lab?.score ?? -1;
+  const trusted = Boolean(state.me?.signedIn && state.me.user.level.level >= 2);
+  const flagButton = (b) => ((state.me?.flagged || []).includes(b.id)
+    ? '<span class="small muted" style="align-self:center">🚩 You flagged this</span>'
+    : `<button class="btn" type="button" data-flag="${esc(b.id)}" data-name="${esc(b.name)}">Flag</button>`);
   const testing = state.builds.filter((b) => b.status === 'testing')
     .sort((a, b) => scoreOf(b) - scoreOf(a) || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
   const waiting = state.builds.filter((b) => b.status === 'nominated')
@@ -106,18 +110,57 @@ function renderBuilds() {
       </div>
       ${r ? `<p class="small muted">${r.testers} testers, ${r.withEvidence} with evidence · furthest confirmed step: <b>${esc(LADDER_LABELS[reached] || reached)}</b>${r.worksShare ? ` (on ${pct(r.worksShare)} of tested PCs)` : ''}${r.crashesPerHour != null ? ` · ${r.crashesPerHour} crashes an hour` : ''}${r.burst ? ' · <b class="warn">many new accounts: under review</b>' : ''}</p>
         ${r.lab?.playable ? `<table><tbody>${rows}</tbody></table>` : '<p class="small muted">The three tracks start once several testers confirm it\'s Playable.</p>'}` : `<p class="small muted">${b.testers || 0} testers so far. Scores are worked out every hour.</p>`}
-      <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#report/${esc(b.id)}">Report a test</a><a class="btn" href="#stats/${esc(b.id)}">Stats</a></p>
+      <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#report/${esc(b.id)}">Report a test</a><a class="btn" href="#stats/${esc(b.id)}">Stats</a>${trusted ? flagButton(b) : ''}</p>
     </div>`;
   };
   const waitCard = (b) => `<div class="card"><h3 style="margin:0">${esc(b.name)}</h3>
     <p class="small muted">${b.repo ? `github.com/${esc(b.repo)} · ` : ''}${b.endorsements} endorsement${b.endorsements === 1 ? '' : 's'} so far; opens at ${state.endorsementsNeeded} points</p>
-    ${state.me?.signedIn && state.me.user.level.level >= 2 ? `<button class="btn" type="button" data-endorse="${esc(b.id)}">Endorse</button>` : '<p class="small muted">Trusted Testers can endorse.</p>'}</div>`;
+    ${trusted ? `<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap">${(state.me.endorsed || []).includes(b.id)
+      ? `<button class="btn" type="button" data-unendorse="${esc(b.id)}">Take back endorsement</button>`
+      : `<button class="btn" type="button" data-endorse="${esc(b.id)}">Endorse</button>`}${flagButton(b)}</p>` : '<p class="small muted">Trusted Testers can endorse.</p>'}</div>`;
   $('#builds-list').innerHTML = (testing.length ? testing.map(card).join('') : '<p class="muted">Nothing is open for testing yet.</p>')
     + (waiting.length ? `<h2>Waiting for endorsements</h2>${waiting.map(waitCard).join('')}` : '')
     + (state.community?.updated ? `<p class="small muted">Scores worked out ${new Date(state.community.updated).toLocaleString()} from ${state.community.totals?.reports ?? 0} reports. FPS is put on ${esc(state.community.reference || 'a reference PC')}.</p>` : '');
   $$('[data-endorse]').forEach((btn) => btn.addEventListener('click', async () => {
     try { const r = await post('endorse', { build: btn.dataset.endorse }); flash(r.status === 'testing' ? 'Endorsed. That was the last one needed: the build is now open for testing.' : `Endorsed (${r.points} of ${r.needed} points).`); load(); } catch (e) { flash(esc(e.message), true); }
   }));
+  $$('[data-unendorse]').forEach((btn) => btn.addEventListener('click', async () => {
+    try { await post('unendorse', { build: btn.dataset.unendorse }); flash('Endorsement taken back.'); load(); } catch (e) { flash(esc(e.message), true); }
+  }));
+  $$('[data-flag]').forEach((btn) => btn.addEventListener('click', () => openFlag(btn.dataset.flag, btn.dataset.name)));
+}
+
+// Flagging a build: why, plus an optional note. It goes to staff, never to the public channels.
+const FLAG_CHOICES = {
+  fake: 'Fake or a joke', copy: 'A copy of another build', lure: 'Malware or a download lure',
+  'not-gta': 'Not a GTA VI build', dead: 'Abandoned or broken repository',
+};
+const flagDlg = document.createElement('dialog');
+flagDlg.className = 'lab-done lab-flag';
+flagDlg.setAttribute('aria-labelledby', 'lab-flag-title');
+document.body.append(flagDlg);
+flagDlg.addEventListener('click', (ev) => { if (ev.target === flagDlg) flagDlg.close(); });
+function openFlag(id, name) {
+  flagDlg.innerHTML = `<form method="dialog">
+    <h2 id="lab-flag-title">Flag ${esc(name)}</h2>
+    <p class="small muted">Your flag goes to staff with your name, not to the server. Two flags from Trusted Testers put a build on hold until staff look at it (builds already on PortWatch stay open). Flagging a build you just don't like costs you your level.</p>
+    <div class="choices">${Object.entries(FLAG_CHOICES).map(([k, l]) => `<label><input type="radio" name="reason" value="${k}" required> ${esc(l)}</label>`).join('')}</div>
+    <label>What did you see? (optional) <textarea name="note" rows="2" maxlength="300"></textarea></label>
+    <div class="done-actions"><button class="btn primary" type="submit" value="send">Send to staff</button><button class="btn" type="submit" value="cancel" formnovalidate>Cancel</button></div>
+  </form>`;
+  const form = flagDlg.querySelector('form');
+  form.addEventListener('submit', async (ev) => {
+    if (ev.submitter?.value !== 'send') return;
+    ev.preventDefault();
+    if (!form.reason.value) { form.querySelector('input[name="reason"]').focus(); return; }
+    try {
+      const r = await post('flag', { build: id, reason: form.reason.value, note: form.note.value });
+      flagDlg.close();
+      done('Flag sent', r.held ? '<p>That was the second flag: the build is on hold until staff look at it.</p>' : '<p>Staff will look at it. Thanks for keeping the Lab clean.</p>');
+      load();
+    } catch (e) { flagDlg.close(); flash(esc(e.message), true); }
+  });
+  flagDlg.showModal();
 }
 
 // ---------- specs ----------

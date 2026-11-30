@@ -88,6 +88,10 @@ fieldset:disabled { opacity: .5; }
 .done-body .issues { margin: 12px 0 0; text-align: left; }
 .done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
 .done-actions .btn { font-family: inherit; }
+/* Flag dialog (openFlag() in lab-app.js): the same card, left-aligned for the form. */
+.lab-flag { text-align: left; }
+.lab-flag .choices label { display: block; margin: 6px 0; }
+.lab-flag textarea { width: 100%; box-sizing: border-box; }
 @media (prefers-reduced-motion: reduce) { .lab-done[open] { animation: none; } .done-check circle, .done-check path { animation: none; stroke-dashoffset: 0; } }
 
 /* Stats view (lab-stats.js, #stats/<build>): one build's report numbers in a dialog over the builds list.
