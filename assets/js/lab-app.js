@@ -98,8 +98,10 @@ function renderBuilds() {
   const testing = state.builds.filter((b) => b.status === 'testing')
     .sort((a, b) => isShort(b) - isShort(a) || (isShort(a) ? modeTesters(c[b.id], '') - modeTesters(c[a.id], '') : scoreOf(b) - scoreOf(a))
       || scoreOf(b) - scoreOf(a) || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
+  // Endorsement points, as the API counts them to open a build (an older cached answer has only the head count).
+  const pointsOf = (b) => b.endorse_points ?? b.endorsements ?? 0;
   const waiting = state.builds.filter((b) => b.status === 'nominated')
-    .sort((a, b) => (b.endorsements || 0) - (a.endorsements || 0) || (b.created_at || 0) - (a.created_at || 0));
+    .sort((a, b) => pointsOf(b) - pointsOf(a) || (b.created_at || 0) - (a.created_at || 0));
   const card = (b) => {
     const entry = c[b.id];
     // The scoring run also lists builds that have no reports yet, with only testers: 0, reports: 0 (no
@@ -129,14 +131,28 @@ function renderBuilds() {
       <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#report/${esc(b.id)}">Report a test</a><a class="btn" href="#stats/${esc(b.id)}">Stats</a>${trusted ? flagButton(b) : ''}</p>
     </div>`;
   };
-  const waitCard = (b) => `<div class="card"><h3 style="margin:0">${esc(b.name)}</h3>
-    ${b.source ? `<p class="small" style="margin:6px 0 0">${esc(b.source)}</p>` : ''}
-    <p class="small muted">${b.repo ? `github.com/${esc(b.repo)} · ` : ''}${b.endorsements} endorsement${b.endorsements === 1 ? '' : 's'} so far; opens at ${state.endorsementsNeeded} points</p>
-    ${trusted ? `<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap">${(state.me.endorsed || []).includes(b.id)
-      ? `<button class="btn" type="button" data-unendorse="${esc(b.id)}">Take back endorsement</button>`
-      : `<button class="btn" type="button" data-endorse="${esc(b.id)}">Endorse</button>`}${flagButton(b)}</p>` : '<p class="small muted">Trusted Testers can endorse.</p>'}</div>`;
+  // A nomination as a square card (owner, 2026-11-30): the build, where it's from, and a bar of squares, one per
+  // endorsement point needed, that fill as Trusted Testers endorse it (a Veteran fills two). Full bar: it opens.
+  const need = state.endorsementsNeeded;
+  const waitCard = (b) => {
+    const pts = Math.min(pointsOf(b), need);
+    const mine = Boolean(state.me?.signedIn && (state.me.endorsed || []).includes(b.id));
+    return `<div class="nom-cell"><article class="nom-card${mine ? ' is-mine' : ''}">
+      <p class="nom-kicker"><span>Nominated</span>${mine ? '<span class="nom-you" title="You endorsed this nomination">✓ Endorsed</span>' : ''}</p>
+      <h3>${esc(b.name)}</h3>
+      ${b.repo ? `<a class="nom-repo" href="https://github.com/${esc(b.repo)}" title="github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow">${esc(b.repo)}</a>` : ''}
+      ${b.source ? `<p class="nom-source">${esc(b.source)}</p>` : ''}
+      <div class="nom-progress">
+        <div class="endorse-bar" role="img" aria-label="${pts} of ${need} endorsement points">${Array.from({ length: need }, (_, i) => `<i${i < pts ? ` class="on" style="--i:${i}"` : ''}></i>`).join('')}</div>
+        <p class="nom-count"><b>${pts} of ${need}</b> <span class="nom-long">endorsement </span>points</p>
+      </div>
+      ${trusted ? `<div class="nom-actions">${mine
+        ? `<button class="btn" type="button" data-unendorse="${esc(b.id)}" title="Take back your endorsement">Take back</button>`
+        : `<button class="btn primary" type="button" data-endorse="${esc(b.id)}">Endorse</button>`}${flagButton(b)}</div>` : '<p class="nom-note">Trusted Testers can endorse.</p>'}
+    </article></div>`;
+  };
   $('#builds-list').innerHTML = (testing.length ? testing.map(card).join('') : '<p class="muted">Nothing is open for testing yet.</p>')
-    + (waiting.length ? `<h2>Waiting for endorsements</h2>${waiting.map(waitCard).join('')}` : '')
+    + (waiting.length ? `<h2>Waiting for endorsements</h2><p class="small muted nom-intro">A nomination opens for testing when its ${need} squares are full. A Trusted Tester's endorsement fills one, a Veteran's two.</p><div class="nom-grid">${waiting.map(waitCard).join('')}</div>` : '')
     + (state.community?.updated ? `<p class="small muted">Scores worked out ${new Date(state.community.updated).toLocaleString()} from ${state.community.totals?.reports ?? 0} reports. FPS is put on ${esc(state.community.reference || 'a reference PC')}.</p>` : '');
   $$('[data-endorse]').forEach((btn) => btn.addEventListener('click', async () => {
     try { const r = await post('endorse', { build: btn.dataset.endorse }); flash(r.status === 'testing' ? 'Endorsed. That was the last one needed: the build is now open for testing.' : `Endorsed (${r.points} of ${r.needed} points).`); load(); } catch (e) { flash(esc(e.message), true); }

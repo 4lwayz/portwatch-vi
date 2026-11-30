@@ -205,6 +205,41 @@ fieldset:disabled .step { opacity: .55; }
 @media (max-width: 560px) { .step { padding: 18px 16px 20px; } .btn.submit { width: 100%; justify-content: center; } .rule-card { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .btn.submit:hover { transform: none; } input[type="radio"]::before, input[type="checkbox"]::before { transition: none; } }
 
+/* Nominations waiting for endorsements (owner, 2026-11-30): square cards in a grid, each with a bar of squares,
+   one per endorsement point needed, that fill in the Lab's violet as endorsements come in. */
+.nom-intro { margin: -4px 0 14px; max-width: 70ch; }
+/* At least square (min-height = the cell's own width, via its container query), and as tall as the tallest card in
+   its row, so a long name or a source line doesn't make one card stick out. (aspect-ratio with stretch let the
+   height decide the width, and the cards spilled out of the grid.) */
+.nom-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
+.nom-cell { container-type: inline-size; min-width: 0; }
+.nom-card { height: 100%; min-height: 100cqi; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); box-shadow: var(--shadow); transition: border-color .15s, transform .15s, box-shadow .15s; }
+.nom-card:hover { border-color: var(--line-2); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.nom-card.is-mine { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.nom-kicker { display: flex; align-self: stretch; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.nom-card h3 { margin: 0; font: 800 19px/1.2 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.nom-repo { max-width: 100%; margin-top: 4px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the full name is in its title */
+.nom-source { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.nom-progress { align-self: stretch; margin-top: auto; padding-top: 14px; }
+.endorse-bar { display: flex; gap: 6px; }
+.endorse-bar i { flex: 1; aspect-ratio: 1; max-width: 34px; border-radius: 7px; background: var(--soft); border: 1.5px solid var(--line-2); }
+.endorse-bar i.on { border-color: transparent; background: linear-gradient(135deg, #8b6bff 0%, #5b3fe6 100%); box-shadow: 0 3px 10px rgba(91, 63, 230, .3); animation: nom-fill .35s cubic-bezier(.2, .8, .2, 1.4) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes nom-fill { from { transform: scale(.4); opacity: 0; } }
+.nom-count { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.nom-count b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.nom-you { color: var(--accent); white-space: nowrap; }
+.nom-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.nom-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+@media (max-width: 480px) {
+  .nom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .nom-card { padding: 13px 12px; } .nom-card h3 { font-size: 16px; }
+  .nom-kicker { flex-wrap: wrap; gap: 2px 8px; }
+  .endorse-bar { gap: 4px; } .endorse-bar i { border-radius: 5px; }
+  .nom-long { display: none; } /* "3 of 5 points" on a phone */
+  .nom-actions { gap: 5px; } .nom-actions .btn { padding: 6px 10px; font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .endorse-bar i.on { animation: none; } .nom-card:hover { transform: none; } }
+
 /* "It worked" dialog (done() in lab-app.js): a checkmark that draws itself, then what was saved. */
 .lab-done { width: min(420px, calc(100vw - 32px)); padding: 30px 26px 22px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink); text-align: center; box-shadow: 0 24px 70px rgba(16, 18, 30, .28); }
 .lab-done::backdrop { background: rgba(13, 14, 20, .45); backdrop-filter: blur(3px); }

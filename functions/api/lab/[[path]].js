@@ -293,10 +293,13 @@ function ensureSource(env) {
   return sourceReady;
 }
 
+// endorse_points is what opens a build (endorse()): Veterans and up count 2, untrusted testers nothing. The Lab
+// page fills one square per point; endorsements is the plain head count.
 async function builds(req, env) {
   await ensureSource(env);
   const rows = await env.LAB_DB.prepare(`SELECT b.id, b.name, b.repo, b.source, b.effort_id, b.status, b.created_at, b.testing_at,
       (SELECT COUNT(*) FROM endorsements e WHERE e.build_id = b.id) AS endorsements,
+      (SELECT COALESCE(SUM(CASE WHEN u.level >= 3 THEN 2 ELSE 1 END), 0) FROM endorsements e JOIN users u ON u.id = e.user_id WHERE e.build_id = b.id AND u.untrusted = 0) AS endorse_points,
       (SELECT COUNT(DISTINCT r.user_id) FROM reports r WHERE r.build_id = b.id) AS testers
     FROM builds b WHERE b.status IN ('nominated', 'testing', 'held') ORDER BY b.status = 'testing' DESC, b.created_at DESC LIMIT 200`).all();
   return json({ builds: rows.results || [], endorsementsNeeded: ENDORSEMENTS_NEEDED }, 200, { 'Cache-Control': 'public, max-age=60' });
