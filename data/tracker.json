@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T16:18:36.611Z",
+  "updated": "2026-11-30T19:20:55.254Z",
   "site": {
     "title": "PortWatch VI",
     "heroImage": "assets/img/hero-miami.jpg"
@@ -887,7 +887,7 @@
         "victory-gta6"
       ],
       "stats": {
-        "stars": 679,
+        "stars": 682,
         "forks": 142,
         "openIssues": 28,
         "createdAt": "2026-11-24T22:58:04Z",
@@ -944,11 +944,11 @@
       ],
       "verification": "portwatch",
       "stats": {
-        "stars": 10494,
-        "forks": 3133,
-        "openIssues": 1655,
+        "stars": 10681,
+        "forks": 3172,
+        "openIssues": 1748,
         "createdAt": "2026-11-25T23:35:29Z",
-        "pushedAt": "2026-11-30T14:12:15Z",
+        "pushedAt": "2026-11-30T18:19:28Z",
         "archived": false,
         "missing": false,
         "commits7d": 100,
@@ -957,7 +957,7 @@
       "assessedAt": "2026-11-27",
       "assessedBy": "manual",
       "claims": [],
-      "readmeSha": "f36a421bf96c0e54ce65bd3e77728cb6989b08732ad210cd563012e1311ff6fc",
+      "readmeSha": "1788c8264df77a6367c446cd7776393877c3e546107280862895e8e65b1b1a97",
       "readmeChangedAt": "2026-11-30"
     },
     {
@@ -1059,9 +1059,9 @@
       },
       "verification": "portwatch",
       "stats": {
-        "stars": 1719,
-        "forks": 250,
-        "openIssues": 223,
+        "stars": 1733,
+        "forks": 256,
+        "openIssues": 226,
         "createdAt": "2026-11-25T12:14:33Z",
         "pushedAt": "2026-11-27T19:44:12Z",
         "archived": false,
@@ -1171,9 +1171,9 @@
       },
       "verification": "self-reported",
       "stats": {
-        "stars": 253,
-        "forks": 62,
-        "openIssues": 93,
+        "stars": 252,
+        "forks": 61,
+        "openIssues": 92,
         "createdAt": "2026-11-24T10:05:17Z",
         "pushedAt": "2026-11-27T10:40:21Z",
         "archived": false,
@@ -1556,7 +1556,7 @@
       "stats": {
         "stars": 3398,
         "forks": 1013,
-        "openIssues": 1232,
+        "openIssues": 1230,
         "createdAt": "2026-11-24T18:02:37Z",
         "pushedAt": "2026-11-28T13:25:51Z",
         "archived": false,
@@ -1605,9 +1605,9 @@
       },
       "verification": "self-reported",
       "stats": {
-        "stars": 14555,
-        "forks": 2673,
-        "openIssues": 2481,
+        "stars": 14572,
+        "forks": 2684,
+        "openIssues": 2487,
         "createdAt": "2026-11-23T21:47:25Z",
         "pushedAt": "2026-11-25T23:27:48Z",
         "commits7d": 100,
@@ -1663,7 +1663,7 @@
         "drycheetah84/TomBox"
       ],
       "stats": {
-        "stars": 1846,
+        "stars": 1844,
         "forks": 121,
         "openIssues": 54,
         "createdAt": "2026-11-21T08:08:39Z",
@@ -1721,11 +1721,11 @@
       },
       "verification": "self-reported",
       "stats": {
-        "stars": 8908,
-        "forks": 1247,
-        "openIssues": 2031,
+        "stars": 8909,
+        "forks": 1251,
+        "openIssues": 2027,
         "createdAt": "2026-11-20T20:03:21Z",
-        "pushedAt": "2026-11-30T16:15:41Z",
+        "pushedAt": "2026-11-30T19:19:46Z",
         "commits7d": 100,
         "archived": false,
         "missing": false,
@@ -1733,7 +1733,7 @@
       },
       "assessedAt": "2026-11-24",
       "assessedBy": "claude",
-      "readmeSha": "c97e51510e7a3aa3388437b5f8be0c3cd85618f9ac38ccf452c0a813957d4cf3",
+      "readmeSha": "22aa08f5a38dbee3341ffcbe6e4d4e4a4076e00718e77feb8dcdac17e33abe98",
       "claims": [],
       "readmeChangedAt": "2026-11-30"
     },
@@ -1776,7 +1776,7 @@
       },
       "verification": "self-reported",
       "stats": {
-        "stars": 268,
+        "stars": 267,
         "forks": 26,
         "openIssues": 38,
         "createdAt": "2026-11-20T06:54:47Z",
@@ -1833,11 +1833,11 @@
       },
       "verification": "self-reported",
       "stats": {
-        "stars": 410,
+        "stars": 412,
         "forks": 60,
-        "openIssues": 51,
+        "openIssues": 47,
         "createdAt": "2026-11-21T12:07:28Z",
-        "pushedAt": "2026-11-30T16:03:01Z",
+        "pushedAt": "2026-11-30T19:17:37Z",
         "commits7d": 100,
         "archived": false,
         "missing": false
@@ -2027,7 +2027,7 @@
         "openIssues": 18,
         "createdAt": "2026-11-21T14:35:25Z",
         "pushedAt": "2026-11-26T16:17:31Z",
-        "commits7d": 60,
+        "commits7d": 56,
         "archived": false,
         "missing": false
       },
@@ -2083,7 +2083,7 @@
         "openIssues": 2,
         "createdAt": "2026-11-20T23:54:18Z",
         "pushedAt": "2026-11-24T00:30:36Z",
-        "commits7d": 8,
+        "commits7d": 7,
         "archived": false,
         "missing": false
       },
@@ -2137,11 +2137,11 @@
       },
       "verification": "self-reported",
       "stats": {
-        "stars": 2080,
+        "stars": 2081,
         "forks": 249,
-        "openIssues": 254,
+        "openIssues": 251,
         "createdAt": "2026-11-20T17:43:52Z",
-        "pushedAt": "2026-11-30T15:55:24Z",
+        "pushedAt": "2026-11-30T19:13:31Z",
         "commits7d": 100,
         "archived": false,
         "missing": false
@@ -2194,9 +2194,9 @@
       },
       "verification": "self-reported",
       "stats": {
-        "stars": 592,
+        "stars": 594,
         "forks": 110,
-        "openIssues": 107,
+        "openIssues": 108,
         "createdAt": "2026-11-21T00:18:13Z",
         "pushedAt": "2026-11-30T11:33:57Z",
         "commits7d": 100,
@@ -2308,7 +2308,7 @@
       },
       "verification": "self-reported",
       "stats": {
-        "stars": 246,
+        "stars": 245,
         "forks": 15,
         "openIssues": 12,
         "createdAt": "2026-11-20T00:25:27Z",
@@ -2363,7 +2363,7 @@
         "openIssues": 2,
         "createdAt": "2026-11-19T20:32:01Z",
         "pushedAt": "2026-11-27T22:38:24Z",
-        "commits7d": 79,
+        "commits7d": 78,
         "archived": false,
         "missing": false
       },
@@ -2469,7 +2469,7 @@
         "forks": 1,
         "openIssues": 0,
         "createdAt": "2026-11-21T13:29:19Z",
-        "pushedAt": "2026-11-30T16:18:02Z",
+        "pushedAt": "2026-11-30T18:41:43Z",
         "commits7d": 100,
         "archived": false,
         "missing": false
@@ -2789,7 +2789,7 @@
         "openIssues": 0,
         "createdAt": "2026-11-22T14:40:55Z",
         "pushedAt": "2026-11-26T12:52:16Z",
-        "commits7d": 65,
+        "commits7d": 60,
         "archived": false,
         "missing": false
       },
@@ -3017,7 +3017,7 @@
         "openIssues": 2,
         "createdAt": "2026-11-21T04:47:46Z",
         "pushedAt": "2026-11-25T09:45:19Z",
-        "commits7d": 68,
+        "commits7d": 65,
         "archived": false,
         "missing": false,
         "mentions7d": 1
@@ -3128,7 +3128,7 @@
         "forks": 18,
         "openIssues": 9,
         "createdAt": "2026-11-23T09:57:42Z",
-        "pushedAt": "2026-11-30T16:08:23Z",
+        "pushedAt": "2026-11-30T18:49:13Z",
         "commits7d": 100,
         "archived": false,
         "missing": false
@@ -3183,7 +3183,7 @@
         "openIssues": 3,
         "createdAt": "2026-11-20T15:07:18Z",
         "pushedAt": "2026-11-24T07:52:34Z",
-        "commits7d": 33,
+        "commits7d": 7,
         "archived": false,
         "missing": false
       },
@@ -3238,7 +3238,7 @@
         "openIssues": 2,
         "createdAt": "2026-11-23T16:34:11Z",
         "pushedAt": "2026-11-24T01:09:59Z",
-        "commits7d": 22,
+        "commits7d": 11,
         "archived": false,
         "missing": false,
         "mentions7d": 1
@@ -3313,7 +3313,7 @@
       "kind": "Archive toolkit",
       "desc": "Python RPF9 toolkit: rebuilds archive entries from verified payloads, decodes audio and the script schema.",
       "stats": {
-        "stars": 25,
+        "stars": 26,
         "pushedAt": "2026-11-28T12:01:54Z"
       }
     },
@@ -3333,8 +3333,8 @@
       "kind": "Asset extractor",
       "desc": "CLI and desktop app: models to glTF, textures and map data from your own install.",
       "stats": {
-        "stars": 141,
-        "pushedAt": "2026-11-30T15:27:36Z"
+        "stars": 142,
+        "pushedAt": "2026-11-30T16:41:23Z"
       }
     },
     {
@@ -3353,7 +3353,7 @@
       "kind": "Archive explorer",
       "desc": "Windows RPF explorer with model, texture, audio and video previews. Leonida builds on its decoders.",
       "stats": {
-        "stars": 116,
+        "stars": 117,
         "pushedAt": "2026-11-24T07:58:59Z"
       }
     },
@@ -3363,7 +3363,7 @@
       "kind": "Texture codec",
       "desc": "Clean-room decoder for Xbox BCPack textures. BC1 works; BC7 in progress.",
       "stats": {
-        "stars": 21,
+        "stars": 22,
         "pushedAt": "2026-11-29T04:42:47Z"
       }
     },
@@ -3383,7 +3383,7 @@
       "kind": "Texture tool",
       "desc": "View, export and replace .ttpf textures; Bink video playback.",
       "stats": {
-        "stars": 18,
+        "stars": 19,
         "pushedAt": "2026-11-23T11:06:22Z"
       }
     },
@@ -3403,7 +3403,7 @@
       "kind": "Curated list",
       "desc": "Running list of open-source GTA VI reverse-engineering tools and layers.",
       "stats": {
-        "stars": 935,
+        "stars": 941,
         "pushedAt": "2026-11-29T16:15:47Z"
       }
     },
@@ -3413,8 +3413,8 @@
       "kind": "Asset explorer",
       "desc": "Read-only Python toolkit: browse your packages and extract textures, audio, video and shaders.",
       "stats": {
-        "stars": 21,
-        "pushedAt": "2026-11-29T05:07:16Z"
+        "stars": 23,
+        "pushedAt": "2026-11-30T17:51:12Z"
       }
     },
     {
@@ -3443,8 +3443,8 @@
       "kind": "Audio extractor",
       "desc": "Pulls music streams (AWC) out of RPF9 archives.",
       "stats": {
-        "stars": 16,
-        "pushedAt": "2026-11-29T13:04:08Z"
+        "stars": 17,
+        "pushedAt": "2026-11-30T18:54:02Z"
       }
     },
     {
@@ -3484,8 +3484,7 @@
       "desc": "One launcher over bundled snapshots of four tracked projects; untested with any game.",
       "stats": {
         "stars": 0,
-        "pushedAt": "2026-11-23T14:57:54Z",
-        "missing": true
+        "pushedAt": "2026-11-30T19:06:31Z"
       }
     },
     {
@@ -3524,7 +3523,7 @@
       "kind": "Archive explorer",
       "desc": "OpenIV-style desktop explorer for the RPF9 archives of your own install; views models and catalogs data.",
       "stats": {
-        "stars": 33,
+        "stars": 36,
         "pushedAt": "2026-11-29T22:09:22Z"
       }
     }
@@ -3587,7 +3586,7 @@
       "name": "GabeGTA6",
       "description": "GabeGTA6: roda o GTA VI do Xbox Series no Windows em placas NVIDIA e PCs fracos (GTX 1060 6 GB, 32 GB de RAM, Windows 10). Sem arquivos do jogo.",
       "language": "Rust",
-      "stars": 2,
+      "stars": 3,
       "createdAt": "2026-11-26T09:52:11Z",
       "pushedAt": "2026-11-27T12:31:46Z",
       "defaultBranch": "main",
@@ -3839,7 +3838,7 @@
       "language": "Rust",
       "stars": 24,
       "createdAt": "2026-11-23T00:25:30Z",
-      "pushedAt": "2026-11-30T13:31:18Z",
+      "pushedAt": "2026-11-30T19:08:42Z",
       "defaultBranch": "main",
       "sources": [
         "GitHub search"
@@ -4376,7 +4375,7 @@
       "id": "copies",
       "pattern": "Re-uploads of tracked projects under other accounts",
       "label": "",
-      "count": 126,
+      "count": 127,
       "reason": "Copies can be quietly modified to bundle malware. Only use the original repositories linked in the race above.",
       "members": [
         "FaelSemW/RafaVI",
@@ -4504,7 +4503,8 @@
         "NootNoot1234/VIctory-NVIDIA",
         "iamdarshg/kelvaroq",
         "Vortr3x/VIctory-Belobug-AMD",
-        "Maverick0351a/CarnotEngine"
+        "Maverick0351a/CarnotEngine",
+        "Royalflamejlh/xcl-linux"
       ]
     },
     {
@@ -9250,40 +9250,65 @@
       "pushedAt": "2026-11-16T18:06:36Z"
     },
     {
-      "repo": "DinosaurPlanetRecomp/dino-recomp",
-      "reason": "off-topic (not about GTA VI or Xbox Series)",
-      "auto": true,
-      "seenAt": "2026-11-30",
-      "pushedAt": "2026-11-25T08:54:44Z"
-    },
-    {
       "repo": "gitlab.com/ifbw/gta-deletion_scheduled-87335073",
       "reason": "no real README",
       "auto": true,
       "seenAt": "2026-11-30",
       "pushedAt": "2026-11-30T14:20:33.538Z"
+    },
+    {
+      "repo": "menon41/Official-gta6-port",
+      "reason": "thin (substance 25)",
+      "auto": true,
+      "seenAt": "2026-11-30",
+      "pushedAt": "2026-11-30T16:47:37Z"
+    },
+    {
+      "repo": "dawidscott9242/GTA6-XBOX-PC-STABLE",
+      "reason": "thin (substance 19)",
+      "auto": true,
+      "seenAt": "2026-11-30",
+      "pushedAt": "2026-11-30T16:43:05Z"
+    },
+    {
+      "repo": "PAOCAI-MAX/GTA6Transfer-launcher",
+      "reason": "no real README",
+      "auto": true,
+      "seenAt": "2026-11-30",
+      "pushedAt": "2026-11-30T16:34:15Z"
+    },
+    {
+      "repo": "Royalflamejlh/xcl-linux",
+      "reason": "copy of xcl-dev/xcl (96% same README)",
+      "seenAt": "2026-11-30"
+    },
+    {
+      "repo": "vktory6/VKtory",
+      "reason": "off-topic (not about GTA VI or Xbox Series)",
+      "auto": true,
+      "seenAt": "2026-11-30",
+      "pushedAt": "2026-11-30T19:02:46Z"
+    },
+    {
+      "repo": "openpak/harbor",
+      "reason": "off-topic (not about GTA VI or Xbox Series)",
+      "auto": true,
+      "seenAt": "2026-11-30",
+      "pushedAt": "2026-11-30T11:26:41Z"
+    },
+    {
+      "repo": "DinosaurPlanetRecomp/dino-recomp",
+      "reason": "off-topic (not about GTA VI or Xbox Series)",
+      "auto": true,
+      "seenAt": "2026-11-30",
+      "pushedAt": "2026-11-25T08:54:44Z"
     }
   ],
   "changes": [
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted TeoAra/ArcLab (possible effort, substance 75)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
-      "text": "Scout spotted ftwin-dev/FTwin (tool, substance 48)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
-      "text": "Scout spotted EpicCrash05/victory-amd-6700xt (possible effort, substance 79)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
-      "text": "Scout spotted ImperialSpy/Nova (possible effort, substance 56)."
+      "text": "Scout spotted wizard369op/WizardAlpha7900xtx (possible effort, substance 83)."
     },
     {
       "date": "2026-11-30",
@@ -9293,22 +9318,22 @@
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted real69xaros/victory-lowend-guide (possible effort, substance 62)."
+      "text": "Scout spotted LowBacon/NonbigR (possible effort, substance 90)."
     },
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted Xyqc/XyVI (possible effort, substance 68)."
+      "text": "Scout spotted ImperialSpy/Nova (possible effort, substance 59)."
     },
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted KyleS98/VIctory-Neo (possible effort, substance 71)."
+      "text": "Scout spotted iFrosty-tech/VIctory16r16vr (possible effort, substance 85)."
     },
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted karma-stbl/KARMA (possible effort, substance 52)."
+      "text": "Scout spotted andresgonzalezvaldivia-ui/Hyper30X (possible effort, substance 74)."
     },
     {
       "date": "2026-11-30",
@@ -9318,7 +9343,32 @@
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted zortos293/XSEmu (possible effort, substance 90)."
+      "text": "Scout spotted karma-stbl/KARMA (possible effort, substance 53)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
+      "text": "Scout spotted isaac-btw/AmericasLauncher (possible effort, substance 76)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
+      "text": "Scout spotted TeoAra/ArcLab (possible effort, substance 83)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
+      "text": "Scout spotted ftwin-dev/FTwin (tool, substance 62)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
+      "text": "Scout spotted Zetsukae/Northstar (possible effort, substance 71)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
+      "text": "Scout spotted Xyqc/XyVI (possible effort, substance 68)."
     },
     {
       "date": "2026-11-30",
@@ -9334,21 +9384,6 @@
       "date": "2026-11-30",
       "kind": "new",
       "text": "Scout spotted IvyNotFound/FloridaNeXT (possible effort, substance 71)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
-      "text": "Scout spotted kazz-groot/VIctory-Intel-Arc-B570 (possible effort, substance 86)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
-      "text": "Scout spotted GamingRipperDoc/Project-VC (possible effort, substance 75)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
-      "text": "Scout spotted Pokeralho/Skunk (possible effort, substance 76)."
     },
     {
       "date": "2026-11-30",
@@ -9369,11 +9404,6 @@
       "date": "2026-11-30",
       "kind": "new",
       "text": "Scout spotted Wallsy19/scorpion-emu (possible effort, substance 76)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
-      "text": "Scout spotted didgori-1121/VIctory-Lite (possible effort, substance 65)."
     },
     {
       "date": "2026-11-30",
@@ -9403,11 +9433,6 @@
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted andresgonzalezvaldivia-ui/Hyper30X (possible effort, substance 74)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
       "text": "Scout spotted Vaximous/Victory-Blueyes (possible effort, substance 68)."
     },
     {
@@ -9423,7 +9448,17 @@
     {
       "date": "2026-11-30",
       "kind": "new",
+      "text": "Scout spotted NotHGM/save-garage (possible effort, substance 39)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
       "text": "Scout spotted ProjectLeonida/mandy (possible effort, substance 83)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
+      "text": "Scout spotted notdxbi/dxbi-port (tool, substance 73)."
     },
     {
       "date": "2026-11-30",
@@ -9498,16 +9533,6 @@
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted thaqifT/Frutiger2 (possible effort, substance 74)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
-      "text": "Scout spotted rikoby1/RikoOs (possible effort, substance 65)."
-    },
-    {
-      "date": "2026-11-30",
-      "kind": "new",
       "text": "Scout spotted tshadofr/Leila (possible effort, substance 46)."
     },
     {
@@ -9528,7 +9553,7 @@
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted gustavsi/X2Linux (possible effort, substance 78)."
+      "text": "Scout spotted gustavsi/X2Linux (possible effort, substance 84)."
     },
     {
       "date": "2026-11-30",
@@ -9553,7 +9578,17 @@
     {
       "date": "2026-11-30",
       "kind": "new",
+      "text": "Scout spotted mircealaz/LAZport-gtaVI (possible effort, substance 62)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
       "text": "Scout spotted PlayGreg6Web/playGreg6web (possible effort, substance 77)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
+      "text": "Scout spotted maxayalacz/VIctory (possible effort, substance 83)."
     },
     {
       "date": "2026-11-30",
@@ -9598,6 +9633,11 @@
     {
       "date": "2026-11-30",
       "kind": "new",
+      "text": "Scout spotted nebb31/ProjectNeptuneVI (possible effort, substance 76)."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "new",
       "text": "Scout spotted x6j1ZiqfbxA3u12HVk/Project-Americas (possible effort, substance 75)."
     },
     {
@@ -9633,7 +9673,7 @@
     {
       "date": "2026-11-30",
       "kind": "new",
-      "text": "Scout spotted Slaktarn700/SlaktarnVI (possible effort, substance 67)."
+      "text": "Scout spotted Slaktarn700/SlaktarnVI (possible effort, substance 68)."
     },
     {
       "date": "2026-11-30",
@@ -9787,12 +9827,33 @@
       "xbox series emulator"
     ],
     "x": "(\"gta 6\" OR \"gta vi\" OR gta6) (recomp OR emulator OR \"pc port\" OR scarlett) github.com -is:retweet",
-    "lastRun": "2026-11-30T16:18:36.611Z",
-    "lastSummary": "30 refreshed, 2 READMEs changed, 98 new candidates, 7 flagged.",
-    "lastDmcaCheck": "2026-11-30T16:18:36.611Z",
+    "lastRun": "2026-11-30T19:20:55.254Z",
+    "lastSummary": "30 refreshed, 2 READMEs changed, 102 new candidates, 1 flagged.",
+    "lastDmcaCheck": "2026-11-30T19:20:55.254Z",
     "lastEditorRun": "2026-11-26T09:13:40.493Z"
   },
   "headlines": [
+    {
+      "title": "Unofficial 'GTA 6' PC port makes rapid progress",
+      "outlet": "Mashable",
+      "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5MTnZHem9xSjkxd3gwelVyYXNVWjMteW9BV0pRNFBZVEE1MkFRaHJ2VHd2aFBxV0tUQzdNNTNlbVpfSjYyR2pNUmhXRGFiVXZwSEwwY1hVQTVsUV9Dd3EtUENvZFNHanlvVFdrMkFYN0JTSk9W?oc=5",
+      "date": "2026-11-30T18:00:00.000Z",
+      "via": "Google News"
+    },
+    {
+      "title": "GTA 6 on PC, Take-Two declares war on ports: 3,007 GitHub repositories removed",
+      "outlet": "www.kotaworld.it",
+      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQb0NsTGtiQk56WDVMV1lmY3NwRzlrWVdQQlItc2JGRDA3OVBZSGZJcG5wZW5xLTVDakt0elJ3V3VEM2JGbkVsZG1DaFZBWmNqN2JfTlFIa0w0M0NmQTFUYUNVZ2Q0TkRBZm5KOWxBWGdjMllSdmFXS0pvOUFKUXZnVW03czhBZzRZWWJKdDZ5UG5jWmhLZmdlN3E2LVJZVWg2VTJxSEFxNnBjcUNkeGxtLUFVTXYtcnB4amc?oc=5",
+      "date": "2026-11-30T17:32:42.000Z",
+      "via": "Google News"
+    },
+    {
+      "title": "'We're Entering Endgame': GTA 6 PC Ports Are Nearly Playable",
+      "outlet": "Decrypt",
+      "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQcDdwNmVDTTRVLXhfYWFLTnlTNUx6b3hHc1NaajVkczVsbkh5TTV1MzZCUVNwMTdVTXNBNVFKRXJHcGJ3RXpIV2ltQzdZaHduc2RRdFBwY0thTDJ1c3F0bW9vb0U3R3A0dmZrNmxvUzE3MjMxZUVUUDVlWm1LTG9DOHdDSkV5aGtDZGc?oc=5",
+      "date": "2026-11-30T16:07:17.000Z",
+      "via": "Google News"
+    },
     {
       "title": "GTA 6 PC port developer admits 'Claude is the one doing this' as the port scene turns on itself",
       "outlet": "TweakTown",
@@ -9806,6 +9867,20 @@
       "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPd0t3aF9JVTY0NExJemlHZTFHemwyWjRDdDFkY1BHYm5qWGtwSWVaZHBmWk1Rcm9BMUY5WVpGajlKejhzZVJkbDN1LUItenA3MUV1dXhudk9Ea1dPN21YSUJweHdCLXc1cmp2ZVVWNVBYVm5XLWQwUHJ6clpFMG9UUVd4OWxYUlB1LWFyYzlGSEF4dw?oc=5",
       "date": "2026-11-30T13:20:08.000Z",
       "via": "Google News"
+    },
+    {
+      "title": "The GTA VI unofficial PC port now supports ultra-wide aspect rations and 180 FPS with frame generation",
+      "outlet": "Instant Gaming News",
+      "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQc1B5RFBjODMyUEVYWlExOHJKSVV3TGRMekpTdjdsemZsbFRWUFF4ZEt4OTd4NUE3QTNFUEhHb2RHd2hDN0U4Vk9EcjlTcXlUemlIb0tfb2ZuZDVWbnNGNnNZU3VYQVRKdEZOa1FWYXYtY091dm9GUV8zLXFPcVBaZnB2R0U2YWMxSnZaM01WYlh2MkEzdldMS3ZqT3N2Nkwta2xOVldsOTh5aWxlZ29qdGR0bV84Y0JneDBzeTRoeWpYaU5mQktDZTBPQTV6VTR0YmVtVW9Zc25aM3lubUZidTVpeVYtSUE?oc=5",
+      "date": "2026-11-30T11:56:45.000Z",
+      "via": "Google News"
+    },
+    {
+      "title": "This Trick Lets You Play GTA 6 on Your PC Now. Here's the Catch",
+      "outlet": "PCMag",
+      "link": "https://www.pcmag.com/news/this-trick-lets-you-play-gta-6-on-your-pc-now-heres-the-catch",
+      "date": "2026-11-30T10:37:00.000Z",
+      "via": "Bing News"
     },
     {
       "title": "GTA 6 launched on PC with RTX 4080 via NVIDIA Victory, performance is still below 30 FPS",
@@ -9834,6 +9909,13 @@
       "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE91V05UajJKd1ZRRkV0VEVuTlVOeFI4REN4RldUdUpMSlFGNkEzbHU2b3Z2UFJDdXlXWkFueHhWN1FOSXJ3cTZSY0NZeWI3LW5FXzA3VTNOcW54MUlFZjVR?oc=5",
       "date": "2026-11-30T06:22:06.000Z",
       "via": "Google News"
+    },
+    {
+      "title": "GTA 6 FOMO Is Sending PC Players Back To Red Dead Redemption 2",
+      "outlet": "GameSpot",
+      "link": "https://www.gamespot.com/articles/gta-6-fomo-is-sending-pc-players-back-to-red-dead-redemption-2/",
+      "date": "2026-11-30T03:11:00.000Z",
+      "via": "Bing News"
     },
     {
       "title": "GTA 6: 7 Iconic Cars That Rockstar Removed Before the Final Release",
@@ -9934,6 +10016,13 @@
       "via": "Google News"
     },
     {
+      "title": "GTA 6 Decompilation Market Sits at 53% as Recomp Projects Race Take-Two’s Lawyers",
+      "outlet": "shattered.io",
+      "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQaE5XWTVHTDI1ZVRGck9lRkVCalgtb25NOHVRQzB0VlQ5MzZzQkdJVjZaN3pUaUZsRE1BaEE5VjJFOVVoV0ZXelZpQ3ZlNVkzRDQ5T253amtXRTU3YkxhbmxtQVRXajRzWEZrV3dfdi1QZjZXMmRCS1R3aGh5NjV1ZHE5NVl5d0tQZTFz?oc=5",
+      "date": "2026-11-29T15:15:09.000Z",
+      "via": "Google News"
+    },
+    {
       "title": "Take-Two Draws Fresh Price Targets and a GitHub Takedown in GTA VI's Wake",
       "outlet": "ad-hoc-news.de",
       "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQQXhneGFyLS11Y2pHUUtuSC15M0xmZ245bDVYcUpWbm05ZENYakRRT19UOS1qOEhaUTVYSGw5WExaRXJHLW1DRGt2bnFyLXA5S0J5d2JzbWoyRnJSZzd6a1FTOGh5Q3lDemRLcnZlMVdjTzRpcEVDVHZXdGhDRFliX1JjWW92M0tXdFQtbVhvUmp2SEdYZEpMWEFfV3YtZTFxSERZaFRWMG5kUUdBd0RhdUU2QmFlUHJTdzZvNGZPdFlpUEo2bzJ5c19FZWdyeUNORTJCQ3E1X3ZtWHdXdGc?oc=5",
@@ -9953,55 +10042,6 @@
       "link": "https://www.msn.com/en-ca/news/other/hacker-behind-5-million-gta-6-leak-walks-free-on-same-day-as-receiving-seven-year-prison-sentence/ar-AA2iuAId",
       "date": "2026-11-29T12:03:08.000Z",
       "via": "Bing News"
-    },
-    {
-      "title": "Take-Two had GitHub disable 3,007 repositories of an unofficial GTA 6 PC port",
-      "outlet": "TheRadar",
-      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPalZBcnVPR004dU9ITklDSlFxd1U1QnNVYk96NWdpTDBKVFFXcHZVVlRiME9mbWNwX21yNUxnQkYxSXJTc28teWlpakZCUi14a0QzMml0VmRsc2lBNmZUSFZ2U0VyMUpITFd3MFZGcjhQWlk4Q1k0RmlDbFhLbi1IV3FtZHhmakVReG1EQkRHUFZtdnFNT3hvYjAyNTlkLWtiRmRr?oc=5",
-      "date": "2026-11-29T10:00:02.000Z",
-      "via": "Google News"
-    },
-    {
-      "title": "GTA 6 PC Release Date And GTA 6 Online: What We Know So Far",
-      "outlet": "Esquire Singapore",
-      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOdTdFekVuX1VqTGx5UDU1ZnEtVzBNMjlNcDZKWEcyUllWeTFaN2JTQkRYZmNETUQ5SmdjU1N6cXl5amtBdlRqNWZVZlRremJVdHRIa29KZ05sNURieFplZUMtYzV6SHVJVFF0eU40Mk82T2htUVREU1pfVG15WF9XWVNWblQxdHNJ?oc=5",
-      "date": "2026-11-29T06:09:50.000Z",
-      "via": "Google News"
-    },
-    {
-      "title": "Xbox GDK Leak: 3 GPU Vendors, 0 Verified GTA 6 PC Builds",
-      "outlet": "shattered.io",
-      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNeEZtbklZcGJ4V3pkWUZ3VnN6MUtPOTlCZ0dYYUlxd2tCcTdVbUxjeklnc1d0bkpDaXpXaGNlRjQ1dGNfdHNJUnJVMXFJRFcxOC15dXlGbXdiQk1ET0JCMGFSQUoyT3VvMnpUeEZNczdkeG1sRDczSHFCYTFFSjc2Wm9DU2FRUHM3M1J0bWpxaDZ6Mm5fVW9TYldlQQ?oc=5",
-      "date": "2026-11-29T05:50:09.000Z",
-      "via": "Google News"
-    },
-    {
-      "title": "'GTA 6' on PC update: What we know about when it releases",
-      "outlet": "Mashable",
-      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9TdXBVeWdzSDFQU1VJdDRtWk81ck9yOVV6U0dEMEMycDFjQ084V244QmNBcDRMcDBCcWRRMGd0UlBqUTc4TjNackQwS0EzVC0xVDNlN1hISlRRMldhcEZYZ0ZZT2c2X1pxVFA0bVZKY0l1TXZqWFVJ?oc=5",
-      "date": "2026-11-29T04:22:52.000Z",
-      "via": "Google News"
-    },
-    {
-      "title": "Project Whiplash aims for Xbox Series X graphics in an unofficial GTA 6 port.",
-      "outlet": "GameGPU",
-      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPRWxnS3djcWlRTGZUZ1EyeFVWTm8xb285QTNOeUVRTW9nYmhadC1iUVU0UVNSMk5SMEJ4MTkyR2QzZ2dOOE9mTnhoUkk1MEg4Y0FDMl9MeVJRbGJEWGxoYjQyeFdFNU5TdmpVNG82cVd2ZURzVVRERS14Y1pxeW1wMUhHYmJoU05JbVhyZmNyaHBnTkIyRWc1OHZ0OThRY0FmRXFla0VFSEtiQkl3dV9lcXRQdkE3dVA0ZndKZWNIY1M?oc=5",
-      "date": "2026-11-29T04:01:13.000Z",
-      "via": "Google News"
-    },
-    {
-      "title": "GTA 6 Decompile Market Hits 63% YES as DMCAs Fly",
-      "outlet": "shattered.io",
-      "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOQzgyQmtPWTJ5dVNrOFh6X0tCbmd0d1pBQW00emtXdEpzcTRNOXZiaW5iR1A1dHkxVFBMUTVNM3VyZmJ4V05DUU1abzBtSlg5RE9EbVp0V0FFajBGZXRJdkxKcHBBRS1nWl9WVUFtYmd6MUlhT0ljXzRhV2tLQlItaURzZw?oc=5",
-      "date": "2026-11-29T02:42:58.000Z",
-      "via": "Google News"
-    },
-    {
-      "title": "Take-Two takes down 3,007 GitHub repos linked to leaked GTA VI PC port",
-      "outlet": "Crypto Briefing",
-      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1hdEl1cFRTSkF4LVZTUWxmRlR1eE9sMVoxQlBUclJlUTRLTlBWeVBMUXNjdDRaeE4yWDZCRFZEZW5tUS1JTzh2WjhMZnBScXdxcWFJb003UWx1VW41Z1NrdFNPU3FaOHRMTEcySEZOVW50dw?oc=5",
-      "date": "2026-11-28T22:55:13.000Z",
-      "via": "Google News"
     }
   ],
   "dmca": [
