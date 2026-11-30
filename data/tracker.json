@@ -961,6 +961,62 @@
       "readmeChangedAt": "2026-11-29"
     },
     {
+      "id": "vesper",
+      "name": "Vesper",
+      "repo": "monte-alt/vesper",
+      "branch": "main",
+      "tier": "tracked",
+      "gpu": [
+        "AMD"
+      ],
+      "approach": "Compatibility layer",
+      "target": "Any Xbox Series game",
+      "summary": "Rust DX12 runtime built on VIctory and Belobug, targeting 30 FPS native at 1440p with hardware ray tracing. Phase 1C reaches 20.69 median FPS driving on an RX 9070 XT, with upscaling and frame gen kept off until 30 FPS holds.",
+      "highlights": [
+        "Platform in README: RX 9070 XT 16 GB, Ryzen 7 5800X3D, 32 GB DDR4, Windows 11 (Agility SDK 1.614.1)",
+        "Phase 1C driving benchmark (1440p native, HW RT): 20.69 median FPS (48.3 ms), 131.3 ms p95, zero >=150 ms stalls",
+        "Ports memory, descriptor stores and D3D12 command paths toward native PC execution (SEND_OWN 128 MiB slab, xmem coalescing, ReBAR, Wave32/f16)",
+        "No upscaling or frame gen until 30 FPS holds natively; includes pre-warmer, direct DirectStorage I/O and F3/~ HUD; GPL-3.0"
+      ],
+      "blockers": [
+        "Short of the 30 FPS native 1440p target; 11.29% of driving frames still exceed 100 ms (p99 221.4 ms / 4.52 FPS)",
+        "Command-list CPU submission and redundant shadow/watch memory copies still limit frame time",
+        "Self-reported single-machine RX 9070 XT metrics only; NVIDIA, Intel and long-session stability are untested"
+      ],
+      "provenOn": null,
+      "gta": {
+        "loads": 1,
+        "boots": 1,
+        "menu": 1,
+        "world": 1,
+        "playable": 1,
+        "story": 0,
+        "render": 0.7,
+        "fps": 21,
+        "stability": "unknown"
+      },
+      "basedOn": [
+        "marvis",
+        "belobug"
+      ],
+      "verification": "self-reported",
+      "stats": {
+        "stars": 48,
+        "forks": 6,
+        "openIssues": 15,
+        "createdAt": "2026-11-27T22:14:32Z",
+        "pushedAt": "2026-11-30T03:07:32Z",
+        "archived": false,
+        "missing": false,
+        "commits7d": 49
+      },
+      "assessedAt": "2026-11-30",
+      "assessedBy": "self-reported",
+      "claims": [],
+      "readmeSha": "bea6f3fef07ea7c8e7df3dd0e509fed4a22fe4933a63012f69d53a9c4b13609c",
+      "readmeChangedAt": "2026-11-30"
+    },
+    {
       "id": "belobug",
       "name": "Belobug",
       "repo": null,
@@ -3778,31 +3834,6 @@
         "status table",
         "tests",
         "100+ commits/7d"
-      ],
-      "kind": "effort",
-      "status": "new"
-    },
-    {
-      "repo": "monte-alt/vesper",
-      "name": "vesper",
-      "description": "High-performance Windows x64 DirectX 12 compatibility and renderer-porting runtime for Xbox Series executables, written in Rust and tuned for modern PCs.",
-      "language": "Rust",
-      "stars": 38,
-      "createdAt": "2026-11-27T22:14:32Z",
-      "pushedAt": "2026-11-29T05:24:46Z",
-      "defaultBranch": "main",
-      "sources": [
-        "GitHub search"
-      ],
-      "links": [],
-      "foundAt": "2026-11-28T04:10:21.589Z",
-      "substance": 98,
-      "signals": [
-        "Rust",
-        "13 technical terms",
-        "status table",
-        "tests",
-        "17 commits/7d"
       ],
       "kind": "effort",
       "status": "new"
@@ -9202,6 +9233,11 @@
     }
   ],
   "changes": [
+    {
+      "date": "2026-11-30",
+      "kind": "new",
+      "text": "Vesper (monte-alt/vesper) submitted for tracking: Rust DX12 runtime targeting native 1440p 30 FPS with HW RT; Phase 1C reports 20.69 median FPS driving on an RX 9070 XT (self-reported)."
+    },
     {
       "date": "2026-11-30",
       "kind": "new",
