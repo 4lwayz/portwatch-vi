@@ -101,13 +101,15 @@ const isAdmin = (req, env) => Boolean(env.LAB_ADMIN_TOKEN) && sameText(req.heade
 // at 0.42: 62% of testers with 3+ reports failed Trusted Tester's 0.6 and lost the role on the next hourly run.
 // For levels, reliability is divided by the median of non-untrusted testers with 3+ reports in the last 30 days,
 // so 1.0 is a typical tester and 0.6 means clearly less accurate than most. The scores keep the raw value.
+// Flagged reports count towards the 3: the scoring run flags the reports that don't hold up, so leaving them out
+// dropped the least accurate testers from the group and lifted the median to 0.74 (first version, cc53986).
 // The divisor stays between 0.2 and 1 (never stricter than the raw scale), and is 1 until 10 testers qualify.
 const REL_REF_TTL = 10 * 60e3;
 let relRef = { at: 0, value: 1 };
 async function reliabilityReference(env) {
   if (Date.now() - relRef.at < REL_REF_TTL) return relRef.value;
   const rows = await env.LAB_DB.prepare(`SELECT u.reliability AS r FROM users u
-      JOIN (SELECT user_id FROM reports WHERE flagged = 0 AND at > ? GROUP BY user_id HAVING COUNT(*) >= 3) a ON a.user_id = u.id
+      JOIN (SELECT user_id FROM reports WHERE at > ? GROUP BY user_id HAVING COUNT(*) >= 3) a ON a.user_id = u.id
     WHERE u.untrusted = 0 ORDER BY u.reliability`).bind(Date.now() - 30 * DAY).all();
   const rs = (rows.results || []).map((x) => Number(x.r)).filter(Number.isFinite);
   const median = rs.length >= 10 ? rs[Math.floor(rs.length / 2)] : 1;
