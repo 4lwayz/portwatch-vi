@@ -123,6 +123,10 @@ const REQUESTS = [
   /\blink\s+(de|pra|para)\s+(download|baixar)\b/i,
 ];
 
+// Words the owner wants gone (2026-11-30: "censor cyberleek"), caught through spaces, dots and 3-for-e.
+// Removed without a warning: someone asking about it shouldn't be punished. Set warn: true to change that.
+const CENSORED = [{ re: /c[\W_]*y[\W_]*b[\W_]*[e3][\W_]*r[\W_]*l[\W_]*[e3][\W_]*[e3][\W_]*k/i, warn: false }];
+
 // What's wrong with a message, or null. `warn` marks the ones that count as a warning: everything except
 // a plain link from someone below Trusted Tester, which is removed with an explanation but no warning,
 // since new testers can't know the rule yet.
@@ -139,6 +143,8 @@ function verdict(msg, member) {
   if (FILE_HOSTS.test(text)) return bad('Download and file-host links aren\'t allowed: builds are never shared here.');
   if (INVITES.test(text.replace(/fluxer\.(app|com)\/channels\/\S+/gi, ''))) return bad('Invites to other servers aren\'t allowed.');
   if (SHORTENERS.test(text)) return bad('Link shorteners aren\'t allowed: post the real link.');
+  const censored = CENSORED.find((c) => c.re.test(text));
+  if (censored) return { reason: 'That name isn\'t allowed in this server.', warn: censored.warn };
   if (REQUESTS.some((re) => re.test(text))) return bad('Asking for builds, executables or game files isn\'t allowed. PortWatch never shares them, and copies are a common way to spread malware: build it yourself from the original GitHub repository.');
   if (!trusted && (text.match(URLS) || []).some((l) => !OWN_LINKS.test(l))) {
     return { reason: 'Links unlock at Trusted Tester (test 3 builds, 2 of them with a screenshot or log). Until then, links to PortWatch and to messages in this server are fine.', warn: false };
