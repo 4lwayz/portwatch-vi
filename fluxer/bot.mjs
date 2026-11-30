@@ -176,8 +176,9 @@ async function command(msg, member) {
     case '!retire': return act({ action: 'build', id: args[0], status: 'retired' }, `\`${args[0]}\` retired.`);
     case '!untrust': return act({ action: 'untrust', user: user(args[0]) }, 'Done. Their reports now count for nothing, and they keep at most the Tester role. They aren\'t told.');
     case '!trust': return act({ action: 'trust', user: user(args[0]) }, 'Done.');
+    case '!grant': return act({ action: 'grant', user: user(args[0]), level: (args[1] || '').toLowerCase() }, `Done: they keep at least ${args[1] || '?'} until \`!grant <@user> none\`. Roles follow within a couple of minutes.`);
     case '!verify': return act({ action: 'verify', report: Number(args[0]) }, `Report ${args[0]} marked as checked by staff.`);
-    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!untrust <@user>` · `!trust <@user>` · `!verify <reportId>`');
+    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>`');
   }
 }
 

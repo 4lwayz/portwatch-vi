@@ -67,6 +67,10 @@ CREATE INDEX IF NOT EXISTS reports_user ON reports (user_id);
 CREATE TABLE IF NOT EXISTS flags (build_id TEXT NOT NULL, user_id TEXT NOT NULL,
   reason TEXT NOT NULL, note TEXT, at INTEGER NOT NULL, PRIMARY KEY (build_id, user_id));
 
+-- Levels staff granted by hand (!grant): the tester keeps at least this level whatever their stats say.
+-- Also created by the API on first use.
+CREATE TABLE IF NOT EXISTS grants (user_id TEXT PRIMARY KEY, level INTEGER NOT NULL, reason TEXT, at INTEGER NOT NULL);
+
 -- Role changes waiting to be sent to Fluxer (its API allows about 2 a second).
 CREATE TABLE IF NOT EXISTS role_queue (user_id TEXT PRIMARY KEY, level INTEGER NOT NULL, at INTEGER NOT NULL);
 

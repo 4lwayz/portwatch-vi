@@ -108,8 +108,11 @@ async function relevel(env, userId, ctx) {
   if (!user) return null;
   const stats = await statsFor(env, user);
   const earned = levelFor(stats).level;
-  // Staff (the owner's "staff" switch) are Trusted Testers at least, so they can nominate and endorse straight away.
-  const level = user.untrusted ? Math.min(1, earned) : user.staff ? Math.max(2, earned) : earned;
+  // Floors that the stats can't take away: staff are Trusted Testers at least, and a level staff granted by
+  // hand (!grant, or the 2026-11-30 restore for testers who had Trusted before it needed evidence) stays.
+  await ensureGrants(env);
+  const granted = (await env.LAB_DB.prepare('SELECT level FROM grants WHERE user_id = ?').bind(userId).first())?.level || 0;
+  const level = user.untrusted ? Math.min(1, earned) : Math.max(earned, user.staff ? 2 : 0, granted);
   if (level !== user.level) {
     await env.LAB_DB.batch([
       env.LAB_DB.prepare('UPDATE users SET level = ?, updated_at = ? WHERE id = ?').bind(level, Date.now(), userId),
@@ -416,6 +419,15 @@ const FLAG_REASONS = {
 const FLAGS_TO_HOLD = 2; // Trusted Testers count 1, Veterans and Lab Leads 2, as with endorsements
 const STAFF_CHANNEL = (env) => env.LAB_STAFF_CHANNEL || '1576685598259810306'; // #mod-log
 
+// Levels granted by staff: user_id → the lowest level they keep, whatever their stats say. Made on first
+// use like flags, since it came after the first schema run.
+let grantsReady = null;
+function ensureGrants(env) {
+  grantsReady ||= env.LAB_DB.prepare(`CREATE TABLE IF NOT EXISTS grants (user_id TEXT PRIMARY KEY, level INTEGER NOT NULL,
+    reason TEXT, at INTEGER NOT NULL)`).run().catch((e) => { grantsReady = null; throw e; });
+  return grantsReady;
+}
+
 // The flags table came after the first schema run, so the API makes it on first use, once per isolate.
 let flagsReady = null;
 function ensureFlags(env) {
@@ -664,6 +676,19 @@ async function adminAction(req, env) {
     const r = await env.LAB_DB.prepare('UPDATE users SET staff = ?, updated_at = ? WHERE id = ?').bind(b.action === 'staff' ? 1 : 0, now, String(b.user)).run();
     if (!r.meta?.changes) return fail(404, 'No Lab profile with that id: they need to sign in to the Lab once.');
     return json({ ok: true, level: (await relevel(env, String(b.user)))?.level });
+  }
+  // A level by hand: { user, level: 0-4 or tester | trusted | veteran | lead | none }. They keep at least that
+  // level (and its Fluxer roles) until it's taken back with "none"; untrusted testers still drop to Tester.
+  if (b.action === 'grant') {
+    const want = String(b.level ?? '').toLowerCase();
+    const lv = /^\d$/.test(want) ? Number(want) : want === 'none' ? 0 : LEVELS.findIndex((L) => L.key === want || L.name.toLowerCase() === want);
+    if (!(lv >= 0 && lv < LEVELS.length)) return fail(400, 'Level must be tester, trusted, veteran, lead or none.');
+    const u = await env.LAB_DB.prepare('SELECT id FROM users WHERE id = ?').bind(String(b.user)).first();
+    if (!u) return fail(404, 'No Lab profile with that id: they need to sign in to the Lab once.');
+    await ensureGrants(env);
+    if (lv > 0) await env.LAB_DB.prepare('INSERT OR REPLACE INTO grants (user_id, level, reason, at) VALUES (?, ?, ?, ?)').bind(u.id, lv, String(b.reason || '').slice(0, 200) || null, now).run();
+    else await env.LAB_DB.prepare('DELETE FROM grants WHERE user_id = ?').bind(u.id).run();
+    return json({ ok: true, granted: LEVELS[lv].name, level: (await relevel(env, u.id))?.level });
   }
   if (b.action === 'verify') {
     await env.LAB_DB.prepare('UPDATE reports SET evidence = 3 WHERE id = ?').bind(Number(b.report)).run();
