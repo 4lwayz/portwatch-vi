@@ -21,7 +21,10 @@ import { findGpu, findCpu } from '../../../assets/js/lab-hardware.js';
 
 const DAY = 864e5;
 const ENDORSEMENTS_NEEDED = 5; // Trusted Testers count 1, Veterans and Lab Leads 2
-const LIMITS = { report: [20, DAY], nominate: [3, DAY], endorse: [30, DAY], rig: [10, DAY], flag: [10, DAY] };
+// report: saved reports in 24 hours, counted from the reports table in submitReport (a resend that replaces a
+// report doesn't add one). reportTry: every press of Send, a looser cap against hammering. Until 2026-11-30 the
+// 20 counted every attempt, and tester kc01 was stopped after 4 saved reports.
+const LIMITS = { report: [20, DAY], reportTry: [60, DAY], nominate: [3, DAY], endorse: [30, DAY], rig: [10, DAY], flag: [10, DAY] };
 
 // ---------- small helpers ----------
 
@@ -334,7 +337,7 @@ async function submitReport(req, env, user, ctx) {
   if (!build) return fail(400, 'That build is not open for testing.');
   const rig = await env.LAB_DB.prepare('SELECT * FROM rigs WHERE id = ? AND user_id = ?').bind(Number(b.rig), user.id).first();
   if (!rig) return fail(400, 'Pick one of your PCs, or add your specs first.');
-  if (await limited(env, 'report', user.id)) return fail(429, 'That\'s 20 reports today. Come back tomorrow.');
+  if (await limited(env, 'reportTry', user.id)) return fail(429, `That's ${LIMITS.reportTry[0]} tries at sending a report in a day. Wait a while and try again.`);
   const n = (v) => (v === '' || v == null ? null : Number(v));
   const report = {
     user: user.id, build: build.id, at: Date.now(), buildCreatedAt: build.created_at, exeName: build.exe_name,
@@ -349,6 +352,12 @@ async function submitReport(req, env, user, ctx) {
   };
   const check = checkReport(report);
   if (!check.ok) return fail(400, 'This report can\'t be accepted.', { issues: check.issues });
+  // The daily limit counts saved reports: the tester's reports sent in the last 24 hours, leaving out the one this
+  // send would replace (same build, PC and RT mode), so correcting a report never uses up another.
+  const [maxReports, reportWindow] = LIMITS.report;
+  const recent = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE user_id = ? AND at > ? AND NOT (build_id = ? AND rig_id = ? AND rt = ?)')
+    .bind(user.id, Date.now() - reportWindow, build.id, rig.id, report.rt).first();
+  if ((recent?.n || 0) >= maxReports) return fail(429, `That's ${maxReports} reports in the last 24 hours. Come back tomorrow; you can still correct one you've sent.`);
   // Evidence: a frame-time log (read in the browser) and/or a screenshot in #evidence the API checks itself.
   let evidence = 0, shot = null, warnings = check.issues.filter((i) => !i.hard).map((i) => i.t);
   if (report.log && report.log.frames >= 300 && report.log.seconds >= 60) evidence = 2;

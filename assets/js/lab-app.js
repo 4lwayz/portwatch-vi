@@ -282,6 +282,13 @@ function renderReportForm() {
     if (!body.build) pre.issues.unshift({ t: 'Pick the build you tested.', hard: true });
     $('#report-issues').innerHTML = pre.issues.map((i) => `<li class="${i.hard ? 'hard' : ''}">${esc(i.t)}</li>`).join('');
     if (!body.build || !pre.ok) return;
+    // One send at a time: a slow answer (a screenshot check waits on Fluxer) used to invite more clicks, and each
+    // one counted as a try.
+    const send = f.querySelector('button[type="submit"]');
+    if (send.disabled) return;
+    const label = send.textContent;
+    send.disabled = true;
+    send.textContent = 'Sending…';
     try {
       const r = await post('report', body);
       const build = state.builds.find((x) => x.id === body.build);
@@ -297,7 +304,11 @@ function renderReportForm() {
       load();
     } catch (e) {
       flash(esc(e.message), true);
-      if (e.data?.issues) $('#report-issues').innerHTML = e.data.issues.map((i) => `<li class="${i.hard ? 'hard' : ''}">${esc(i.t)}</li>`).join('');
+      // Also next to the button, where the tester is looking; the banner is at the top of a long form.
+      $('#report-issues').innerHTML = [{ t: e.message, hard: true }, ...(e.data?.issues || [])].map((i) => `<li class="${i.hard ? 'hard' : ''}">${esc(i.t)}</li>`).join('');
+    } finally {
+      send.disabled = false;
+      send.textContent = label;
     }
   };
 }
