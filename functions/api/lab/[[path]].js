@@ -633,6 +633,22 @@ async function adminExport(req, env) {
   return json(out);
 }
 
+// The bot's fallback route to Fluxer (2026-11-30: from Railway, Fluxer's API timed out while Cloudflare reached
+// it fine). Admin token only, and only the calls the bot makes, in this server.
+const PROXY_OK = [
+  ['GET', /^\/gateway\/bot$/], ['GET', /^\/channels\/\d+\/messages\/\d+$/], ['POST', /^\/channels\/\d+\/messages$/],
+  ['DELETE', /^\/channels\/\d+\/messages\/\d+$/], ['PUT', /^\/channels\/\d+\/messages\/\d+\/reactions\/[^/]+\/@me$/],
+  ['POST', /^\/users\/@me\/channels$/], ['GET', /^\/guilds\/\d+\/members\/\d+$/], ['PATCH', /^\/guilds\/\d+\/members\/\d+$/],
+];
+async function adminFluxer(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const method = String(b.method || 'GET').toUpperCase(), path = String(b.path || '');
+  if (!PROXY_OK.some(([m, re]) => m === method && re.test(path))) return fail(400, 'Not a call the bot makes.');
+  if (path.startsWith('/guilds/') && !path.startsWith(`/guilds/${env.FLUXER_GUILD_ID}/`)) return fail(400, 'Only this server.');
+  const res = await fluxer(env, path, { method, ...(b.body != null ? { body: JSON.stringify(b.body) } : {}) });
+  return json({ status: res.status, body: res.body ?? null });
+}
+
 // What's actually in #evidence (last 100 messages): image sizes and types, whether a report used it, and,
 // from reports since 2026-11-30, why screenshots were refused. For working out why screenshots don't count.
 async function adminEvidence(env) {
@@ -838,6 +854,7 @@ export async function onRequest(context) {
       if (path === 'admin/apply' && method === 'POST') return adminApply(req, env);
       if (path === 'admin/roles' && method === 'POST') return json(await syncRoles(env, 8));
       if (path === 'admin/evidence' && method === 'GET') return adminEvidence(env);
+      if (path === 'admin/fluxer' && method === 'POST') return adminFluxer(req, env);
       if (path === 'admin/action' && method === 'POST') return adminAction(req, env);
       return fail(404, 'Not found');
     }

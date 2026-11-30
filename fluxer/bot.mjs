@@ -71,18 +71,34 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // not an HTTP answer), the next published address is tried. Seen 2026-11-30 01:06 UTC: from Railway every call
 // to fluxer.com/api failed with "fetch failed" while the same address answered elsewhere, and the bot, which
 // quit on a failed start, stayed down.
-const API_BASES = [...new Set([API, 'https://fluxer.com/api/v1', 'https://api.fluxer.app/v1', 'https://web.fluxer.app/api/v1'])];
+// (web.fluxer.app is Fluxer's own app's address: it answers bots with "Invalid API origin", so it isn't listed.)
+// When neither address can be reached, the call goes through the Lab API on Cloudflare, which holds the same
+// bot token (that was the case on 2026-11-30 from 01:05 UTC), and stays on that route for five minutes.
+const API_BASES = [...new Set([API, 'https://fluxer.com/api/v1', 'https://api.fluxer.app/v1'])];
 let apiBase = API;
+let directDownUntil = 0;
 const GATEWAY = (env.FLUXER_GATEWAY || 'wss://gateway.fluxer.com').replace(/\/$/, '');
 
+async function viaLab(path, init) {
+  const r = await lab('/admin/fluxer', { method: 'POST', body: JSON.stringify({ method: init.method || 'GET', path, body: init.body ? JSON.parse(init.body) : null }) });
+  if (r.status >= 400) throw Object.assign(new Error(`${init.method || 'GET'} ${path} → ${r.status} (via Lab) ${r.body?.code || ''} ${r.body?.message || ''}`), { status: r.status });
+  return r.body ?? null;
+}
+
 async function rest(path, init = {}, tries = 3) {
+  if (Date.now() < directDownUntil && env.LAB_ADMIN_TOKEN) return viaLab(path, init);
   for (let i = 0, net = 0; i < tries; i++) {
     let res;
     try {
       res = await fetch(`${apiBase}${path}`, { ...init, headers: { Authorization: `Bot ${TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'PortWatchLabBot (portwatch-vi.xyz, 1.0)', ...(init.headers || {}) }, signal: AbortSignal.timeout(15000) });
     } catch (e) {
       const why = e.cause?.code || e.cause?.message || e.message;
-      if (++net >= API_BASES.length) throw new Error(`${init.method || 'GET'} ${path}: ${why}`);
+      if (++net >= API_BASES.length) {
+        if (!env.LAB_ADMIN_TOKEN) throw new Error(`${init.method || 'GET'} ${path}: ${why}`);
+        log('Fluxer API unreachable from here', why, '→ going through the Lab API for 5 minutes');
+        directDownUntil = Date.now() + 300e3;
+        return viaLab(path, init);
+      }
       const next = API_BASES[(API_BASES.indexOf(apiBase) + 1) % API_BASES.length];
       log('API unreachable', apiBase, why, '→ trying', next);
       apiBase = next;
