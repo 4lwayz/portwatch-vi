@@ -428,6 +428,16 @@ function ensureGrants(env) {
   return grantsReady;
 }
 
+// Warnings the bot hands out (automod or a staff !warn), kept here so they survive bot restarts. Every
+// third one in WARN_DAYS days mutes the member (the bot does the muting). Made on first use.
+const WARN_DAYS = 30;
+let warningsReady = null;
+function ensureWarnings(env) {
+  warningsReady ||= env.LAB_DB.prepare(`CREATE TABLE IF NOT EXISTS warnings (id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL, reason TEXT NOT NULL, by TEXT, at INTEGER NOT NULL)`).run().catch((e) => { warningsReady = null; throw e; });
+  return warningsReady;
+}
+
 // The flags table came after the first schema run, so the API makes it on first use, once per isolate.
 let flagsReady = null;
 function ensureFlags(env) {
@@ -689,6 +699,23 @@ async function adminAction(req, env) {
     if (lv > 0) await env.LAB_DB.prepare('INSERT OR REPLACE INTO grants (user_id, level, reason, at) VALUES (?, ?, ?, ?)').bind(u.id, lv, String(b.reason || '').slice(0, 200) || null, now).run();
     else await env.LAB_DB.prepare('DELETE FROM grants WHERE user_id = ?').bind(u.id).run();
     return json({ ok: true, granted: LEVELS[lv].name, level: (await relevel(env, u.id))?.level });
+  }
+  // The bot's warnings: { action: warn, user, reason, by } → { count } in the last WARN_DAYS days;
+  // warnings → the list; clearwarns → removes them all.
+  if (b.action === 'warn' || b.action === 'warnings' || b.action === 'clearwarns') {
+    const uid = String(b.user || '').replace(/\D/g, '');
+    if (!uid) return fail(400, 'Say who: a user id or mention.');
+    await ensureWarnings(env);
+    const since = now - WARN_DAYS * DAY;
+    if (b.action === 'clearwarns') {
+      const r = await env.LAB_DB.prepare('DELETE FROM warnings WHERE user_id = ?').bind(uid).run();
+      return json({ ok: true, removed: r.meta?.changes || 0 });
+    }
+    if (b.action === 'warn') {
+      await env.LAB_DB.prepare('INSERT INTO warnings (user_id, reason, by, at) VALUES (?, ?, ?, ?)').bind(uid, String(b.reason || 'No reason given').slice(0, 300), String(b.by || 'automod').slice(0, 40), now).run();
+    }
+    const list = await env.LAB_DB.prepare('SELECT reason, by, at FROM warnings WHERE user_id = ? AND at >= ? ORDER BY at DESC LIMIT 50').bind(uid, since).all();
+    return json({ ok: true, count: (list.results || []).length, days: WARN_DAYS, warnings: list.results || [] });
   }
   if (b.action === 'verify') {
     await env.LAB_DB.prepare('UPDATE reports SET evidence = 3 WHERE id = ?').bind(Number(b.report)).run();
