@@ -3,7 +3,6 @@ import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
 import { fillPinned } from './pinned.js';
 import { initI18n, t, tr, tn, locale } from './i18n.js';
-import { renderSponsor } from './sponsor.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -69,6 +68,16 @@ const ICON = {
 
 const state = { data: null, filter: 'all', sort: 'score' };
 
+// The sponsor placements (sponsor.js) load on their own, after the translations: if a blocker or a network error
+// stops the file, or it throws, the rest of the page carries on without them. A static import would take the
+// whole page down with it. The deploy stamps only static imports, so this reuses app.js's own ?v= stamp; that
+// keeps sponsor.js's import of i18n.js on the same URL, and so on the same, already-loaded translations.
+function loadSponsor() {
+  import(`./sponsor.js${new URL(import.meta.url).search}`)
+    .then((m) => m.renderSponsor())
+    .catch((err) => console.warn('Sponsor placements skipped:', err));
+}
+
 async function main() {
   // The pinned message is optional: it loads alongside and never holds up or breaks the page.
   const pinned = fetch(`data/pinned.json?ts=${Math.floor(Date.now() / 6e4)}`, { cache: 'no-cache' })
@@ -81,7 +90,7 @@ async function main() {
     fetch(`data/tracker.json?ts=${Math.floor(Date.now() / 6e4)}`, { cache: 'no-cache' }),
     initI18n(),
   ]);
-  renderSponsor();
+  loadSponsor();
   const data = await res.json();
   state.data = data;
   for (const e of data.efforts) Object.assign(e, { _s: scoreEffort(e) });
