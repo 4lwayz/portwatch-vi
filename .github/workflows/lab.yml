@@ -20,7 +20,9 @@ concurrency:
 jobs:
   score:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 15 was nearly hit on 2026-11-30 (13.5 min at 1,200 reports): the write-back relevels every tester. A timeout
+    # skips the commit step, which would freeze the site's scores.
+    timeout-minutes: 40
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
     steps:
