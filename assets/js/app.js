@@ -208,7 +208,7 @@ const LAB_STEPS = ['loads', 'boots', 'menu', 'world', 'playable'];
 // A build needs this many testers in one ray-tracing mode before that mode's score counts: on the main bar, its
 // avatars and the race's ranks (owner asked for a minimum, 2026-11-30). With fewer, one keen group or a small
 // brigade could put a build at the top of the site. Builds under it wait in the race's "needs more testers" list.
-const LAB_MIN_TESTERS = 50;
+const LAB_MIN_TESTERS = 25;
 const LAB_MODES = ['on', 'off'];
 
 // Open builds only (a build on hold after two flags drops out). `effort` is the tracker entry for the same
