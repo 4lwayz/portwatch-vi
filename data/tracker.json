@@ -1005,7 +1005,7 @@
       "name": "WelcomeToFlorida",
       "repo": "GuoqiFish/WelcomeToFlorida",
       "branch": "main",
-      "tier": "tracked",
+      "tier": "watchlist",
       "gpu": [
         "NVIDIA"
       ],
