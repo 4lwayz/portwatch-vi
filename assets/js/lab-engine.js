@@ -591,7 +591,8 @@ export function modeTesters(entry, mode) {
 }
 export const needsTesters = (entry, mode) => modeTesters(entry, mode) < LAB_MIN_TESTERS;
 // What each Fluxer role needs. Levels need reliability as well as points, so a pile of made-up reports
-// earns points but never the perks. A level is lost again if reliability drops below its bar.
+// earns points but never the perks. A level is lost again if reliability drops below its bar. The API compares
+// reliability with the typical active tester's (statsFor in functions/api/lab), so 1.0 is typical.
 export const LEVELS = [
   { level: 0, key: 'visitor', name: 'Visitor', needs: {} },
   { level: 1, key: 'tester', name: 'Tester', needs: { specs: true } },

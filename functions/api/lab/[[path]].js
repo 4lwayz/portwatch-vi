@@ -95,13 +95,34 @@ const isAdmin = (req, env) => Boolean(env.LAB_ADMIN_TOKEN) && sameText(req.heade
 
 // ---------- users, stats and roles ----------
 
+// Levels judge reliability against the typical active tester (owner's call, 2026-11-30). The scoring run's
+// reliability is about 1 ÷ a tester's mean squared distance from everyone else, and real reports spread more than
+// the model assumes (fidelity is a judgement call; fps depends on more than the card), so the typical regular sat
+// at 0.42: 62% of testers with 3+ reports failed Trusted Tester's 0.6 and lost the role on the next hourly run.
+// For levels, reliability is divided by the median of non-untrusted testers with 3+ reports in the last 30 days,
+// so 1.0 is a typical tester and 0.6 means clearly less accurate than most. The scores keep the raw value.
+// The divisor stays between 0.2 and 1 (never stricter than the raw scale), and is 1 until 10 testers qualify.
+const REL_REF_TTL = 10 * 60e3;
+let relRef = { at: 0, value: 1 };
+async function reliabilityReference(env) {
+  if (Date.now() - relRef.at < REL_REF_TTL) return relRef.value;
+  const rows = await env.LAB_DB.prepare(`SELECT u.reliability AS r FROM users u
+      JOIN (SELECT user_id FROM reports WHERE flagged = 0 AND at > ? GROUP BY user_id HAVING COUNT(*) >= 3) a ON a.user_id = u.id
+    WHERE u.untrusted = 0 ORDER BY u.reliability`).bind(Date.now() - 30 * DAY).all();
+  const rs = (rows.results || []).map((x) => Number(x.r)).filter(Number.isFinite);
+  const median = rs.length >= 10 ? rs[Math.floor(rs.length / 2)] : 1;
+  relRef = { at: Date.now(), value: Math.min(1, Math.max(0.2, median)) };
+  return relRef.value;
+}
+
 async function statsFor(env, user) {
   const r = await env.LAB_DB.prepare(`SELECT COUNT(*) AS reports, COUNT(DISTINCT build_id) AS builds, SUM(CASE WHEN evidence >= 1 THEN 1 ELSE 0 END) AS evidence
     FROM reports WHERE user_id = ? AND flagged = 0`).bind(user.id).first();
   const rigs = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM rigs WHERE user_id = ?').bind(user.id).first();
+  const ref = await reliabilityReference(env);
   return {
     specs: (rigs?.n || 0) > 0, builds: r?.builds || 0, reports: r?.reports || 0, evidence: r?.evidence || 0,
-    days: user.joined_at ? (Date.now() - user.joined_at) / DAY : 0, reliability: user.reliability ?? 1, points: user.points || 0,
+    days: user.joined_at ? (Date.now() - user.joined_at) / DAY : 0, reliability: (user.reliability ?? 1) / ref, points: user.points || 0,
   };
 }
 
