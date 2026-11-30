@@ -265,10 +265,11 @@ async function checkScreenshot(env, link, user, build, key) {
   if (String(msg.body?.author?.id) !== user.id) return { ok: false, why: 'That screenshot was posted by someone else.' };
   const img = (msg.body?.attachments || []).find((a) => /^image\//.test(a.content_type || '') || /\.(png|jpe?g|webp)$/i.test(a.filename || ''));
   if (!img) return { ok: false, why: 'That message has no screenshot attached.' };
-  if (img.width && img.height && !evidenceSizeOk(img.width, img.height)) return { ok: false, why: `The screenshot is ${img.width}×${img.height}. Take it in the game at the 4K output, about 3840×2160.` };
+  const size = img.width && img.height ? `${img.width}x${img.height}` : null;
+  if (img.width && img.height && !evidenceSizeOk(img.width, img.height)) return { ok: false, size, why: `The screenshot is ${img.width}×${img.height}. Take it in the game at the 4K output, about 3840×2160.` };
   const at = Date.parse(msg.body?.timestamp || '') || 0;
-  if (build.testing_at && at && at < build.testing_at - DAY) return { ok: false, why: 'That screenshot is older than this build\'s testing round.' };
-  return { ok: true, messageId };
+  if (build.testing_at && at && at < build.testing_at - DAY) return { ok: false, size, why: 'That screenshot is older than this build\'s testing round.' };
+  return { ok: true, size, messageId };
 }
 
 async function submitReport(req, env, user, ctx) {
@@ -299,6 +300,8 @@ async function submitReport(req, env, user, ctx) {
   if (b.screenshot) {
     shot = await checkScreenshot(env, b.screenshot, user, build, `${user.id}|${build.id}|${report.rt}`);
     if (shot.ok) evidence = Math.max(evidence, 1); else warnings.push(`Screenshot not counted: ${shot.why}`);
+    // Kept with the report so staff can see why screenshots fail (testers said they "struggle to register").
+    report.shot = { ok: shot.ok, why: shot.ok ? null : shot.why, size: shot.size || null };
   }
   const before = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE build_id = ?').bind(build.id).first();
   const pioneer = (before?.n || 0) < 10;
@@ -608,6 +611,21 @@ async function adminExport(req, env) {
   return json(out);
 }
 
+// What's actually in #evidence (last 100 messages): image sizes and types, whether a report used it, and,
+// from reports since 2026-11-30, why screenshots were refused. For working out why screenshots don't count.
+async function adminEvidence(env) {
+  const res = await fluxer(env, `/channels/${env.LAB_EVIDENCE_CHANNEL}/messages?limit=100`);
+  if (!res.ok) return fail(502, `Fluxer answered ${res.status}`);
+  const used = new Set(((await env.LAB_DB.prepare('SELECT message_id FROM evidence_used').all()).results || []).map((r) => r.message_id));
+  const messages = (Array.isArray(res.body) ? res.body : []).map((m) => ({
+    at: m.timestamp, author: m.author?.id, used: used.has(String(m.id)),
+    files: (m.attachments || []).map((a) => ({ w: a.width ?? null, h: a.height ?? null, type: a.content_type || null, bytes: a.size ?? null, ext: String(a.filename || '').split('.').pop().slice(0, 8) })),
+  }));
+  const refused = await env.LAB_DB.prepare(`SELECT json_extract(data, '$.shot.why') AS why, json_extract(data, '$.shot.size') AS size, COUNT(*) AS n
+    FROM reports WHERE json_extract(data, '$.shot') IS NOT NULL GROUP BY why, size ORDER BY n DESC LIMIT 50`).all();
+  return json({ messages, shotResults: refused.results || [] });
+}
+
 // Takes one chunk of the aggregation run's results (at most 40 testers, to stay inside D1's per-request query limit).
 async function adminApply(req, env) {
   const b = await req.json().catch(() => ({}));
@@ -754,6 +772,7 @@ export async function onRequest(context) {
       if (path === 'admin/export' && method === 'GET') return adminExport(req, env);
       if (path === 'admin/apply' && method === 'POST') return adminApply(req, env);
       if (path === 'admin/roles' && method === 'POST') return json(await syncRoles(env, 8));
+      if (path === 'admin/evidence' && method === 'GET') return adminEvidence(env);
       if (path === 'admin/action' && method === 'POST') return adminAction(req, env);
       return fail(404, 'Not found');
     }
