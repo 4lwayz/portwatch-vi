@@ -28,6 +28,8 @@ const gwLabel = (g) => tr(`gw.${g.key}.label`, g.label);
 const gwDesc = (g) => tr(`gw.${g.key}.desc`, g.desc);
 const stabLabel = (key) => tr(`stab.${key}`, (STABILITY[key] || STABILITY.unknown).label);
 const catLabel = (cat) => tr(`cat.${cat}`, cat);
+// Match editable copy to its translation only while the source wording matches.
+const textFromData = (text) => tr(`copy.${text}`, text);
 const trackLabel = (tk) => tr(`track.${tk.key}.label`, tk.label);
 const trackDesc = (tk) => tr(`track.${tk.key}.desc`, tk.desc);
 const stepLabel = (key, step) => tr(`track.${key}.step.${step.v}`, step.label);
@@ -87,7 +89,9 @@ async function main() {
   renderMeta(data);
   renderHeroArt(data.site || {});
   startCountdown(data.exe || {});
-  pinned.then((p) => fillPinned($('#pinned'), p, { ago, when: (iso) => new Date(iso).toLocaleString(locale()) }));
+  pinned.then((p) => fillPinned($('#pinned'), p && { ...p, text: textFromData(p.text) }, {
+    ago, when: (iso) => new Date(iso).toLocaleString(locale()),
+  }));
   renderOverall(data);
   community.then(renderLabBar);
   renderTeamBars(data.teamBars || []);
@@ -272,7 +276,7 @@ function drawMarkers(ranked, leader) {
       // Private builds float, with a lock badge; the tooltip names what they build on.
       const tip = priv
         ? `${msLabel(it.r.reached)} · ${t('private.markerTip', { names: (e.basedOn || []).map(effortName).join(', ') || '-' })}`
-        : `${msLabel(it.r.reached)} · ${e.approach || ''}`;
+        : `${msLabel(it.r.reached)} · ${textFromData(e.approach || '')}`;
       return `<a class="marker ${e === leader ? 'is-leader' : ''}${priv ? ' is-private' : ''}" href="#effort-${esc(e.id)}" style="left:${it.a}px;bottom:${H - avatarY - 32}px;--i:${i}"
                 data-tip-title="${esc(e.name)} · ${pct(it.r.score)}%" data-tip="${esc(tip)}">
                 <span class="mk-name">${esc(e.name)} · ${pct(it.r.score)}%</span>
@@ -445,9 +449,9 @@ function teamCard(tm) {
     const v = partValue(p) * 100;
     const shown = hasTarget(p) ? `${pct(+p.current || 0)} / ${pct(+p.target)}${p.unit ? ` ${p.unit}` : ''}` : `${pct(v)}%`;
     return `<div class="team-part">
-      <p class="tp-head"><b>${esc(p.label)}</b>${total ? `<span>${esc(t('team.counts', { n: Math.round((weightOf(p) / total) * 100) }))}</span>` : ''}<b class="tp-val">${esc(shown)}</b></p>
+      <p class="tp-head"><b>${esc(textFromData(p.label))}</b>${total ? `<span>${esc(t('team.counts', { n: Math.round((weightOf(p) / total) * 100) }))}</span>` : ''}<b class="tp-val">${esc(shown)}</b></p>
       <div class="bar-track"><div class="bar-fill" data-width="${v}"></div></div>
-      ${p.note ? `<p class="tp-note">${esc(p.note)}</p>` : ''}
+      ${p.note ? `<p class="tp-note">${esc(textFromData(p.note))}</p>` : ''}
     </div>`;
   }).join('');
   return `
@@ -463,11 +467,11 @@ function teamCard(tm) {
       <span class="team-toggle"><span class="team-show">${esc(t('effort.details'))}</span><span class="team-hide">${esc(t('effort.hideDetails'))}</span></span>
     </summary>
     <div class="team-body">
-      ${tm.summary ? `<p class="team-summary">${esc(tm.summary)}</p>` : ''}
+      ${tm.summary ? `<p class="team-summary">${esc(textFromData(tm.summary))}</p>` : ''}
       <div class="team-parts">${parts}</div>
-      ${tm.goals?.length ? `<h4 class="team-goals-title">${esc(t('team.goals'))}</h4><ul class="team-goals">${tm.goals.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
-      ${tm.later ? `<p class="team-later"><b>${esc(t('team.later'))}</b> ${esc(tm.later)}</p>` : ''}
-      ${tm.access ? `<p class="team-access"><span class="pb-lock" aria-hidden="true"></span>${esc(tm.access)}</p>` : ''}
+      ${tm.goals?.length ? `<h4 class="team-goals-title">${esc(t('team.goals'))}</h4><ul class="team-goals">${tm.goals.map((g) => `<li>${esc(textFromData(g))}</li>`).join('')}</ul>` : ''}
+      ${tm.later ? `<p class="team-later"><b>${esc(t('team.later'))}</b> ${esc(textFromData(tm.later))}</p>` : ''}
+      ${tm.access ? `<p class="team-access"><span class="pb-lock" aria-hidden="true"></span>${esc(textFromData(tm.access))}</p>` : ''}
       ${tm.updatedAt ? `<p class="team-foot">${esc(t('team.updated', { date: fmtDay(tm.updatedAt) }))}</p>` : ''}
     </div>
   </details>`;
@@ -564,7 +568,7 @@ function privateCard(e) {
       ${gpuTags(e)}
       ${e.evidence ? `<span class="tag tag-self" title="${esc(t('private.evidenceTitle'))}">${esc(t('private.evidence', { x: e.evidence }))}</span>` : ''}
       <span class="tag tag-stale">${esc(t('private.noCode'))}</span>
-      ${e.proof?.url ? `<a class="tag tag-proof" href="${esc(safeHttp(e.proof.url))}" target="_blank" rel="noopener nofollow" title="${esc(e.proof.url)}">${esc(e.proof.label || 'Watch')} ↗</a>` : ''}
+      ${e.proof?.url ? `<a class="tag tag-proof" href="${esc(safeHttp(e.proof.url))}" target="_blank" rel="noopener nofollow" title="${esc(e.proof.url)}">${esc(textFromData(e.proof.label || 'Watch'))} ↗</a>` : ''}
     </div>
     <p class="e-summary">${esc(e.summary)}</p>
     <div class="pb-ladder">${ladderCells(e)}</div>
@@ -666,8 +670,8 @@ function effortCard(e, rank, open, overallRank = null) {
   const ticks = MILESTONES.slice(1, -1).map((m) => `<i style="left:${m.at}%"></i>`).join('');
   const stale = st.pushedAt && daysSince(st.pushedAt) > 3;
   const tags = [
-    e.approach && `<span class="tag">${esc(e.approach)}</span>`,
-    e.target && `<span class="tag ${isGtaSpecific(e) ? 'tag-gta' : ''}">${esc(e.target)}</span>`,
+    e.approach && `<span class="tag">${esc(textFromData(e.approach))}</span>`,
+    e.target && `<span class="tag ${isGtaSpecific(e) ? 'tag-gta' : ''}">${esc(textFromData(e.target))}</span>`,
     gpuTags(e),
     e.verification === 'reproduced'
       ? `<span class="tag tag-ok">${esc(t('effort.reproduced'))}</span>`
@@ -680,7 +684,7 @@ function effortCard(e, rank, open, overallRank = null) {
     st.missing && `<span class="tag tag-stale">${esc(t('effort.gone'))}</span>`,
     st.dmca && `<a class="tag tag-stale" href="${esc(safeHttp(st.dmca.url))}" target="_blank" rel="noopener" title="${esc(t('effort.dmcaTitle'))}">${esc(t('effort.dmca', { date: st.dmca.date || '' }))}</a>`,
     // A recording that backs the entry up (owner-added), opened off-site.
-    e.proof?.url && `<a class="tag tag-proof" href="${esc(safeHttp(e.proof.url))}" target="_blank" rel="noopener nofollow" title="${esc(e.proof.url)}">${esc(e.proof.label || 'Watch')} ↗</a>`,
+    e.proof?.url && `<a class="tag tag-proof" href="${esc(safeHttp(e.proof.url))}" target="_blank" rel="noopener nofollow" title="${esc(e.proof.url)}">${esc(textFromData(e.proof.label || 'Watch'))} ↗</a>`,
   ].filter(Boolean).join('');
   const gwRows = GROUNDWORK.map((g) => {
     const v = Math.max(0, Math.min(1, +(e.groundwork?.[g.key]) || 0));
@@ -749,7 +753,7 @@ function renderWatchlist(data) {
     rows.map((e) => `
     <div class="w-row" role="row" id="effort-${esc(e.id)}">
       <div class="w-name"><a href="${esc(repoUrl(e.repo, e.branch))}" target="_blank" rel="noopener">${esc(e.name)}</a><p>${esc(e.summary)}</p></div>
-      <span class="w-muted">${esc(e.approach)}${e.target && /gta|ps5/i.test(e.target) ? ` · ${esc(e.target)}` : ''}${e.gpu?.length ? `<span class="w-gpu">${gpuTags(e)}</span>` : ''}</span>
+      <span class="w-muted">${esc(textFromData(e.approach))}${e.target && /gta|ps5/i.test(e.target) ? ` · ${esc(textFromData(e.target))}` : ''}${e.gpu?.length ? `<span class="w-gpu">${gpuTags(e)}</span>` : ''}</span>
       <div class="w-bar"><div class="bar-track"><div class="bar-fill" data-width="${e._s.score}"></div></div><b>${pct(e._s.score)}%</b></div>
       <span class="w-muted">★ ${fmtK(e.stats?.stars)}</span>
       <span class="w-muted">${esc(ago(e.stats?.pushedAt))}</span>
@@ -762,7 +766,7 @@ function renderTools(tools) {
   foldLabel($('#tools-toggle'), t('fold.tools', { n: tools.length }));
   $('#tools-list').innerHTML = tools.map((x) => `
     <a class="tool" href="${esc(repoUrl(x.repo))}" target="_blank" rel="noopener">
-      <span class="t-kind">${esc(x.kind)}</span>
+      <span class="t-kind">${esc(textFromData(x.kind))}</span>
       <h3>${esc(x.name)}</h3>
       <p>${esc(x.desc)}</p>
       <span class="t-meta">★ ${fmtK(x.stats?.stars)} · ${esc(t('effort.pushed', { ago: ago(x.stats?.pushedAt) }))}</span>

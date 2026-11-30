@@ -10,7 +10,9 @@ fallback: any key missing from another language shows in English.
 - **`ms.*`, `gw.*` and `stab.*`** translate the milestone, groundwork and stability names. Their English
   lives in `assets/js/scoring.js`, so `en.json` doesn't repeat them.
 - **Text only:** translations are inserted as plain text, so HTML in a value shows up literally.
-- **Not translated:** project summaries, news articles and other content from `data/tracker.json` stay in
+- Team cards, the pinned message, project and tool labels, and proof links can use
+  `copy.<original English text>`. Copy the source text exactly so edits fall back to the new wording.
+- **Not translated:** project summaries, news articles and scout updates from `data/tracker.json` stay in
   English, and so do the article pages under `news/`.
 
 Contributions are welcome through a pull request.
