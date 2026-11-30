@@ -250,7 +250,7 @@ async function command(msg, member) {
       } catch { return reply(`No Lab profile yet. Start here: ${SITE}/lab/`); }
     }
     case '!top': case '!leaderboard': {
-      try { return reply(boardText(await lab('/admin/leaderboard?limit=10'), '🏆 **Top 10 testers**')); } catch (e) { return reply(`Couldn't reach the Lab (${e.message}).`); }
+      try { return await sendEmbed(msg.channel_id, boardEmbed(await lab('/admin/leaderboard?limit=10'), { title: '🏆 Top 10 testers', footer: 'The full board is in #results' })); } catch (e) { return reply(`Couldn't reach the Lab (${e.message}).`); }
     }
     case '!builds': {
       try {
@@ -448,31 +448,64 @@ function reconnectLater() {
 }
 
 // ---------- leaderboard ----------
-// The top testers by points, kept as the newest message in #results (owner's ask, 2026-11-30). Only the bot and
-// the scoring run's webhook post there: when the numbers change the board is edited in place, and when a
-// scoring post lands under it, it's posted again and the old one deleted. Checked every 15 minutes.
-// LAB_LEADERBOARD_CHANNEL picks another channel.
-const BOARD_TITLE = '🏆 **PortWatch Lab · Top testers**';
+// The top testers by points, kept as the newest message in #results (owner's ask, 2026-11-30), as an embed in the
+// Lab's violet: the top three side by side, ranks 4-15 as a list, the Lab's totals, and the time of the last
+// change in the footer. Only the bot and the scoring run's webhook post there: when the numbers change the board
+// is edited in place, and when a scoring post lands under it, it's posted again and the old one deleted.
+// Checked every 15 minutes. LAB_LEADERBOARD_CHANNEL picks another channel.
+const BOARD_TITLE = '🏆 Top testers';
+const OLD_BOARD_TITLE = '🏆 **PortWatch Lab · Top testers**'; // the first, text-only board (d0c3224)
 const BOARD_EVERY = 15 * 60e3;
+const LAB_VIOLET = 0x7a5cff;
 const MEDALS = ['🥇', '🥈', '🥉'];
-// Display names are the testers' own: escape Markdown so a name can't restyle the board.
-const plain = (s) => String(s ?? '').replace(/[\\*_~`|<>[\]]/g, '\\$&').replace(/\s+/g, ' ').trim().slice(0, 40) || '?';
-const plural = (n, one) => `${n.toLocaleString('en')} ${one}${n === 1 ? '' : 's'}`;
-function boardText(lb, title = BOARD_TITLE) {
-  const rows = (lb.testers || []).map((u, i) => `${MEDALS[i] || `**${i + 1}.**`} **${plain(u.name)}** · ${plural(u.points, 'point')} · ${u.level} · ${plural(u.builds, 'build')}, ${plural(u.reports, 'report')}${u.evidence ? ` (${u.evidence} with evidence)` : ''}`);
-  return [
-    title,
-    'Points come from reports, screenshots, frame-time logs and reports that hold up against everyone else\'s.',
-    '',
-    ...(rows.length ? rows : ['Nobody has points yet. Test a build and take first place.']),
-    '',
-    `${plural(lb.totals?.testers || 0, 'tester')} · ${plural(lb.totals?.reports || 0, 'report')} so far. Climb the board: <${SITE}/lab/> (builds that still need testers pay bonus points). Your own points: \`!me\` in #bot-commands.`,
-  ].join('\n');
+// Display names are the testers' own: cut to 32 characters, then escape Markdown so a name can't restyle the
+// board (cutting after escaping could leave a lone backslash).
+const plain = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 32).trim().replace(/[\\*_~`|<>[\]]/g, '\\$&') || '?';
+const num = (n) => Number(n || 0).toLocaleString('en');
+const plural = (n, one) => `${num(n)} ${one}${n === 1 ? '' : 's'}`;
+// Ranked lines as embed fields of at most 1,024 characters each, named by the ranks they hold.
+function rankFields(lines, first) {
+  const out = [];
+  let chunk = [], from = first;
+  const flush = (to) => { if (chunk.length) out.push({ name: from === to ? `#${from}` : `#${from}–${to}`, value: chunk.join('\n') }); };
+  lines.forEach((line, i) => {
+    if (chunk.length && [...chunk, line].join('\n').length > 1024) { flush(first + i - 1); chunk = []; from = first + i; }
+    chunk.push(line);
+  });
+  flush(first + lines.length - 1);
+  return out;
 }
+function boardEmbed(lb, { title = BOARD_TITLE, footer = 'Your points: !me in #bot-commands · Updated', at = new Date() } = {}) {
+  const testers = lb.testers || [];
+  const podium = testers.slice(0, 3).map((u, i) => ({
+    name: `${MEDALS[i]} ${plain(u.name)}`,
+    value: [`**${plural(u.points, 'point')}**`, u.level, `${plural(u.builds, 'build')} · ${plural(u.reports, 'report')}`, u.evidence ? `${num(u.evidence)} with evidence` : ''].filter(Boolean).join('\n'),
+    inline: true,
+  }));
+  const ranks = rankFields(testers.slice(3).map((u, i) => `\`${String(i + 4).padStart(2, ' ')}\` **${plain(u.name)}** · **${num(u.points)}** pts · ${u.level} · ${plural(u.builds, 'build')}`), 4);
+  return {
+    color: LAB_VIOLET,
+    author: { name: 'PortWatch Lab', url: `${SITE}/lab/`, icon_url: `${SITE}/assets/img/lab-icon.png` },
+    title,
+    url: `${SITE}/lab/`,
+    description: 'Points for every report, more with a 4K screenshot or a frame-time log, and more again when your numbers hold up against everyone else\'s. Builds that still need testers pay bonus points.',
+    fields: [
+      ...(testers.length ? podium : [{ name: 'No one yet', value: 'Test a build and take first place.' }]),
+      ...ranks,
+      { name: 'Testers', value: num(lb.totals?.testers), inline: true },
+      { name: 'Reports', value: num(lb.totals?.reports), inline: true },
+      { name: 'Climb the board', value: `[Report a test](${SITE}/lab/#report)`, inline: true },
+    ],
+    footer: { text: footer },
+    timestamp: at.toISOString(),
+  };
+}
+const sendEmbed = (channelId, embed) => rest(`/channels/${channelId}/messages`, { method: 'POST', body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }) });
 const newestFirst = (a, b) => (BigInt(b.id) > BigInt(a.id) ? 1 : -1);
 let boardChannel = env.LAB_LEADERBOARD_CHANNEL || null;
 let botId = null;
 let boardBusy = false;
+let boardKey = null; // the numbers last shown, so the board (and its "Updated" time) changes only when they do
 async function refreshBoard() {
   if (!env.LAB_ADMIN_TOKEN || boardBusy) return;
   boardBusy = true;
@@ -482,18 +515,21 @@ async function refreshBoard() {
       boardChannel = ((await rest(`/guilds/${GUILD}/channels`)) || []).find((c) => c.name === 'results')?.id || null;
       if (!boardChannel) { log('leaderboard: no #results channel; set LAB_LEADERBOARD_CHANNEL'); return; }
     }
-    const text = boardText(await lab('/admin/leaderboard?limit=15'));
+    const lb = await lab('/admin/leaderboard?limit=15');
+    const key = JSON.stringify([lb.testers, lb.totals]);
     const recent = ((await rest(`/channels/${boardChannel}/messages?limit=50`)) || []).sort(newestFirst);
-    const mine = recent.filter((m) => m.author?.id === botId && String(m.content || '').startsWith(BOARD_TITLE));
-    const body = (content) => JSON.stringify({ content, allowed_mentions: { parse: [] } });
-    if (mine[0] && recent[0]?.id === mine[0].id) {
-      if (mine[0].content !== text) await rest(`/channels/${boardChannel}/messages/${mine[0].id}`, { method: 'PATCH', body: body(text) });
+    const isBoard = (m) => m.author?.id === botId && (m.embeds?.[0]?.title === BOARD_TITLE || String(m.content || '').startsWith(OLD_BOARD_TITLE));
+    const mine = recent.filter(isBoard);
+    const top = mine[0];
+    if (top && recent[0]?.id === top.id && top.embeds?.length) {
+      if (key !== boardKey) await rest(`/channels/${boardChannel}/messages/${top.id}`, { method: 'PATCH', body: JSON.stringify({ embeds: [boardEmbed(lb)], allowed_mentions: { parse: [] } }) });
       for (const m of mine.slice(1)) await rest(`/channels/${boardChannel}/messages/${m.id}`, { method: 'DELETE' }).catch(() => {});
     } else {
-      await rest(`/channels/${boardChannel}/messages`, { method: 'POST', body: body(text) });
+      await sendEmbed(boardChannel, boardEmbed(lb));
       for (const m of mine) await rest(`/channels/${boardChannel}/messages/${m.id}`, { method: 'DELETE' }).catch(() => {});
       log('leaderboard posted');
     }
+    boardKey = key;
   } catch (e) { log('leaderboard failed', e.message); } finally { boardBusy = false; }
 }
 setTimeout(refreshBoard, 20_000);

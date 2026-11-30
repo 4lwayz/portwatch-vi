@@ -25,6 +25,8 @@ export const GPUS = [
   ['GTX 1650', 'NVIDIA', 4, 17], ['GTX 750 Ti', 'NVIDIA', 2, 8], ['GT 1030', 'NVIDIA', 2, 6],
   // NVIDIA workstation
   ['RTX PRO 6000', 'NVIDIA', 96, 270], ['Quadro RTX 4000', 'NVIDIA', 8, 45],
+  // RTX PRO 4500 Blackwell (added 2026-11-30, owner's list): the RTX 5080's chip at 200 W, so about an RTX 5070 Ti
+  ['RTX PRO 4500 Blackwell', 'NVIDIA', 32, 140],
   // NVIDIA laptops (added 2026-11-30 from testers' PCs; laptop chips run well below the desktop card of the same name)
   ['RTX 5090 Laptop', 'NVIDIA', 24, 118], ['RTX 4090 Laptop', 'NVIDIA', 16, 105], ['RTX 5080 Laptop', 'NVIDIA', 16, 103],
   ['RTX 4080 Laptop', 'NVIDIA', 12, 90], ['RTX 5070 Ti Laptop', 'NVIDIA', 12, 88], ['RTX 3080 Ti Laptop', 'NVIDIA', 16, 70],
@@ -80,6 +82,11 @@ export const CPUS = [
   // Intel laptops
   ['Core Ultra 9 275HX', 100], ['Core Ultra 7 255HX', 96], ['Core i7-14700HX', 92], ['Core i7-13850HX', 90],
   ['Core i7-13645HX', 85], ['Core i7-13620H', 72], ['Core i5-12500H', 68], ['Core i5-12450H', 62],
+  // Added 2026-11-30 from the owner's list of testers' PCs
+  ['Ryzen 5 5500X3D', 84], ['Ryzen 5 5600G', 64], ['Ryzen 9 5900HS', 66], ['Core i7-12650H', 69], ['Core i7-10700F', 62],
+  ['Core i7-7700K', 44],
+  // A 24-core server chip: many cores, but gaming runs on a few at 3.9 GHz with server-class latency
+  ['Xeon Platinum 8268', 45],
 ].map(([name, index]) => ({ name, index }));
 
 const norm = (s) => String(s || '').toLowerCase().replace(/nvidia|geforce|amd|radeon|intel\(r\)|intel|\(tm\)|\(r\)|graphics|processor|\d+-core|cpu|@.*$/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
