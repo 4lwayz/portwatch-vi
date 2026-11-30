@@ -192,3 +192,15 @@ fieldset:disabled { opacity: .5; }
 .ls-tip span { opacity: .8; }
 @media (max-width: 560px) { .ls-body { padding: 12px 14px 22px; } .ls-head { padding: 14px 14px 10px; } .ls-tile { padding: 8px 10px; } .ls-tile b { font-size: 21px; } .ls-tile span { font-size: 12px; } .ls-meter { grid-template-columns: minmax(80px, 40%) minmax(30px, 1fr) auto; } }
 @media (prefers-reduced-motion: reduce) { .lab-stats[open] { animation: none; } }
+
+/* Builds still short of LAB_MIN_TESTERS (owner, 2026-11-30): first in the list, in a blue gradient outline, with
+   the points a report on them earns. Same colours as the homepage's race. White on the badge is 4.6:1 or more. */
+:root { --need-ink: #2563eb; }
+@media (prefers-color-scheme: dark) { :root { --need-ink: #7cb4ff; } }
+.card.need { border: 2px solid transparent; background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(120deg, #38bdf8 0%, #2f8cff 50%, #6366f1 100%) border-box; box-shadow: 0 6px 22px rgba(47, 140, 255, .16); }
+.need-bonus { position: relative; overflow: hidden; padding: 3px 11px; border-radius: 999px; background: linear-gradient(120deg, #0a74da 0%, #2563eb 55%, #4f46e5 100%); color: #fff; font-size: 12.5px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 3px 12px rgba(37, 99, 235, .35); cursor: help; }
+.need-bonus::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-120%); animation: need-shine 3.6s ease-in-out infinite; }
+@keyframes need-shine { 0%, 62% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.need-line { margin: 8px 0 0; color: var(--need-ink); }
+.need-line b { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .need-bonus::after { animation: none; display: none; } }

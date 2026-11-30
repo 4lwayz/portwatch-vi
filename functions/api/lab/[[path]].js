@@ -16,7 +16,7 @@
 //   LAB_ADMIN_TOKEN                          another long random string, shared with the bot and the GitHub Action
 //   optional: FLUXER_API (default https://fluxer.com/api/v1), FLUXER_AUTHORIZE_URL, LAB_INVITE_URL,
 //             LAB_WEBHOOK_NOMINATIONS, LAB_WEBHOOK_TESTING, LAB_WEBHOOK_STAFF (webhook URLs for those channels)
-import { checkReport, reportPoints, levelFor, nextLevelGap, evidenceSizeOk, LEVELS, POINTS, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
+import { checkReport, reportPoints, needsTesters, levelFor, nextLevelGap, evidenceSizeOk, LEVELS, POINTS, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
 import { findGpu, findCpu } from '../../../assets/js/lab-hardware.js';
 
 const DAY = 864e5;
@@ -355,9 +355,17 @@ async function submitReport(req, env, user, ctx) {
     // Kept with the report so staff can see why screenshots fail (testers said they "struggle to register").
     report.shot = { ok: shot.ok, why: shot.ok ? null : shot.why, size: shot.size || null };
   }
-  const before = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE build_id = ?').bind(build.id).first();
-  const pioneer = (before?.n || 0) < 10;
-  const points = reportPoints({ evidence, pioneer });
+  // Bonus while the build is short of LAB_MIN_TESTERS testers in this RT mode, counted as the site counts them
+  // (community.json, from the last hourly scoring run), so the homepage's "+15 points" is what testers get. If
+  // that can't be read, the old rule: one of a build's first 10 reports.
+  const community = await env.ASSETS.fetch(new Request(new URL('/data/community.json', req.url))).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  let short;
+  if (community?.builds) short = needsTesters(community.builds[build.id], report.rt);
+  else {
+    const before = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE build_id = ?').bind(build.id).first();
+    short = (before?.n || 0) < 10;
+  }
+  const points = reportPoints({ evidence, needsTesters: short });
   const old = await env.LAB_DB.prepare('SELECT id, points, bonus, at FROM reports WHERE user_id = ? AND build_id = ? AND rig_id = ? AND rt = ?').bind(user.id, build.id, rig.id, report.rt).first();
   const stmts = [
     env.LAB_DB.prepare(`INSERT INTO reports (user_id, build_id, rig_id, rt, version, at, data, evidence, points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)

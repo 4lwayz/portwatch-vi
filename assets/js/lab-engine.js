@@ -572,7 +572,24 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
 
 // ---------- 6. Points and levels ----------
 
-export const POINTS = { report: 10, screenshot: 10, log: 25, pioneer: 5, accurate: 10 };
+// needsTesters: a report in a ray-tracing mode that a build hasn't got LAB_MIN_TESTERS testers in yet (owner,
+// 2026-11-30, to spread testers out to the builds waiting off the bar). It replaced +5 for a build's first 10
+// reports, which it covers.
+export const POINTS = { report: 10, screenshot: 10, log: 25, needsTesters: 5, accurate: 10 };
+
+// A build needs this many testers in one ray-tracing mode before that mode's score counts: on the site's main
+// bar, its avatars and the race's ranks (owner asked for a minimum, 2026-11-30). With fewer, one keen group or a
+// small brigade could put a build at the top of the site.
+export const LAB_MIN_TESTERS = 25;
+// Testers in one ray-tracing mode of a community.json build entry, as the site counts them ('' or null: the
+// build's busiest mode). The main entry is the build's better-scoring mode (`rt`).
+export function modeTesters(entry, mode) {
+  if (!entry) return 0;
+  if (mode !== 'on' && mode !== 'off') return Math.max(modeTesters(entry, 'on'), modeTesters(entry, 'off'));
+  const m = entry.modes?.[mode];
+  return (entry.rt === mode ? m?.testers ?? entry.testers : m?.testers) || 0;
+}
+export const needsTesters = (entry, mode) => modeTesters(entry, mode) < LAB_MIN_TESTERS;
 // What each Fluxer role needs. Levels need reliability as well as points, so a pile of made-up reports
 // earns points but never the perks. A level is lost again if reliability drops below its bar.
 export const LEVELS = [
@@ -587,8 +604,8 @@ export const LEVELS = [
   { level: 4, key: 'lead', name: 'Lab Lead', needs: { specs: true, builds: 15, reports: 50, evidence: 10, reliability: 0.85, points: 1000 } },
 ];
 
-export function reportPoints({ evidence = 0, pioneer = false }) {
-  return POINTS.report + (evidence >= 2 ? POINTS.log : evidence >= 1 ? POINTS.screenshot : 0) + (pioneer ? POINTS.pioneer : 0);
+export function reportPoints({ evidence = 0, needsTesters: short = false }) {
+  return POINTS.report + (evidence >= 2 ? POINTS.log : evidence >= 1 ? POINTS.screenshot : 0) + (short ? POINTS.needsTesters : 0);
 }
 
 // stats: { specs, builds (distinct builds reported), reports, evidence (reports with evidence), days, reliability, points }

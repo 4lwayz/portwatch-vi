@@ -130,8 +130,10 @@
   "labCard.report": "Relatar um teste",
   "labCard.stats": "Estatísticas",
   "labWaiting.title": "Precisa de mais testadores · ainda fora da barra",
-  "labWaiting.sub": "Uma versão entra na barra e na corrida quando {n} pessoas a testaram no mesmo modo, com RT ligado ou desligado.",
+  "labWaiting.sub": "Uma versão entra na barra e na corrida quando {n} pessoas a testaram no mesmo modo, com RT ligado ou desligado. Até lá, cada relato sobre ela vale {bonus} pontos extras.",
   "labWaiting.count": "{n} de {min} testadores",
+  "labWaiting.bonus": "+{n} pontos",
+  "labWaiting.bonusTip": "Um relato aqui vale {n} pontos em vez de {base} até a versão ter testadores suficientes nesse modo, e mais {shot} com uma captura em 4K.",
 
   "changes.title": "O que mudou",
 

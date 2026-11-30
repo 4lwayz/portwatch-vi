@@ -1,7 +1,7 @@
 // PortWatch Lab page (lab/index.html): builds being tested, the report form, specs, nominations, profile.
 // Talks to functions/api/lab (same site) and reads the scores from data/community.json (the main bar and the race on the homepage since 2026-11-30).
 import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
-import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, checkReport } from './lab-engine.js';
+import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, modeTesters, needsTesters, checkReport } from './lab-engine.js';
 import { openStats, statsOpenFor, closeStats } from './lab-stats.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -81,17 +81,23 @@ async function load() {
 // ---------- builds ----------
 
 const pct = (v) => `${Math.round(v * 100)}%`;
+// Points a plain report earns on a build still short of LAB_MIN_TESTERS (the homepage's race shows the same).
+const NEED_EARN = POINTS.report + POINTS.needsTesters;
+const needTip = `A report here earns ${NEED_EARN} points instead of ${POINTS.report} until the build has ${LAB_MIN_TESTERS} testers in that RT mode, and ${POINTS.screenshot} more with a 4K screenshot.`;
+const isShort = (b) => needsTesters(state.community?.builds?.[b.id], '');
 function renderBuilds() {
   const c = state.community?.builds || {};
-  // Open builds: best score first, then builds with no score yet by how many have tested them.
-  // Nominations: closest to opening first. Newest first breaks ties (the API's own order).
+  // Open builds: those still short of LAB_MIN_TESTERS first, most testers first (owner, 2026-11-30: send testers
+  // there), then the rest by best score. Nominations: closest to opening first. Newest first breaks ties (the
+  // API's own order).
   const scoreOf = (b) => c[b.id]?.lab?.score ?? -1;
   const trusted = Boolean(state.me?.signedIn && state.me.user.level.level >= 2);
   const flagButton = (b) => ((state.me?.flagged || []).includes(b.id)
     ? '<span class="small muted" style="align-self:center">🚩 You flagged this</span>'
     : `<button class="btn" type="button" data-flag="${esc(b.id)}" data-name="${esc(b.name)}">Flag</button>`);
   const testing = state.builds.filter((b) => b.status === 'testing')
-    .sort((a, b) => scoreOf(b) - scoreOf(a) || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
+    .sort((a, b) => isShort(b) - isShort(a) || (isShort(a) ? modeTesters(c[b.id], '') - modeTesters(c[a.id], '') : scoreOf(b) - scoreOf(a))
+      || scoreOf(b) - scoreOf(a) || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
   const waiting = state.builds.filter((b) => b.status === 'nominated')
     .sort((a, b) => (b.endorsements || 0) - (a.endorsements || 0) || (b.created_at || 0) - (a.created_at || 0));
   const card = (b) => {
@@ -109,13 +115,15 @@ function renderBuilds() {
       return `<tr><td>${esc(t.label)}</td><td style="width:40%"><div class="bar"><i style="width:${(v || 0) * 100}%"></i></div></td><td>${text}</td></tr>`;
     }).join('') : '';
     const reached = r ? (LADDER.slice(1).reverse().find((k) => g[k] >= 1) || 'none') : null;
-    return `<div class="card">
+    const short = isShort(b);
+    return `<div class="card${short ? ' need' : ''}">
       <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap">
         <h3 style="margin:0">${esc(b.name)}</h3>
         ${b.repo ? `<a class="small" href="https://github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow">github.com/${esc(b.repo)}</a>` : ''}
-        <span class="pill" style="margin-left:auto">${r?.lab ? `Score ${r.lab.score}%${r.rt ? ` · RT ${r.rt}` : ''}` : 'No score yet'}</span>
+        <span style="margin-left:auto;display:inline-flex;gap:8px;align-items:center">${short ? `<span class="need-bonus" title="${esc(needTip)}">+${NEED_EARN} points</span>` : ''}<span class="pill">${r?.lab ? `Score ${r.lab.score}%${r.rt ? ` · RT ${r.rt}` : ''}` : 'No score yet'}</span></span>
       </div>
       ${b.source ? `<p class="small" style="margin:6px 0 0">${esc(b.source)}</p>` : ''}
+      ${short ? `<p class="small need-line">Needs testers: <b>${modeTesters(entry, '')} of ${LAB_MIN_TESTERS}</b> in one RT mode before it goes on the site's bar. Until then a report earns ${NEED_EARN} points instead of ${POINTS.report}.</p>` : ''}
       ${r ? `<p class="small muted">${r.testers} testers, ${r.withEvidence} with evidence · furthest confirmed step: <b>${esc(LADDER_LABELS[reached] || reached)}</b>${r.worksShare ? ` (on ${pct(r.worksShare)} of tested PCs)` : ''}${r.crashesPerHour != null ? ` · ${r.crashesPerHour} crashes an hour` : ''}${r.burst ? ' · <b class="warn">many new accounts: under review</b>' : ''}</p>
         ${r.lab?.playable ? `<table><tbody>${rows}</tbody></table>` : '<p class="small muted">The three tracks start once several testers confirm it\'s Playable.</p>'}` : `<p class="small muted">${b.testers || 0} testers so far. Scores are worked out every hour.</p>`}
       <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#report/${esc(b.id)}">Report a test</a><a class="btn" href="#stats/${esc(b.id)}">Stats</a>${trusted ? flagButton(b) : ''}</p>
@@ -215,7 +223,7 @@ function renderReportForm() {
   // No build is picked for you (unless you came from a build's "Report a test" button): defaulting to the first
   // one sent a VIctory-NVIDIA report in under foxhound on 2026-11-30.
   const open = state.builds.filter((b) => b.status === 'testing');
-  f.build.innerHTML = open.length ? `<option value="">Pick the build you tested</option>${open.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}` : '<option value="">Nothing open for testing</option>';
+  f.build.innerHTML = open.length ? `<option value="">Pick the build you tested</option>${open.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}${isShort(b) ? ` · needs testers, +${NEED_EARN} points` : ''}</option>`).join('')}` : '<option value="">Nothing open for testing</option>';
   f.rig.innerHTML = (state.me?.rigs || []).map((r) => `<option value="${r.id}">${esc(r.label)}: ${esc(r.gpu)}, ${esc(r.cpu)}, ${r.ram} GB</option>`).join('') || '<option value="">Add your PC first</option>';
   $('#upscaler').innerHTML = Object.entries(UPSCALERS).map(([k, l]) => `<label><input type="radio" name="upscaler" value="${k}" required> ${esc(l)}</label>`).join('');
   $('#rt').innerHTML = Object.entries(RT_CHOICES).map(([k, l]) => `<label><input type="radio" name="rt" value="${k}" required> <span><b>${k === 'on' ? 'On' : 'Off'}</b>: ${esc(l.replace(/^(On|Off)[.,]? ?/, ''))}</span></label>`).join('');
@@ -304,7 +312,7 @@ function renderMe() {
       <div class="stat"><b>${m.stats.evidence}</b><span>reports with evidence</span></div>
     </div>
     ${gap}
-    <p class="small muted">Points: 10 a report, +10 with a checked screenshot, +25 with a frame-time log, +5 among a build's first 10 reports, and +10 later if your report lands close to what testers with similar PCs see. Levels also need your reports to hold up against everyone else's, so points alone don't level you up.</p>
+    <p class="small muted">Points: ${POINTS.report} a report, +${POINTS.screenshot} with a checked screenshot, +${POINTS.log} with a frame-time log, +${POINTS.needsTesters} on a build that still needs testers (under ${LAB_MIN_TESTERS} in that RT mode), and +${POINTS.accurate} later if your report lands close to what testers with similar PCs see. Levels also need your reports to hold up against everyone else's, so points alone don't level you up.</p>
     <h2>Your reports</h2>
     ${m.reports.length ? `<table><thead><tr><th>Build</th><th>When</th><th class="num">Points</th><th>Evidence</th></tr></thead><tbody>${m.reports.map((r) => `<tr><td>${esc(r.build_name)}</td><td>${new Date(r.at).toLocaleString()}</td><td class="num">${r.flagged ? '<span class="bad">0 (didn\'t hold up)</span>' : r.points + r.bonus}</td><td>${['None', 'Screenshot', 'Log', 'Checked by staff'][r.evidence]}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None yet.</p>'}`;
 }

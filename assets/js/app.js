@@ -1,5 +1,5 @@
 import { MILESTONES, GROUNDWORK, STABILITY, TRACKS, scoreEffort, ladderValue, byStars, isPrivateBuild, trackStep, stabilityKey } from './scoring.js';
-import { LADDER_SHARE, FIDELITY_FULL_FPS } from './lab-engine.js';
+import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, POINTS } from './lab-engine.js';
 import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
 import { fillPinned } from './pinned.js';
@@ -205,10 +205,8 @@ const labAt = (m) => (m.key === 'complete' ? 100 : Math.round(m.at * LAB_SCALE *
 const LAB_TRACK_KEYS = ['perf', 'render', 'memory'];
 const LAB_STEPS = ['loads', 'boots', 'menu', 'world', 'playable'];
 
-// A build needs this many testers in one ray-tracing mode before that mode's score counts: on the main bar, its
-// avatars and the race's ranks (owner asked for a minimum, 2026-11-30). With fewer, one keen group or a small
-// brigade could put a build at the top of the site. Builds under it wait in the race's "needs more testers" list.
-const LAB_MIN_TESTERS = 25;
+// LAB_MIN_TESTERS (lab-engine.js): testers a build needs in one ray-tracing mode before that mode's score counts.
+// Builds under it wait in the race's "needs more testers" list, where a report earns bonus points.
 const LAB_MODES = ['on', 'off'];
 
 // Open builds only (a build on hold after two flags drops out). `effort` is the tracker entry for the same
@@ -496,7 +494,8 @@ const gpuTags = (e) => (Array.isArray(e.gpu) ? e.gpu : []).filter((v) => GPU_CLA
 /* ---------- Race ----------
    The builds open for testing in PortWatch Lab, ranked by their community-tested score, as on the Lab's own
    cards. The ray-tracing chips show each build in its better mode, or only with RT on or off. Builds without
-   LAB_MIN_TESTERS testers in that mode are listed after them, unranked. Build names and repos come from Lab
+   LAB_MIN_TESTERS testers in that mode come first, unranked, with the bonus a report on them earns (owner,
+   2026-11-30: send testers there first); the ranked builds follow. Build names and repos come from Lab
    nominations (untrusted), so they're escaped and their links are nofollow. */
 const LAB_SORTS = {
   score: byLabScore,
@@ -507,8 +506,8 @@ const LAB_SORTS = {
 function renderRace() {
   const { ranked, waiting } = labViews(state.rt);
   const list = [...ranked].sort(LAB_SORTS[state.sort] || byLabScore);
-  $('#race-list').innerHTML = (list.map((v) => labCard(v, ranked.indexOf(v) + 1)).join('') || `<li class="empty">${esc(t('race.empty', { n: LAB_MIN_TESTERS }))}</li>`) +
-    (waiting.length ? labWaiting(waiting) : '');
+  $('#race-list').innerHTML = (waiting.length ? labWaiting(waiting) : '') +
+    (list.map((v) => labCard(v, ranked.indexOf(v) + 1)).join('') || `<li class="empty">${esc(t('race.empty', { n: LAB_MIN_TESTERS }))}</li>`);
   renderPrivateBuilds();
   observeBars();
 }
@@ -607,18 +606,22 @@ function labTracks(b) {
 }
 
 // Open for testing, but short of LAB_MIN_TESTERS in any one mode (or in the mode the chips pick): no score or
-// rank yet, only how close each is.
+// rank yet, only how close each is, and the points a report on it earns (the API pays the same bonus while the
+// build is short in the mode tested).
 function labWaiting(list) {
+  const earn = POINTS.report + POINTS.needsTesters;
+  const tip = t('labWaiting.bonusTip', { n: earn, base: POINTS.report, shot: POINTS.screenshot });
   return `<li class="lab-pending">
     <p class="lab-pending-title">${esc(t('labWaiting.title'))}</p>
-    <p class="lab-pending-sub">${esc(t('labWaiting.sub', { n: LAB_MIN_TESTERS }))}</p>
+    <p class="lab-pending-sub">${esc(t('labWaiting.sub', { n: LAB_MIN_TESTERS, bonus: POINTS.needsTesters }))}</p>
     <ul>${list.map((b) => {
       const url = labUrl(b);
       return `<li id="lab-${esc(b.id)}">
         <b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener nofollow">${esc(b.name)}</a>` : esc(b.name)}</b>
         ${b.rt ? `<span class="tag tag-rt">${esc(labRt(b))}</span>` : ''}
         <span class="lab-need"><span class="lab-need-bar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, b.testers / LAB_MIN_TESTERS) * 100)}%"></i></span>${esc(t('labWaiting.count', { n: b.testers, min: LAB_MIN_TESTERS }))}</span>
-        <a class="lab-btn" href="lab/#report/${esc(labHash(b))}">${esc(t('labCard.report'))}</a>
+        <span class="lab-bonus" title="${esc(tip)}">${esc(t('labWaiting.bonus', { n: earn }))}</span>
+        <a class="lab-btn is-primary" href="lab/#report/${esc(labHash(b))}">${esc(t('labCard.report'))}</a>
       </li>`;
     }).join('')}</ul>
   </li>`;
