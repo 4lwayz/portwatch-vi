@@ -498,8 +498,8 @@ const gpuTags = (e) => (Array.isArray(e.gpu) ? e.gpu : []).filter((v) => GPU_CLA
 function renderFilterChips() {
   const inRace = state.data.efforts.filter((e) => e.tier === 'tracked' && !e.nuked && !isPrivateBuild(e));
   const brands = Object.keys(GPU_CLASS).filter((v) => inRace.some((e) => Array.isArray(e.gpu) && e.gpu.includes(v)));
-  $('#race-chips').innerHTML = `<button class="chip is-on" data-filter="all">${esc(t('race.all'))}</button>` +
-    brands.map((v) => `<button class="chip" data-filter="${esc(v)}" title="${esc(gpuTitle(v))}">${esc(v)}</button>`).join('');
+  $('#race-chips').innerHTML = `<button class="chip is-on" data-filter="all" aria-pressed="true">${esc(t('race.all'))}</button>` +
+    brands.map((v) => `<button class="chip" data-filter="${esc(v)}" aria-pressed="false" title="${esc(gpuTitle(v))}">${esc(v)}</button>`).join('');
 }
 
 function renderRace() {
@@ -592,7 +592,7 @@ function buildPins(kids) {
   });
   const maxLevel = Math.max(0, ...pins.map((q) => q.level));
   return { maxLevel, html: `<div class="bp-layer">${pins.map(({ p, i, x, level }) => `
-    <a class="bp" href="#effort-${esc(p.id)}" style="left:${x}%;--i:${i};--lift:${level * 46}px"
+    <a class="bp" href="#effort-${esc(p.id)}" style="left:${x}%;--i:${i};--lift:${level * 46}px" aria-label="${esc(p.name)} · ${pct(p._s.score)}%"
        data-tip-title="${esc(p.name)} · ${pct(p._s.score)}%" data-tip="${esc(t('private.pinTip', { stage: msLabel(p._s.reached) }))}">
       <span class="bp-bubble">${buildFace(p)}<span class="bp-lock"><span class="pb-lock" aria-hidden="true"></span></span></span>
       <span class="bp-stem" aria-hidden="true"></span>
@@ -743,16 +743,16 @@ function renderWatchlist(data) {
   const rows = data.efforts.filter((e) => e.tier === 'watchlist').sort((a, b) => b._s.score - a._s.score || byStars(a, b));
   if (!rows.length) { $('#watchlist').hidden = true; return; }
   foldLabel($('#watch-toggle'), t('fold.projects', { n: rows.length }));
-  const head =['watch.project', 'watch.approach', 'watch.progress', 'watch.stars', 'watch.lastPush'].map((k) => `<span>${esc(t(k))}</span>`).join('');
+  const head =['watch.project', 'watch.approach', 'watch.progress', 'watch.stars', 'watch.lastPush'].map((k) => `<span role="columnheader">${esc(t(k))}</span>`).join('');
   $('#watch-list').innerHTML = `
     <div class="w-row w-head" role="row">${head}</div>` +
     rows.map((e) => `
     <div class="w-row" role="row" id="effort-${esc(e.id)}">
-      <div class="w-name"><a href="${esc(repoUrl(e.repo, e.branch))}" target="_blank" rel="noopener">${esc(e.name)}</a><p>${esc(e.summary)}</p></div>
-      <span class="w-muted">${esc(e.approach)}${e.target && /gta|ps5/i.test(e.target) ? ` · ${esc(e.target)}` : ''}${e.gpu?.length ? `<span class="w-gpu">${gpuTags(e)}</span>` : ''}</span>
-      <div class="w-bar"><div class="bar-track"><div class="bar-fill" data-width="${e._s.score}"></div></div><b>${pct(e._s.score)}%</b></div>
-      <span class="w-muted">★ ${fmtK(e.stats?.stars)}</span>
-      <span class="w-muted">${esc(ago(e.stats?.pushedAt))}</span>
+      <div class="w-name" role="cell"><a href="${esc(repoUrl(e.repo, e.branch))}" target="_blank" rel="noopener">${esc(e.name)}</a><p>${esc(e.summary)}</p></div>
+      <span class="w-muted" role="cell">${esc(e.approach)}${e.target && /gta|ps5/i.test(e.target) ? ` · ${esc(e.target)}` : ''}${e.gpu?.length ? `<span class="w-gpu">${gpuTags(e)}</span>` : ''}</span>
+      <div class="w-bar" role="cell"><div class="bar-track"><div class="bar-fill" data-width="${e._s.score}"></div></div><b>${pct(e._s.score)}%</b></div>
+      <span class="w-muted" role="cell">★ ${fmtK(e.stats?.stars)}</span>
+      <span class="w-muted" role="cell">${esc(ago(e.stats?.pushedAt))}</span>
     </div>`).join('');
 }
 
@@ -880,7 +880,7 @@ function renderMethod() {
 /* ---------- Interaction ---------- */
 function bindControls() {
   $$('.chip[data-filter]').forEach((b) => b.addEventListener('click', () => {
-    $$('.chip[data-filter]').forEach((x) => x.classList.toggle('is-on', x === b));
+    $$('.chip[data-filter]').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', x === b); });
     state.filter = b.dataset.filter;
     renderRace();
   }));
