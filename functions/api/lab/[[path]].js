@@ -801,6 +801,26 @@ async function adminAction(req, env) {
     ]);
     return json({ ok: true, report: r.id, build: r.build_id, user: r.user_id, pointsRemoved: back, level: (await relevel(env, r.user_id))?.level });
   }
+  // Moving a report to another build, points and evidence kept: { report, to }. First used 2026-11-30 when
+  // Whiplash split into Whiplash-AMD and Whiplash-NVIDIA. The report's saved buildCreatedAt stays as it was,
+  // so a report made before the new build existed still passes checkReport.
+  if (b.action === 'movereport') {
+    const r = await env.LAB_DB.prepare('SELECT id, user_id, build_id, rig_id, rt FROM reports WHERE id = ?').bind(Number(b.report)).first();
+    if (!r) return fail(404, 'No report with that number.');
+    const to = await env.LAB_DB.prepare("SELECT id FROM builds WHERE id = ? AND status IN ('testing', 'held')").bind(String(b.to || '')).first();
+    if (!to) return fail(400, 'Move it to a build that is being tested or on hold.');
+    if (to.id === r.build_id) return fail(400, 'It\'s already under that build.');
+    const clash = await env.LAB_DB.prepare('SELECT id FROM reports WHERE user_id = ? AND build_id = ? AND rig_id = ? AND rt = ?').bind(r.user_id, to.id, r.rig_id, r.rt).first();
+    if (clash) return fail(409, `That tester already has report ${clash.id} for ${to.id} from the same PC and RT mode.`);
+    const oldKey = `${r.user_id}|${r.build_id}|${r.rt}`;
+    await env.LAB_DB.batch([
+      env.LAB_DB.prepare("UPDATE reports SET build_id = ?, data = json_set(data, '$.build', ?) WHERE id = ?").bind(to.id, to.id, r.id),
+      // Screenshot keys have no PC in them, so one still backing another report on the old build stays put.
+      env.LAB_DB.prepare('UPDATE evidence_used SET report_key = ? WHERE report_key = ? AND NOT EXISTS (SELECT 1 FROM reports WHERE user_id = ? AND build_id = ? AND rt = ?)')
+        .bind(`${r.user_id}|${to.id}|${r.rt}`, oldKey, r.user_id, r.build_id, r.rt),
+    ]);
+    return json({ ok: true, report: r.id, from: r.build_id, to: to.id });
+  }
   // The bot's warnings: { action: warn, user, reason, by } → { count } in the last WARN_DAYS days;
   // warnings → the list; clearwarns → removes them all.
   if (b.action === 'warn' || b.action === 'warnings' || b.action === 'clearwarns') {
