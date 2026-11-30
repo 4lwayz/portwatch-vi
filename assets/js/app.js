@@ -3,7 +3,7 @@ import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, POINTS } from './lab-
 import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
 import { fillPinned } from './pinned.js';
-import { initI18n, t, tr, tn, locale } from './i18n.js';
+import { initI18n, t, tr, tn, locale, getLang } from './i18n.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -60,7 +60,7 @@ const state = { data: null, lab: [], sort: 'score', rt: '' };
 // keeps sponsor.js's import of i18n.js on the same URL, and so on the same, already-loaded translations.
 function loadSponsor() {
   import(`./sponsor.js${new URL(import.meta.url).search}`)
-    .then((m) => m.renderSponsor())
+    .then((m) => m.renderSponsor({ t, getLang, locale }))
     .catch((err) => console.warn('Sponsor placements skipped:', err));
 }
 
@@ -613,7 +613,7 @@ function labWaiting(list) {
   const tip = t('labWaiting.bonusTip', { n: earn, base: POINTS.report, shot: POINTS.screenshot });
   return `<li class="lab-pending">
     <p class="lab-pending-title">${esc(t('labWaiting.title'))}</p>
-    <p class="lab-pending-sub">${esc(t('labWaiting.sub', { n: LAB_MIN_TESTERS, bonus: POINTS.needsTesters }))}</p>
+    <p class="lab-pending-sub">${esc(t('labWaiting.sub', { n: LAB_MIN_TESTERS }))} ${esc(t('labWaiting.subBonus', { bonus: POINTS.needsTesters }))}</p>
     <ul>${list.map((b) => {
       const url = labUrl(b);
       return `<li id="lab-${esc(b.id)}">

@@ -5,7 +5,13 @@
 // Prices are a snapshot read from instant-gaming.com (PRICES_CHECKED). They show only for PRICE_TTL_MS
 // after that, then the buttons fall back to "Get the key" so the page never shows a stale price. To refresh
 // them, update price/off below and PRICES_CHECKED. Never put an API key or other secret in this file.
-import { t, getLang, locale } from './i18n.js';
+import * as i18n from './i18n.js';
+
+// app.js passes its own translation functions in renderSponsor. This file is loaded by a dynamic import whose
+// ?v= stamp comes from app.js's address, and on 2026-11-30 a browser got the old app.js under the new address
+// while a deploy went live: the stamps differed, this file's i18n.js was a second, never-loaded copy, and the
+// banner showed raw keys (ig.dealLead). The module's own functions are only the fallback.
+let { t, getLang, locale } = i18n;
 
 const IG = 'https://www.instant-gaming.com';
 const REF = 'gamer-053645e'; // affiliate code (?igr=)
@@ -38,7 +44,8 @@ const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4.
 const brand = '<img class="ig-logo" src="assets/img/instant-gaming-logo.svg" alt="Instant Gaming" width="1218" height="348">';
 const adTag = () => `<span class="ig-ad">${esc(t('ig.sponsored'))}</span>`;
 
-export function renderSponsor() {
+export function renderSponsor(fns) {
+  if (fns?.t && fns.getLang && fns.locale) ({ t, getLang, locale } = fns);
   const fresh = pricesFresh();
 
   // Hero deal: GTA VI on console, right under the answer.
