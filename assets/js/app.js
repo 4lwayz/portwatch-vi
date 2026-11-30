@@ -494,8 +494,8 @@ const gpuTags = (e) => (Array.isArray(e.gpu) ? e.gpu : []).filter((v) => GPU_CLA
 /* ---------- Race ----------
    The builds open for testing in PortWatch Lab, ranked by their community-tested score, as on the Lab's own
    cards. The ray-tracing chips show each build in its better mode, or only with RT on or off. Builds without
-   LAB_MIN_TESTERS testers in that mode come first, unranked, with the bonus a report on them earns (owner,
-   2026-11-30: send testers there first); the ranked builds follow. Build names and repos come from Lab
+   LAB_MIN_TESTERS testers in that mode follow them, unranked, with the bonus a report on them earns (the owner
+   had them first for an evening on 2026-11-30, then moved them back under the race). Build names and repos come from Lab
    nominations (untrusted), so they're escaped and their links are nofollow. */
 const LAB_SORTS = {
   score: byLabScore,
@@ -506,8 +506,8 @@ const LAB_SORTS = {
 function renderRace() {
   const { ranked, waiting } = labViews(state.rt);
   const list = [...ranked].sort(LAB_SORTS[state.sort] || byLabScore);
-  $('#race-list').innerHTML = (waiting.length ? labWaiting(waiting) : '') +
-    (list.map((v) => labCard(v, ranked.indexOf(v) + 1)).join('') || `<li class="empty">${esc(t('race.empty', { n: LAB_MIN_TESTERS }))}</li>`);
+  $('#race-list').innerHTML = (list.map((v) => labCard(v, ranked.indexOf(v) + 1)).join('') || `<li class="empty">${esc(t('race.empty', { n: LAB_MIN_TESTERS }))}</li>`) +
+    (waiting.length ? labWaiting(waiting) : '');
   renderPrivateBuilds();
   observeBars();
 }
