@@ -92,18 +92,27 @@ const pointsFor = (id) => {
   const entry = state.community?.builds?.[id];
   return { off: testerPoints(modeTesters(entry, 'off')), on: testerPoints(modeTesters(entry, 'on')) };
 };
+// The points a build's pill shows: its better-paying RT mode, leaving out one a known issue is about (no sending
+// testers there for points).
+const shownPoints = (id) => {
+  const pts = pointsFor(id);
+  const noted = labNotice(id)?.mode;
+  return Math.max(...['off', 'on'].filter((m) => m !== noted).map((m) => pts[m]));
+};
 function renderBuilds() {
   const c = state.community?.builds || {};
-  // Open builds: those still short of LAB_MIN_TESTERS first, most testers first (owner, 2026-11-30: send testers
-  // there), then the rest by best score. Nominations: closest to opening first. Newest first breaks ties (the
-  // API's own order).
+  // Open builds by the points a report earns, most first (owner, 2026-12-01), so the builds that need testers
+  // lead. Among equal points, those still short of LAB_MIN_TESTERS first, most testers first (closest to the
+  // bar), then by best score. Nominations: closest to opening first. Newest first breaks ties (the API's own order).
   const scoreOf = (b) => c[b.id]?.lab?.score ?? -1;
   const trusted = Boolean(state.me?.signedIn && state.me.user.level.level >= 2);
   const flagButton = (b) => ((state.me?.flagged || []).includes(b.id)
     ? '<span class="small muted" style="align-self:center">🚩 You flagged this</span>'
     : `<button class="btn" type="button" data-flag="${esc(b.id)}" data-name="${esc(b.name)}">Flag</button>`);
+  const paid = new Map(state.builds.map((b) => [b.id, shownPoints(b.id)]));
   const testing = state.builds.filter((b) => b.status === 'testing')
-    .sort((a, b) => isShort(b) - isShort(a) || (isShort(a) ? modeTesters(c[b.id], '') - modeTesters(c[a.id], '') : scoreOf(b) - scoreOf(a))
+    .sort((a, b) => paid.get(b.id) - paid.get(a.id) || isShort(b) - isShort(a)
+      || (isShort(a) ? modeTesters(c[b.id], '') - modeTesters(c[a.id], '') : scoreOf(b) - scoreOf(a))
       || scoreOf(b) - scoreOf(a) || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
   // Endorsement points, as the API counts them to open a build (an older cached answer has only the head count).
   const pointsOf = (b) => b.endorse_points ?? b.endorsements ?? 0;
@@ -126,9 +135,7 @@ function renderBuilds() {
     const reached = r ? (LADDER.slice(1).reverse().find((k) => g[k] >= 1) || 'none') : null;
     const short = isShort(b);
     const pts = pointsFor(b.id);
-    // The pill shows the better-paying mode, leaving out one a known issue is about (no sending testers there for points).
-    const noted = labNotice(b.id)?.mode;
-    const shown = Math.max(...['off', 'on'].filter((m) => m !== noted).map((m) => pts[m]));
+    const shown = paid.get(b.id);
     const ptsTip = `A report now earns ${pts.off} points with RT off and ${pts.on} with RT on, plus ${POINTS.screenshot} with a 4K screenshot. ${CURVE}`;
     return `<div class="card${short ? ' need' : ''}">
       <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap">
