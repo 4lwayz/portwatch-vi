@@ -266,7 +266,7 @@ async function checkScreenshot(env, link, user, build, key) {
   const img = (msg.body?.attachments || []).find((a) => /^image\//.test(a.content_type || '') || /\.(png|jpe?g|webp)$/i.test(a.filename || ''));
   if (!img) return { ok: false, why: 'That message has no screenshot attached.' };
   const size = img.width && img.height ? `${img.width}x${img.height}` : null;
-  if (img.width && img.height && !evidenceSizeOk(img.width, img.height)) return { ok: false, size, why: `The screenshot is ${img.width}×${img.height}. Take it in the game at the 4K output, about 3840×2160.` };
+  if (img.width && img.height && !evidenceSizeOk(img.width, img.height)) return { ok: false, size, why: `The screenshot is ${img.width}×${img.height}, so the game wasn't outputting 4K (that's usually your screen's size). On a 1440p or 1080p screen, turn on DSR (NVIDIA) or VSR (AMD) and play at 3840×2160: see "No 4K screen?" at the top of the report form.` };
   const at = Date.parse(msg.body?.timestamp || '') || 0;
   if (build.testing_at && at && at < build.testing_at - DAY) return { ok: false, size, why: 'That screenshot is older than this build\'s testing round.' };
   return { ok: true, size, messageId };

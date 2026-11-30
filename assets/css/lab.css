@@ -88,6 +88,13 @@ fieldset:disabled { opacity: .5; }
 .done-body .issues { margin: 12px 0 0; text-align: left; }
 .done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
 .done-actions .btn { font-family: inherit; }
+/* "No 4K screen?" how-to in the report form's rule box. */
+.shot-help { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(127, 127, 127, .08); }
+.shot-help summary { cursor: pointer; }
+.shot-help ol { margin: 10px 0 8px; padding-left: 20px; }
+.shot-help li { margin: 6px 0; }
+.shot-help ul { margin: 4px 0; padding-left: 18px; }
+
 /* Flag dialog (openFlag() in lab-app.js): the same card, left-aligned for the form. */
 .lab-flag { text-align: left; }
 .lab-flag .choices label { display: block; margin: 6px 0; }

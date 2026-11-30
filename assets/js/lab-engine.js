@@ -142,7 +142,7 @@ const modeSuffix = (rt) => (rt === 'on' ? '~rt' : '~nort');
 // ---------- 1. Checking one report ----------
 
 // The rule every tester agrees to before the form unlocks. Shown word for word on the form and in the server.
-export const SETTINGS_RULE = 'I played at a 4K output (3840×2160), rendered at 1440p (2560×1440) and upscaled: DLSS or FSR on Quality, XeSS on Ultra Quality, or the game\'s own upscaler at a 67% render scale. No extra driver upscaling (RSR or NIS) and no frame generation of any kind (DLSS Frame Generation, FSR Frame Generation, AFMF, Smooth Motion or Lossless Scaling).';
+export const SETTINGS_RULE = 'I played at a 4K output (3840×2160), rendered at 1440p (2560×1440) and upscaled: DLSS or FSR on Quality, XeSS on Ultra Quality, or the game\'s own upscaler at a 67% render scale. Driver supersampling (DSR or VSR) to reach 4K on a smaller screen is fine. No driver upscaling (RSR or NIS) and no frame generation of any kind (DLSS Frame Generation, FSR Frame Generation, AFMF, Smooth Motion or Lossless Scaling).';
 // Evidence screenshots show the 4K output: 3840×2160, give or take 3% on each side, so a windowed game
 // (title bar and borders, even at 200% display scaling) or a slightly cropped capture still counts.
 // fluxer/bot.mjs repeats these numbers (it's deployed on its own and can't import this file).

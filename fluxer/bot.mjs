@@ -4,7 +4,7 @@
 //
 // What it does:
 //  - Welcomes new members by DM with the way in: log in at the Lab, add your PC, test.
-//  - Answers !report, !specs, !nominate, !me, !builds, !rule and !help (Fluxer has no slash commands yet).
+//  - Answers !report, !specs, !nominate, !me, !builds, !rule, !4k and !help (Fluxer has no slash commands yet).
 //  - Keeps #evidence to screenshots, and reacts ✅ to a 4K (3840×2160) image or ❌ to any other size.
 //  - Deletes download links, file-host links, invites to other servers and executables or archives,
 //    because Fluxer has no automod. Three strikes in a day mean a one-hour timeout.
@@ -30,7 +30,7 @@ const GUILD = env.FLUXER_GUILD_ID;
 const STAFF = new Set((env.STAFF_ROLE_IDS || '').split(',').map((s) => s.trim()).filter(Boolean));
 if (!TOKEN || !GUILD) { console.error('Set FLUXER_BOT_TOKEN and FLUXER_GUILD_ID.'); process.exit(1); }
 
-const RULE = 'Test at **1440p upscaled to 4K**: a **3840×2160 output**, rendered at 2560×1440 with **DLSS or FSR on Quality, XeSS on Ultra Quality**, or the game\'s own upscaler at a 67% render scale. No extra driver upscaling (RSR, NIS) and **no frame generation** of any kind (DLSS FG, FSR FG, AFMF, Smooth Motion, Lossless Scaling). Reports that break this are refused, and hidden frame generation stands out against every other card like yours. **Ray tracing** can be on or off, but say which: the two are scored separately, and only RT on can reach full Series X parity.';
+const RULE = 'Test at **1440p upscaled to 4K**: a **3840×2160 output**, rendered at 2560×1440 with **DLSS or FSR on Quality, XeSS on Ultra Quality**, or the game\'s own upscaler at a 67% render scale. No 4K screen? Turn on DSR (NVIDIA) or VSR (AMD): type `!4k` for how. No driver upscaling (RSR, NIS) and **no frame generation** of any kind (DLSS FG, FSR FG, AFMF, Smooth Motion, Lossless Scaling). Reports that break this are refused, and hidden frame generation stands out against every other card like yours. **Ray tracing** can be on or off, but say which: the two are scored separately, and only RT on can reach full Series X parity.';
 const HELP = [
   '**PortWatch Lab**: community testing for GTA VI PC builds.',
   `• \`!report [build]\`: report how a build ran on your PC → ${SITE}/lab/#report`,
@@ -39,8 +39,22 @@ const HELP = [
   '• `!builds`: what\'s being tested and the trial scores',
   '• `!me`: your points and level',
   '• `!rule`: the testing rule',
+  '• `!4k`: how to play and take screenshots at 4K on a 1440p or 1080p screen',
   'Commands work in #bot-commands and in DMs with the bot.',
   'Never post download links, game files or executables: they\'re deleted, and copies of builds are a common way to spread malware.',
+].join('\n');
+// Most testers have 1440p or 1080p screens (#evidence, 2026-11-30: ~90% of screenshots), which can't output
+// 4K without driver supersampling. The same steps are on the Lab's report form under "No 4K screen?".
+const FOURK = [
+  '**Playing and taking screenshots at 4K on a 1440p or 1080p screen**',
+  '1. **Turn on driver supersampling** (allowed: it scales down, not up).',
+  '   • NVIDIA: NVIDIA App → Graphics → Global settings → DSR - Factors. 1440p screen: tick **2.25x DL** (2.25x on GTX). 1080p screen: tick **4.00x**.',
+  '   • AMD: AMD Software → Gaming → Display → **Virtual Super Resolution** on.',
+  '   • Intel Arc: no such setting as far as we know, so you need a 4K screen.',
+  '2. **Set the game to 3840×2160** with DLSS or FSR on Quality (XeSS on Ultra Quality). If it only offers your screen size, set Windows to 3840×2160 first (Settings → System → Display) and restart the game.',
+  '3. **Screenshot in the world with your fps overlay**: Steam F12, NVIDIA Alt+F1, AMD Ctrl+Shift+I or Xbox Game Bar Win+Alt+PrtScn. Check the file is 3840×2160.',
+  '4. **Post it in #evidence** (I react ✅ to 4K), then Copy message link → paste it in your report.',
+  'Test the whole run like this, not just the screenshot: the Lab measures your fps at a 4K output.',
 ].join('\n');
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -129,6 +143,7 @@ async function command(msg, member) {
   switch (cmd.toLowerCase()) {
     case '!help': return reply(HELP);
     case '!rule': case '!rules': return reply(RULE);
+    case '!4k': case '!screenshot': case '!dsr': return reply(FOURK);
     case '!specs': return reply(`Add your PC here (needed for the Tester role): ${SITE}/lab/#specs`);
     case '!nominate': return reply(`Trusted Testers can nominate a build (public GitHub repo only): ${SITE}/lab/#nominate`);
     case '!report': return reply(`${RULE}\nReport here: ${SITE}/lab/#report${args[0] ? `/${encodeURIComponent(args[0].toLowerCase())}` : ''}`);
@@ -192,7 +207,7 @@ async function onMessage(msg) {
       // 3840×2160 give or take 3% (windowed title bars, small crops): the same margin as evidenceSizeOk in lab-engine.js.
       const right = Math.abs(img.width - 3840) <= 115 && Math.abs(img.height - 2160) <= 64;
       await rest(`/channels/${msg.channel_id}/messages/${msg.id}/reactions/${encodeURIComponent(right ? '✅' : '❌')}/@me`, { method: 'PUT' }).catch(() => {});
-      if (!right && img.width) await dm(msg.author.id, `Your screenshot is ${img.width}×${img.height}. Evidence must be taken in the game at the 4K output (3840×2160, rendered at 1440p and upscaled), with your fps overlay showing.`);
+      if (!right && img.width) await dm(msg.author.id, `Your screenshot is ${img.width}×${img.height}, so the game wasn't outputting 4K (that's usually your screen's size). Evidence has to show the 4K output, 3840×2160, with your fps overlay.\n\n${FOURK}`);
       return;
     }
   }

@@ -36,7 +36,22 @@
     <div class="notice danger" id="rule-box">
       <h3 style="margin-top:0">The one rule: 1440p upscaled to 4K, no frame generation</h3>
       <p id="rule-text"></p>
-      <p class="small muted" style="margin-bottom:0">Everyone renders at 1440p and outputs 4K, so every report compares like with like. Reports with frame generation are refused, and hidden frame generation or a lower upscaling preset shows up: it makes a card look 1.5 to 3 times faster than every other card like it, and that tester's reports stop counting.</p>
+      <p class="small muted">Everyone renders at 1440p and outputs 4K, so every report compares like with like. Reports with frame generation are refused, and hidden frame generation or a lower upscaling preset shows up: it makes a card look 1.5 to 3 times faster than every other card like it, and that tester's reports stop counting.</p>
+      <details id="shot-help" class="shot-help">
+        <summary><b>No 4K screen?</b> How to play and take screenshots at 4K on a 1440p or 1080p screen</summary>
+        <ol>
+          <li><b>Turn on driver supersampling</b>, so your PC can output 4K and shrink it to fit your screen. That's allowed: it scales down, not up.
+            <ul>
+              <li><b>NVIDIA:</b> NVIDIA App → Graphics → Global settings → DSR - Factors (or NVIDIA Control Panel → Manage 3D settings → DSR - Factors). On a 1440p screen tick <b>2.25x DL</b> (<b>2.25x</b> on GTX cards); on a 1080p screen tick <b>4.00x</b>. Both give 3840×2160.</li>
+              <li><b>AMD:</b> AMD Software → Gaming → Display → turn on <b>Virtual Super Resolution</b>.</li>
+              <li><b>Intel Arc:</b> Intel's driver has no setting like this as far as we know, so Arc cards need a 4K screen.</li>
+            </ul></li>
+          <li><b>Set the game to 3840×2160</b> with DLSS or FSR on Quality, or XeSS on Ultra Quality. If the game only offers your screen's size, set Windows to 3840×2160 first (Settings → System → Display → Display resolution) and start the game again.</li>
+          <li><b>Take the screenshot in the world with your fps overlay showing</b>, using Steam (F12), the NVIDIA overlay (Alt+F1), AMD Software (Ctrl+Shift+I) or Xbox Game Bar (Win+Alt+PrtScn). They all save the whole 3840×2160 frame. Check the file is 3840×2160 before you post it.</li>
+          <li><b>Post it in #evidence</b>: the bot reacts ✅ to a 4K image. Then right-click your message → Copy message link, and paste the link into this form.</li>
+        </ol>
+        <p class="small muted" style="margin-bottom:0">Play the whole test like this, not just the screenshot: the frame rate at a 4K output is what the Lab measures.</p>
+      </details>
     </div>
     <form id="report-form" novalidate>
       <div class="choices"><label><input type="checkbox" name="native1440" required> <b>I followed the rule above for this whole test.</b> The form unlocks once this is ticked.</label></div>
@@ -87,7 +102,7 @@
         </div>
 
         <h3>Evidence (optional, makes your report count more)</h3>
-        <label>Link to your screenshot in #evidence <input name="screenshot" placeholder="right-click your message → Copy message link"><small>A 4K (about 3840×2160; windowed is fine) screenshot in the world with your fps overlay showing. It backs your report up.</small></label>
+        <label>Link to your screenshot in #evidence <input name="screenshot" placeholder="right-click your message → Copy message link"><small>A 4K (about 3840×2160; windowed is fine) screenshot in the world with your fps overlay showing. It backs your report up. No 4K screen? Open "No 4K screen?" at the top of this form.</small></label>
         <label>Anything else <textarea name="note" rows="2" maxlength="500"></textarea></label>
         <ul class="issues" id="report-issues"></ul>
         <p><button class="btn primary" type="submit">Send report</button></p>

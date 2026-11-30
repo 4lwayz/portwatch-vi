@@ -29,7 +29,7 @@
         { "name": "now-testing", "view": "everyone", "send": "none", "webhook": "LAB_WEBHOOK_TESTING", "topic": "Builds open for testing. Report at portwatch-vi.xyz/lab" },
         { "name": "nominations", "view": "everyone", "send": "none", "webhook": "LAB_WEBHOOK_NOMINATIONS", "topic": "New nominations. Trusted Testers endorse them in the Lab." },
         { "name": "results", "view": "everyone", "send": "none", "webhook": "LAB_WEBHOOK_RESULTS", "topic": "Score changes after each scoring run" },
-        { "name": "evidence", "view": "everyone", "send": "tester", "attach": "tester", "slowmode": 30, "topic": "Screenshots only: 4K (3840×2160), in the world, fps overlay showing. Then Copy message link into your report. One every 30 s." },
+        { "name": "evidence", "view": "everyone", "send": "tester", "attach": "tester", "slowmode": 30, "topic": "Screenshots only: 4K (3840×2160), in the world, fps overlay showing. No 4K screen? Type !4k in #bot-commands. Then Copy message link into your report. One every 30 s." },
         { "name": "lab-help", "view": "everyone", "send": "tester", "slowmode": 20, "topic": "Questions about the Lab, reports or scores. Read #how-scoring-works first." },
         { "name": "suggestions", "view": "everyone", "send": "tester", "slowmode": 300, "topic": "Ideas for the Lab or the server. One message every 5 minutes, so make it count." }
       ]
