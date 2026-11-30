@@ -947,8 +947,10 @@ async function adminStats(req, env) {
   try { community = await env.ASSETS.fetch(new Request(new URL('/data/community.json', req.url))).then((r) => (r.ok ? r.json() : null)); } catch { /* shown as unknown */ }
   const t = totals.results?.[0] || {};
   const byLevel = LEVELS.map((L) => (levels.results || []).find((r) => r.level === L.level) || { n: 0, untrusted: 0, staff: 0 });
+  relRef.at = 0; // read it fresh for the dashboard
   return {
     at: now,
+    reliabilityReference: await reliabilityReference(env), // what levels divide reliability by (statsFor)
     levels: LEVELS.map((L) => L.name),
     testers: {
       total: t.users || 0, reporters: t.reporters || 0, byLevel: byLevel.map((r) => r.n || 0),
