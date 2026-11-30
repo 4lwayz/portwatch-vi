@@ -1123,9 +1123,8 @@ a.story { text-decoration: none; }
 .fold[open] .fold-hide { display: inline; }
 
 /* ---------- Sponsor: Instant Gaming (assets/js/sponsor.js) ----------
-   The logo is from Instant Gaming's partner kit (assets/img/instant-gaming-logo.svg); their brand orange
-   is #ff5400. The hero deal sits on the hero photo and the banner is a dark "night" card in both themes,
-   so both use fixed light-on-dark colours. */
+   Instant Gaming's brand orange is #ff5400. The hero deal sits on the hero photo and the banner is a dark
+   "night" card in both themes, so both use fixed light-on-dark colours. */
 
 .ig-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }
 .ig-ad { padding: 2px 8px; border: 1px solid rgba(255, 255, 255, .42); border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .88); }

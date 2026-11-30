@@ -1,12 +1,10 @@
-// Instant Gaming sponsorship (agreed 2026-11-30): the GTA VI deal under the hero's answer and the deals
-// banner between News and the Watchlist. (A "Partner" pill in the hero's button row was tried and dropped
-// by the owner as too loud.) Every link carries the affiliate code and
-// rel="sponsored", and every placement is labelled. Kept apart from the race, the scores and the news.
+// Sponsored placements: the GTA VI deal under the hero's answer and the deals banner between News and the
+// Watchlist. Every link carries the affiliate code and rel="sponsored", and every placement is labelled.
+// Kept apart from the race, the scores and the news.
 //
-// Prices are a snapshot read by hand from instant-gaming.com (PRICES_CHECKED). They show only for
-// PRICE_TTL_MS after that, then the buttons fall back to "Get the key" so the page never shows a stale
-// price. To refresh them, update price/off below and PRICES_CHECKED. Live prices from Instant Gaming's
-// API would come from a cached Pages Function, with the key stored as a Cloudflare secret, never here.
+// Prices are a snapshot read from instant-gaming.com (PRICES_CHECKED). They show only for PRICE_TTL_MS
+// after that, then the buttons fall back to "Get the key" so the page never shows a stale price. To refresh
+// them, update price/off below and PRICES_CHECKED. Never put an API key or other secret in this file.
 import { t, getLang, locale } from './i18n.js';
 
 const IG = 'https://www.instant-gaming.com';
