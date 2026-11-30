@@ -3,6 +3,7 @@ import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
 import { fillPinned } from './pinned.js';
 import { initI18n, t, tr, tn, locale } from './i18n.js';
+import { renderSponsor } from './sponsor.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -80,6 +81,7 @@ async function main() {
     fetch(`data/tracker.json?ts=${Math.floor(Date.now() / 6e4)}`, { cache: 'no-cache' }),
     initI18n(),
   ]);
+  renderSponsor();
   const data = await res.json();
   state.data = data;
   for (const e of data.efforts) Object.assign(e, { _s: scoreEffort(e) });
