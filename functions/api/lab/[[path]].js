@@ -645,8 +645,13 @@ async function adminFluxer(req, env) {
   const method = String(b.method || 'GET').toUpperCase(), path = String(b.path || '');
   if (!PROXY_OK.some(([m, re]) => m === method && re.test(path))) return fail(400, 'Not a call the bot makes.');
   if (path.startsWith('/guilds/') && !path.startsWith(`/guilds/${env.FLUXER_GUILD_ID}/`)) return fail(400, 'Only this server.');
-  const res = await fluxer(env, path, { method, ...(b.body != null ? { body: JSON.stringify(b.body) } : {}) });
-  return json({ status: res.status, body: res.body ?? null });
+  try {
+    const res = await fluxer(env, path, { method, ...(b.body != null ? { body: JSON.stringify(b.body) } : {}) });
+    return json({ status: res.status, body: res.body ?? null });
+  } catch (e) {
+    // Fluxer didn't answer in time (its API was slow on and off on 2026-11-30): say so instead of crashing.
+    return json({ status: 504, body: { message: `Fluxer didn't answer: ${e.name || e.message}` } });
+  }
 }
 
 // What's actually in #evidence (last 100 messages): image sizes and types, whether a report used it, and,
