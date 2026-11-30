@@ -572,10 +572,44 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
 
 // ---------- 6. Points and levels ----------
 
-// needsTesters: a report in a ray-tracing mode that a build hasn't got LAB_MIN_TESTERS testers in yet (owner,
-// 2026-11-30, to spread testers out to the builds waiting off the bar). It replaced +5 for a build's first 10
-// reports, which it covers.
-export const POINTS = { report: 10, screenshot: 10, log: 25, needsTesters: 5, accurate: 10 };
+// A plain report's points depend on how many testers the build already has in the ray-tracing mode tested
+// (owner, 2026-12-01: the most for new builds, progressively less for builds tested enough). See testerPoints.
+// Evidence and accuracy bonuses are the same on every build. `report` and `needsTesters` are the pre-2026-12-01
+// pair, kept adding up to newBuild for pages cached from before (app.js and lab-app.js used to add them up).
+export const POINTS = { newBuild: 20, floor: 2, screenshot: 10, log: 25, accurate: 10, report: 10, needsTesters: 10 };
+
+// Testers in one ray-tracing mode at which a build counts as tested enough. Checked on the 2026-11-30 scoring
+// runs: the engine's fps range shrinks as 0.47 / √testers (in log fps, the same at every size), so with
+// fidelity's spread on top a typical playable build's score is within about ±5 points (95%) at 25 testers,
+// ±3.7 at 50, ±2.6 at 100 and ±1.8 at 200. Past 100, each report adds little.
+export const LAB_ENOUGH_TESTERS = 100;
+// A plain report's points for a mode that already has `testers` testers: POINTS.newBuild while the build is
+// short of LAB_MIN_TESTERS (it isn't on the bar yet), then halving each time its testers double, never under
+// POINTS.floor: 20 under 25, 10 at 50, 5 at 100, 3 at 200, 2 from about 250.
+export function testerPoints(testers) {
+  const n = Math.max(0, Number(testers) || 0);
+  if (n < LAB_MIN_TESTERS) return POINTS.newBuild;
+  return Math.max(POINTS.floor, Math.round((POINTS.newBuild * LAB_MIN_TESTERS) / n));
+}
+
+// Known issues staff have confirmed with a build's team, shown as a yellow note on its cards (homepage race,
+// Lab page), in the report form and in its Stats view. `mode`: the RT mode the issue is about ('on', 'off'),
+// or null for the whole build. Scores are untouched. Remove an entry once the team says it's fixed.
+export const LAB_NOTICES = {
+  // Owner, 2026-12-01, after talking to the Whiplash team.
+  'whiplash-nvidia': {
+    mode: 'off',
+    text: {
+      en: 'Known issue: the Whiplash team says this build has problems with ray tracing off. Its RT-off numbers may not show how it really runs, so test with RT on if you can.',
+      es: 'Problema conocido: el equipo de Whiplash dice que esta versión tiene fallos con el trazado de rayos desactivado. Sus cifras con RT desactivado pueden no reflejar cómo funciona de verdad; si puedes, pruébala con RT activado.',
+      'pt-BR': 'Problema conhecido: a equipe do Whiplash diz que esta versão tem problemas com o ray tracing desligado. Os números com RT desligado podem não mostrar como ela roda de verdade; se puder, teste com RT ligado.',
+    },
+  },
+};
+export const labNotice = (id, lang = 'en') => {
+  const n = LAB_NOTICES[id];
+  return n ? { mode: n.mode ?? null, text: n.text[lang] || n.text.en } : null;
+};
 
 // A build needs this many testers in one ray-tracing mode before that mode's score counts: on the site's main
 // bar, its avatars and the race's ranks (owner asked for a minimum, 2026-11-30). With fewer, one keen group or a
@@ -598,15 +632,18 @@ export const LEVELS = [
   { level: 1, key: 'tester', name: 'Tester', needs: { specs: true } },
   // 2026-11-30: three typed-in reports were enough, and the first day's Trusted Testers included people who
   // nominated joke builds. Requiring 2 reports with evidence stopped almost everyone (most testers can't take
-  // 4K screenshots), so the owner made evidence optional but worth more: 50 points means 3 reports with 2
-  // screenshots, 5 plain reports, or plain reports that hold up against everyone else's (+10 each).
+  // 4K screenshots), so the owner made evidence optional but worth more. Since 2026-12-01 a plain report earns
+  // 2 to 20 (testerPoints), so 50 points means 3 reports on builds that need testers, or more on busy ones, or
+  // reports with screenshots or that hold up against everyone else's (+10 each).
   { level: 2, key: 'trusted', name: 'Trusted Tester', needs: { specs: true, builds: 3, points: 50, reliability: 0.6 } },
   { level: 3, key: 'veteran', name: 'Veteran Tester', needs: { specs: true, builds: 8, reports: 15, evidence: 3, reliability: 0.75, points: 300 } },
   { level: 4, key: 'lead', name: 'Lab Lead', needs: { specs: true, builds: 15, reports: 50, evidence: 10, reliability: 0.85, points: 1000 } },
 ];
 
-export function reportPoints({ evidence = 0, needsTesters: short = false }) {
-  return POINTS.report + (evidence >= 2 ? POINTS.log : evidence >= 1 ? POINTS.screenshot : 0) + (short ? POINTS.needsTesters : 0);
+export const evidencePoints = (evidence = 0) => (evidence >= 2 ? POINTS.log : evidence >= 1 ? POINTS.screenshot : 0);
+// base: the plain report's points, testerPoints(testers in that mode) for a new report.
+export function reportPoints({ evidence = 0, base = POINTS.newBuild }) {
+  return base + evidencePoints(evidence);
 }
 
 // stats: { specs, builds (distinct builds reported), reports, evidence (reports with evidence), days, reliability, points }
@@ -637,7 +674,7 @@ export function nextLevelGap(stats, atLeast = 0) {
   if ((stats.days || 0) < (n.days || 0)) gap.push(`${Math.ceil(n.days - stats.days)} more days in the server`);
   const pointsBefore = gap.length;
   more(stats.points, n.points || 0, 'point', 'points');
-  if (gap.length > pointsBefore) gap[gap.length - 1] += ` (a report earns ${POINTS.report}, +${POINTS.screenshot} with a screenshot, +${POINTS.log} with a frame-time log)`;
+  if (gap.length > pointsBefore) gap[gap.length - 1] += ` (a report earns ${POINTS.newBuild} on a build that needs testers, down to ${POINTS.floor} on one with hundreds; +${POINTS.screenshot} with a screenshot, +${POINTS.log} with a frame-time log)`;
   if ((stats.reliability ?? 1) < (n.reliability || 0)) gap.push('reports closer to what others with similar PCs see');
   return { next, gap };
 }

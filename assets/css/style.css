@@ -519,6 +519,10 @@ html:not([lang="en"]) .nav-links a { padding-inline: 9px; }
 .tag-rt { background: var(--soft-2); color: var(--ink-2); }
 .lab-facts { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); }
 .lab-facts b { color: var(--ink); font-weight: 700; }
+/* A known issue staff confirmed with the build's team (LAB_NOTICES in lab-engine.js). */
+.lab-notice { margin: 12px 0 0; padding: 9px 12px 9px 34px; position: relative; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); background: color-mix(in srgb, var(--gold) 16%, var(--surface)); color: var(--ink); font-size: 13.5px; line-height: 1.5; }
+.lab-notice::before { content: "⚠"; position: absolute; left: 12px; top: 8px; color: var(--fg-gold); font-weight: 800; }
+.lab-pending li .lab-notice { flex-basis: 100%; margin: 2px 0 0; }
 .lab-btn { display: inline-flex; align-items: center; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 12.5px; font-weight: 700; text-decoration: none; transition: background .15s, filter .15s; }
 .lab-btn:hover { background: var(--soft); color: var(--ink); }
 .lab-btn.is-primary { border-color: transparent; background: var(--lab-grad); color: #fff; box-shadow: 0 4px 14px rgba(47, 140, 255, .28); }
@@ -539,6 +543,9 @@ html:not([lang="en"]) .nav-links a { padding-inline: 9px; }
 .lab-bonus::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-120%); animation: lab-bonus-shine 3.6s ease-in-out infinite; }
 @keyframes lab-bonus-shine { 0%, 62% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .lab-bonus::after { animation: none; display: none; } .lab-pending li, .lab-pending li:hover { transition: none; transform: none; } }
+/* What a report on a ranked build earns now (testerPoints): quiet next to the blue "needs testers" badge, since
+   busy builds pay less. */
+.lab-pts { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--ink-2); font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: help; }
 .lab-pending-sub { margin: -4px 0 12px; font-size: 13.5px; color: var(--muted); max-width: 86ch; }
 .lab-need { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lab-need-bar { width: 84px; height: 6px; border-radius: 999px; background: var(--soft-2); overflow: hidden; }

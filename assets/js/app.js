@@ -1,5 +1,5 @@
 import { MILESTONES, GROUNDWORK, STABILITY, TRACKS, scoreEffort, ladderValue, byStars, isPrivateBuild, trackStep, stabilityKey } from './scoring.js';
-import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, POINTS } from './lab-engine.js';
+import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, POINTS, testerPoints, labNotice } from './lab-engine.js';
 import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
 import { fillPinned } from './pinned.js';
@@ -206,8 +206,15 @@ const LAB_TRACK_KEYS = ['perf', 'render', 'memory'];
 const LAB_STEPS = ['loads', 'boots', 'menu', 'world', 'playable'];
 
 // LAB_MIN_TESTERS (lab-engine.js): testers a build needs in one ray-tracing mode before that mode's score counts.
-// Builds under it wait in the race's "needs more testers" list, where a report earns bonus points.
+// Builds under it wait in the race's "needs more testers" list, where a report earns the most points.
 const LAB_MODES = ['on', 'off'];
+// How a report's points fall as a build's testers rise (testerPoints), for the points badges' tooltips.
+const labCurve = () => ({ max: POINTS.newBuild, min: LAB_MIN_TESTERS, mid: testerPoints(LAB_ENOUGH_TESTERS), enough: LAB_ENOUGH_TESTERS, floor: POINTS.floor, shot: POINTS.screenshot });
+// A known issue staff confirmed with the build's team (LAB_NOTICES), as a yellow note on its card.
+const labNoticeHtml = (b) => {
+  const n = labNotice(b.id, getLang());
+  return n ? `<p class="lab-notice" role="note">${esc(n.text)}</p>` : '';
+};
 
 // Open builds only (a build on hold after two flags drops out). `effort` is the tracker entry for the same
 // project, when there is one, for its avatar.
@@ -542,6 +549,14 @@ function labCard(b, rank) {
       `${esc(t('labCard.furthest'))} <b>${esc(step ? msLabel(step) : t('labCard.noStep'))}</b>${b.worksShare ? ` ${esc(t('labCard.share', { p: `${Math.round(b.worksShare * 100)}%` }))}` : ''}`,
       b.crashesPerHour != null && esc(t('labCard.crashes', { n: b.crashesPerHour })),
     ];
+  // What a report in this card's RT mode earns now, and the other mode's when that pays more (unless a known
+  // issue is about that mode: no sending testers to it for points).
+  const pts = testerPoints(b.testers);
+  const otherMode = b.rt === 'on' ? 'off' : 'on';
+  const otherPts = testerPoints(b.modes?.[otherMode]?.testers || 0);
+  const otherFlagged = labNotice(b.id)?.mode === otherMode;
+  const modeName = (m) => t(m === 'on' ? 'lab.rtOn' : 'lab.rtOff');
+  const ptsTip = [t('labCard.pointsTip', { ...labCurve(), mode: modeName(b.rt) }), otherPts > pts && !otherFlagged && t('labCard.pointsOther', { n: otherPts, mode: modeName(otherMode) })].filter(Boolean).join(' ');
   return `
   <li class="effort lab-effort ${rank <= 3 ? 'is-top' : ''}" id="lab-${esc(b.id)}">
     <div class="e-rank">${rank}</div>
@@ -555,6 +570,7 @@ function labCard(b, rank) {
         <div class="e-score"><b>${pct(L.score)}<span>%</span></b>${L.reached ? `<small>${esc(msLabel(L.reached))}</small>` : ''}</div>
       </div>
       ${tags ? `<div class="tags">${tags}</div>` : ''}
+      ${labNoticeHtml(b)}
       <p class="lab-facts">${facts.filter(Boolean).join(' · ')}</p>
       <div class="bar" aria-label="${esc(t('effort.progressLabel', { name: b.name, n: pct(L.score) }))}">
         <div class="bar-track"><div class="bar-fill" data-width="${L.score}"></div><div class="bar-ticks">${ticks}</div></div>
@@ -563,6 +579,7 @@ function labCard(b, rank) {
       <div class="e-foot">
         <a class="lab-btn is-primary" href="lab/#report/${esc(labHash(b))}">${esc(t('labCard.report'))}</a>
         <a class="lab-btn" href="lab/#stats/${esc(labHash(b))}">${esc(t('labCard.stats'))}</a>
+        <span class="lab-pts" title="${esc(ptsTip)}">${esc(t('labWaiting.bonus', { n: pts }))}</span>
         <span class="spacer"></span>
         ${url ? `<a class="gh-link" href="${esc(url)}" target="_blank" rel="noopener nofollow">${ICON.gh}GitHub</a>` : ''}
       </div>
@@ -606,14 +623,14 @@ function labTracks(b) {
 }
 
 // Open for testing, but short of LAB_MIN_TESTERS in any one mode (or in the mode the chips pick): no score or
-// rank yet, only how close each is, and the points a report on it earns (the API pays the same bonus while the
-// build is short in the mode tested).
+// rank yet, only how close each is, and the points a report on it earns (the API pays the most while the build
+// is short in the mode tested: testerPoints).
 function labWaiting(list) {
-  const earn = POINTS.report + POINTS.needsTesters;
-  const tip = t('labWaiting.bonusTip', { n: earn, base: POINTS.report, shot: POINTS.screenshot });
+  const earn = POINTS.newBuild;
+  const tip = t('labWaiting.pointsTip', { ...labCurve(), n: earn });
   return `<li class="lab-pending">
     <p class="lab-pending-title">${esc(t('labWaiting.title'))}</p>
-    <p class="lab-pending-sub">${esc(t('labWaiting.sub', { n: LAB_MIN_TESTERS }))} ${esc(t('labWaiting.subBonus', { bonus: POINTS.needsTesters }))}</p>
+    <p class="lab-pending-sub">${esc(t('labWaiting.sub', { n: LAB_MIN_TESTERS }))} ${esc(t('labWaiting.subPoints', { n: earn }))}</p>
     <ul>${list.map((b) => {
       const url = labUrl(b);
       return `<li id="lab-${esc(b.id)}">
@@ -622,6 +639,7 @@ function labWaiting(list) {
         <span class="lab-need"><span class="lab-need-bar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, b.testers / LAB_MIN_TESTERS) * 100)}%"></i></span>${esc(t('labWaiting.count', { n: b.testers, min: LAB_MIN_TESTERS }))}</span>
         <span class="lab-bonus" title="${esc(tip)}">${esc(t('labWaiting.bonus', { n: earn }))}</span>
         <a class="lab-btn is-primary" href="lab/#report/${esc(labHash(b))}">${esc(t('labCard.report'))}</a>
+        ${labNoticeHtml(b)}
       </li>`;
     }).join('')}</ul>
   </li>`;

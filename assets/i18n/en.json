@@ -135,6 +135,10 @@
   "labWaiting.count": "{n} of {min} testers",
   "labWaiting.bonus": "+{n} points",
   "labWaiting.bonusTip": "A report here earns {n} points instead of {base} until the build has enough testers in that mode, and {shot} more with a 4K screenshot.",
+  "labWaiting.subPoints": "Until then, a report on it earns {n} points, the most any build pays.",
+  "labWaiting.pointsTip": "A report here earns {n} points while the build has under {min} testers in that RT mode. Builds with more testers pay less ({mid} at {enough} testers, never under {floor}), and a 4K screenshot adds {shot}.",
+  "labCard.pointsTip": "What a report with RT {mode} earns now. Builds with fewer testers pay more: {max} under {min} testers, {mid} at {enough}, never under {floor}. A 4K screenshot adds {shot}.",
+  "labCard.pointsOther": "With RT {mode} it's {n}: fewer people have tested that.",
 
   "changes.title": "What changed",
 

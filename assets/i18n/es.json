@@ -135,6 +135,10 @@
   "labWaiting.count": "{n} de {min} probadores",
   "labWaiting.bonus": "+{n} puntos",
   "labWaiting.bonusTip": "Un informe aquí da {n} puntos en lugar de {base} hasta que la versión tenga suficientes probadores en ese modo, y {shot} más con una captura en 4K.",
+  "labWaiting.subPoints": "Hasta entonces, cada informe sobre ella da {n} puntos, lo máximo que da cualquier versión.",
+  "labWaiting.pointsTip": "Un informe aquí da {n} puntos mientras la versión tenga menos de {min} probadores en ese modo de RT. Las versiones con más probadores dan menos ({mid} con {enough} probadores, nunca menos de {floor}), y una captura en 4K suma {shot}.",
+  "labCard.pointsTip": "Lo que da ahora un informe con RT {mode}. Las versiones con menos probadores dan más: {max} con menos de {min} probadores, {mid} con {enough}, nunca menos de {floor}. Una captura en 4K suma {shot}.",
+  "labCard.pointsOther": "Con RT {mode} son {n}: menos gente lo ha probado así.",
 
   "changes.title": "Qué cambió",
 

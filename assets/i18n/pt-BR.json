@@ -135,6 +135,10 @@
   "labWaiting.count": "{n} de {min} testadores",
   "labWaiting.bonus": "+{n} pontos",
   "labWaiting.bonusTip": "Um relato aqui vale {n} pontos em vez de {base} até a versão ter testadores suficientes nesse modo, e mais {shot} com uma captura em 4K.",
+  "labWaiting.subPoints": "Até lá, cada relato sobre ela vale {n} pontos, o máximo que qualquer versão paga.",
+  "labWaiting.pointsTip": "Um relato aqui vale {n} pontos enquanto a versão tiver menos de {min} testadores nesse modo de RT. Versões com mais testadores pagam menos ({mid} com {enough} testadores, nunca menos de {floor}), e uma captura em 4K soma {shot}.",
+  "labCard.pointsTip": "Quanto vale agora um relato com RT {mode}. Versões com menos testadores pagam mais: {max} com menos de {min} testadores, {mid} com {enough}, nunca menos de {floor}. Uma captura em 4K soma {shot}.",
+  "labCard.pointsOther": "Com RT {mode} são {n}: menos gente testou assim.",
 
   "changes.title": "O que mudou",
 

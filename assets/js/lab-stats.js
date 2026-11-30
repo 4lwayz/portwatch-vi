@@ -1,7 +1,7 @@
 // PortWatch Lab: the Stats view for one build (lab/#stats/<id>), drawn from GET /api/lab/stats/<id>.
 // Plain numbers from testers' reports in the last 30 days, as they typed them; the score on the
 // build's card is still the number to quote. The charts are inline SVG and CSS, with no chart library.
-import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES } from './lab-engine.js';
+import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, labNotice } from './lab-engine.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (v, digits = 1) => (v == null ? '–' : Number(v).toLocaleString(undefined, { maximumFractionDigits: digits }));
@@ -110,12 +110,18 @@ function renderMode() {
   hideTip();
   const s = current.data.modes[current.mode];
   const name = `RT ${current.mode}`;
-  if (!s.reports) { box.innerHTML = `<p class="muted ls-empty">No ${name} reports yet.</p>`; return; }
+  // A known issue staff confirmed with the build's team, in the mode it's about (or both).
+  const note = labNotice(current.data.build.id);
+  const noteHtml = note && (!note.mode || note.mode === current.mode) ? `<p class="lab-notice" role="note">${esc(note.text)}</p>` : '';
+  if (!s.reports) { box.innerHTML = `${noteHtml}<p class="muted ls-empty">No ${name} reports yet.</p>`; return; }
+  const same = current.data.sameCards || [];
   box.innerHTML = `
+    ${noteHtml}
     ${s.reports < 5 ? `<p class="notice small">Only ${plural(s.reports, 'report')} with ${name} so far: early numbers move a lot.</p>` : ''}
     <div class="ls-grid">
       ${section('How far it gets', `${plural(s.testers, 'tester')}, by the furthest step each reached`, ladderList(s))}
       ${section('Frame rate in the world', fpsCaption(s), s.fps.n ? '<div class="ls-chart" data-chart="hist"></div>' : empty('No frame rates yet: they come from reports that got into the world.'))}
+      ${same.length ? section('RT off and on, same graphics cards', 'Each mode is tested on different PCs, so its median above isn\'t a like-for-like comparison. These cards were tested both ways.', sameCardsTable(same)) : ''}
       ${section('Median frame rate by graphics card', 'Up to 12 cards with the most reports', s.fps.byCard.length ? cardBars(s.fps.byCard) : empty('No frame rates yet.'))}
       ${section('Median frame rate by day', 'As builds update, by the day each report was sent', s.fps.daily.length ? '<div class="ls-chart" data-chart="daily"></div>' : empty('No frame rates yet.'))}
       ${section('Crashes', `Over ${plural(s.crashes.sessions, 'session')} and ${fmt(s.hours)} hours`, crashTiles(s.crashes))}
@@ -182,6 +188,15 @@ function cardBars(cards) {
       <span class="ls-val">${fmt(r.median)} <small>${fmt(r.n, 0)}</small></span>
     </div>`).join('')}</div>
     <p class="ls-note">Figures: median fps, then the number of reports. Not adjusted for the rest of each PC.</p>`;
+}
+
+// ---------- table: the same cards in both RT modes ----------
+
+function sameCardsTable(rows) {
+  const cell = (x) => `${fmt(x.median)} <small class="muted">${plural(x.n, 'report')}</small>`;
+  return `<div class="ls-scroll"><table><thead><tr><th>Graphics card</th><th class="num">RT off</th><th class="num">RT on</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td>${esc(r.card)}</td><td class="num">${cell(r.off)}</td><td class="num">${cell(r.on)}</td></tr>`).join('')}
+  </tbody></table></div><p class="ls-note">Median fps. Testers with cheaper cards often leave ray tracing off, which can pull RT off's overall median down.</p>`;
 }
 
 // ---------- axis helpers ----------

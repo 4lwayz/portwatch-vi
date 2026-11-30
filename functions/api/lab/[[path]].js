@@ -16,7 +16,7 @@
 //   LAB_ADMIN_TOKEN                          another long random string, shared with the bot and the GitHub Action
 //   optional: FLUXER_API (default https://fluxer.com/api/v1), FLUXER_AUTHORIZE_URL, LAB_INVITE_URL,
 //             LAB_WEBHOOK_NOMINATIONS, LAB_WEBHOOK_TESTING, LAB_WEBHOOK_STAFF (webhook URLs for those channels)
-import { checkReport, reportPoints, needsTesters, levelFor, nextLevelGap, evidenceSizeOk, LEVELS, POINTS, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
+import { checkReport, reportPoints, evidencePoints, testerPoints, modeTesters, levelFor, nextLevelGap, evidenceSizeOk, LEVELS, POINTS, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
 import { findGpu, findCpu } from '../../../assets/js/lab-hardware.js';
 
 const DAY = 864e5;
@@ -390,18 +390,22 @@ async function submitReport(req, env, user, ctx) {
     // Kept with the report so staff can see why screenshots fail (testers said they "struggle to register").
     report.shot = { ok: shot.ok, why: shot.ok ? null : shot.why, size: shot.size || null };
   }
-  // Bonus while the build is short of LAB_MIN_TESTERS testers in this RT mode, counted as the site counts them
-  // (community.json, from the last hourly scoring run), so the homepage's "+15 points" is what testers get. If
-  // that can't be read, the old rule: one of a build's first 10 reports.
-  const community = await env.ASSETS.fetch(new Request(new URL('/data/community.json', req.url))).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  let short;
-  if (community?.builds) short = needsTesters(community.builds[build.id], report.rt);
+  // A plain report's points fall as the build's testers in this RT mode rise (testerPoints: 20 while it needs
+  // testers, 5 at 100, never under 2), counted as the site counts them (community.json, from the last scoring
+  // run), so the points shown on the build's card are what testers get. If that can't be read, the testers in
+  // this mode on record. A report that replaces one keeps the plain points the first one earned: correcting a
+  // report after the build got busy mustn't cost points, and re-sending never earned more.
+  const old = await env.LAB_DB.prepare('SELECT id, points, bonus, at, evidence, flagged FROM reports WHERE user_id = ? AND build_id = ? AND rig_id = ? AND rt = ?').bind(user.id, build.id, rig.id, report.rt).first();
+  let base;
+  if (old && !old.flagged) base = Math.max(0, (old.points || 0) - evidencePoints(old.evidence));
   else {
-    const before = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE build_id = ?').bind(build.id).first();
-    short = (before?.n || 0) < 10;
+    const community = await env.ASSETS.fetch(new Request(new URL('/data/community.json', req.url))).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    let testers;
+    if (community?.builds) testers = modeTesters(community.builds[build.id], report.rt);
+    else testers = (await env.LAB_DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM reports WHERE build_id = ? AND rt = ?').bind(build.id, report.rt).first())?.n || 0;
+    base = testerPoints(testers);
   }
-  const points = reportPoints({ evidence, needsTesters: short });
-  const old = await env.LAB_DB.prepare('SELECT id, points, bonus, at FROM reports WHERE user_id = ? AND build_id = ? AND rig_id = ? AND rt = ?').bind(user.id, build.id, rig.id, report.rt).first();
+  const points = reportPoints({ evidence, base });
   const stmts = [
     env.LAB_DB.prepare(`INSERT INTO reports (user_id, build_id, rig_id, rt, version, at, data, evidence, points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id, build_id, rig_id, rt) DO UPDATE SET version = excluded.version, at = excluded.at, data = excluded.data, evidence = excluded.evidence, points = excluded.points, bonus = 0, flagged = 0`)
@@ -668,6 +672,18 @@ function summariseMode(list) {
   };
 }
 
+// Graphics cards with frame rates in both RT modes, most reports in the thinner mode first. The two modes are
+// mostly tested on different PCs (budget cards tend to leave RT off), so their own medians aren't like for like:
+// on 2026-12-01 Whiplash-NVIDIA's RT-off median was 8 fps to RT on's 15 because most RT-off testers had 8-10 GB
+// cards that ran out of video memory, while RTX 5070s and 5070 Tis ran both modes at the same speed.
+function sameCards(list) {
+  const byCard = (on) => groupBy(list.filter((x) => (x.rt === 'on') === on && inWorld(x)).map((x) => ({ card: x.d.rig?.gpu || null, fps: fpsOf(x.d) })).filter((r) => r.fps > 0), (r) => r.card);
+  const off = byCard(false), on = byCard(true);
+  const side = (rs) => ({ n: rs.length, median: spread(rs.map((r) => r.fps)).median });
+  return [...off.keys()].filter((c) => on.has(c)).map((card) => ({ card, off: side(off.get(card)), on: side(on.get(card)) }))
+    .sort((a, b) => Math.min(b.off.n, b.on.n) - Math.min(a.off.n, a.on.n) || b.off.n + b.on.n - (a.off.n + a.on.n)).slice(0, 8);
+}
+
 function summariseBuild(build, rows, at) {
   const list = rows.map((r) => {
     let d = {};
@@ -680,6 +696,7 @@ function summariseBuild(build, rows, at) {
     build: { id: build.id, name: build.name, status: build.status }, at, days: STATS_DAYS,
     totals: { testers: new Set(list.map((x) => x.user)).size, reports: list.length },
     modes: { off: summariseMode(list.filter((x) => x.rt !== 'on')), on: summariseMode(list.filter((x) => x.rt === 'on')) },
+    sameCards: sameCards(list),
     // The latest reports, without who sent them; times are rounded down to the hour.
     recent: list.slice(0, 15).map((x) => ({
       at: Math.floor(x.at / 36e5) * 36e5, gpu: x.d.rig?.gpu || null, cpu: x.d.rig?.cpu || null, rt: x.rt,

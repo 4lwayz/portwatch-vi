@@ -1,7 +1,7 @@
 // PortWatch Lab page (lab/index.html): builds being tested, the report form, specs, nominations, profile.
 // Talks to functions/api/lab (same site) and reads the scores from data/community.json (the main bar and the race on the homepage since 2026-11-30).
 import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
-import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, modeTesters, needsTesters, checkReport } from './lab-engine.js';
+import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, modeTesters, needsTesters, testerPoints, labNotice, checkReport } from './lab-engine.js';
 import { openStats, statsOpenFor, closeStats } from './lab-stats.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -81,10 +81,17 @@ async function load() {
 // ---------- builds ----------
 
 const pct = (v) => `${Math.round(v * 100)}%`;
-// Points a plain report earns on a build still short of LAB_MIN_TESTERS (the homepage's race shows the same).
-const NEED_EARN = POINTS.report + POINTS.needsTesters;
-const needTip = `A report here earns ${NEED_EARN} points instead of ${POINTS.report} until the build has ${LAB_MIN_TESTERS} testers in that RT mode, and ${POINTS.screenshot} more with a 4K screenshot.`;
+// Points a plain report earns (testerPoints): the most on a build still short of LAB_MIN_TESTERS, less as its
+// testers in the RT mode tested rise (the homepage's race shows the same).
+const NEED_EARN = POINTS.newBuild;
+const CURVE = `Builds with fewer testers pay more: ${POINTS.newBuild} points under ${LAB_MIN_TESTERS} testers in the RT mode you test, ${testerPoints(LAB_ENOUGH_TESTERS)} at ${LAB_ENOUGH_TESTERS}, never under ${POINTS.floor}.`;
+const needTip = `A report here earns ${NEED_EARN} points, the most any build pays, while the build has under ${LAB_MIN_TESTERS} testers in that RT mode, and ${POINTS.screenshot} more with a 4K screenshot.`;
 const isShort = (b) => needsTesters(state.community?.builds?.[b.id], '');
+// What a plain report on build `id` earns now in each RT mode.
+const pointsFor = (id) => {
+  const entry = state.community?.builds?.[id];
+  return { off: testerPoints(modeTesters(entry, 'off')), on: testerPoints(modeTesters(entry, 'on')) };
+};
 function renderBuilds() {
   const c = state.community?.builds || {};
   // Open builds: those still short of LAB_MIN_TESTERS first, most testers first (owner, 2026-11-30: send testers
@@ -118,14 +125,20 @@ function renderBuilds() {
     }).join('') : '';
     const reached = r ? (LADDER.slice(1).reverse().find((k) => g[k] >= 1) || 'none') : null;
     const short = isShort(b);
+    const pts = pointsFor(b.id);
+    // The pill shows the better-paying mode, leaving out one a known issue is about (no sending testers there for points).
+    const noted = labNotice(b.id)?.mode;
+    const shown = Math.max(...['off', 'on'].filter((m) => m !== noted).map((m) => pts[m]));
+    const ptsTip = `A report now earns ${pts.off} points with RT off and ${pts.on} with RT on, plus ${POINTS.screenshot} with a 4K screenshot. ${CURVE}`;
     return `<div class="card${short ? ' need' : ''}">
       <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap">
         <h3 style="margin:0">${esc(b.name)}</h3>
         ${b.repo ? `<a class="small" href="https://github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow">github.com/${esc(b.repo)}</a>` : ''}
-        <span style="margin-left:auto;display:inline-flex;gap:8px;align-items:center">${short ? `<span class="need-bonus" title="${esc(needTip)}">+${NEED_EARN} points</span>` : ''}<span class="pill">${r?.lab ? `Score ${r.lab.score}%${r.rt ? ` · RT ${r.rt}` : ''}` : 'No score yet'}</span></span>
+        <span style="margin-left:auto;display:inline-flex;gap:8px;align-items:center">${short ? `<span class="need-bonus" title="${esc(needTip)}">+${NEED_EARN} points</span>` : `<span class="pill pts" title="${esc(ptsTip)}">+${shown} points</span>`}<span class="pill">${r?.lab ? `Score ${r.lab.score}%${r.rt ? ` · RT ${r.rt}` : ''}` : 'No score yet'}</span></span>
       </div>
       ${b.source ? `<p class="small" style="margin:6px 0 0">${esc(b.source)}</p>` : ''}
-      ${short ? `<p class="small need-line">Needs testers: <b>${modeTesters(entry, '')} of ${LAB_MIN_TESTERS}</b> in one RT mode before it goes on the site's bar. Until then a report earns ${NEED_EARN} points instead of ${POINTS.report}.</p>` : ''}
+      ${labNotice(b.id) ? `<p class="lab-notice" role="note">${esc(labNotice(b.id).text)}</p>` : ''}
+      ${short ? `<p class="small need-line">Needs testers: <b>${modeTesters(entry, '')} of ${LAB_MIN_TESTERS}</b> in one RT mode before it goes on the site's bar. Until then a report earns ${NEED_EARN} points, the most any build pays.</p>` : ''}
       ${r ? `<p class="small muted">${r.testers} testers, ${r.withEvidence} with evidence · furthest confirmed step: <b>${esc(LADDER_LABELS[reached] || reached)}</b>${r.worksShare ? ` (on ${pct(r.worksShare)} of tested PCs)` : ''}${r.crashesPerHour != null ? ` · ${r.crashesPerHour} crashes an hour` : ''}${r.burst ? ' · <b class="warn">many new accounts: under review</b>' : ''}</p>
         ${r.lab?.playable ? `<table><tbody>${rows}</tbody></table>` : '<p class="small muted">The three tracks start once several testers confirm it\'s Playable.</p>'}` : `<p class="small muted">${b.testers || 0} testers so far. Scores are worked out every hour.</p>`}
       <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#report/${esc(b.id)}">Report a test</a><a class="btn" href="#stats/${esc(b.id)}">Stats</a>${trusted ? flagButton(b) : ''}</p>
@@ -246,6 +259,21 @@ function renderReportForm() {
   $('#reached').innerHTML = LADDER.map((k) => `<label><input type="radio" name="reached" value="${k}" required> ${esc(LADDER_LABELS[k])}</label>`).join('');
   $('#picture').innerHTML = PICTURE_STEPS.map((s) => `<label><input type="radio" name="picture" value="${s.v}"> ${esc(s.label)}</label>`).join('');
   $('#features').innerHTML = FEATURES.map((ft) => `<span>${esc(ft.label)}</span><span class="seg">${[['1', 'Yes'], ['0.5', 'Partly'], ['0', 'No'], ['', 'Not sure']].map(([v, l]) => `<label><input type="radio" name="f_${ft.key}" value="${v}" ${v === '' ? 'checked' : ''}>${l}</label>`).join('')}</span>`).join('');
+  // What this report will earn, once the build and RT mode are picked (the API pays the same: testerPoints),
+  // and the build's known issue (LAB_NOTICES) as soon as it's picked, next to the RT choice it's usually about.
+  const syncPoints = () => {
+    const el = $('#pts-hint');
+    const b = state.builds.find((x) => x.id === f.build.value);
+    const mode = f.rt.value;
+    const note = b ? labNotice(b.id) : null;
+    $('#build-notice').hidden = !note;
+    $('#build-notice').textContent = note?.text || '';
+    if (!b || !mode) { el.textContent = ''; return; }
+    const n = modeTesters(state.community?.builds?.[b.id], mode);
+    el.innerHTML = `A new report on <b>${esc(b.name)}</b> with RT ${mode} earns <b>${testerPoints(n)} points</b> (${n} ${n === 1 ? 'tester' : 'testers'} in that mode so far), +${POINTS.screenshot} with a 4K screenshot. ${esc(CURVE)} Correcting a report you've sent keeps the points it first earned.`;
+  };
+  f.build.onchange = syncPoints; // renderReportForm runs on every reload: a handler, not a pile of listeners
+  $$('input[name=rt]', f).forEach((r) => r.addEventListener('change', syncPoints));
   const syncWorld = () => { const k = f.reached.value; $('#world-only').classList.toggle('hidden', LADDER.indexOf(k) < LADDER.indexOf('world')); };
   $$('input[name=reached]', f).forEach((r) => r.addEventListener('change', syncWorld));
   syncWorld();
@@ -263,6 +291,7 @@ function renderReportForm() {
   };
   const routeBuild = location.hash.match(/^#report\/([a-z0-9-]+)/)?.[1];
   if (routeBuild) f.build.value = routeBuild;
+  syncPoints();
   f.onsubmit = async (ev) => {
     ev.preventDefault();
     const num = (el) => (el.value === '' ? null : Number(el.value));
@@ -339,7 +368,7 @@ function renderMe() {
       <div class="stat"><b>${m.stats.evidence}</b><span>reports with evidence</span></div>
     </div>
     ${gap}
-    <p class="small muted">Points: ${POINTS.report} a report, +${POINTS.screenshot} with a checked screenshot, +${POINTS.log} with a frame-time log, +${POINTS.needsTesters} on a build that still needs testers (under ${LAB_MIN_TESTERS} in that RT mode), and +${POINTS.accurate} later if your report lands close to what testers with similar PCs see. Levels also need your reports to hold up against everyone else's, so points alone don't level you up.</p>
+    <p class="small muted">Points: ${POINTS.newBuild} a report on a build that still needs testers (under ${LAB_MIN_TESTERS} in that RT mode), halving each time its testers double (${testerPoints(LAB_ENOUGH_TESTERS)} at ${LAB_ENOUGH_TESTERS} testers, never under ${POINTS.floor}); a corrected report keeps what it first earned. +${POINTS.screenshot} with a checked screenshot, +${POINTS.log} with a frame-time log, and +${POINTS.accurate} later if your report lands close to what testers with similar PCs see. Levels also need your reports to hold up against everyone else's, so points alone don't level you up.</p>
     <h2>Your reports</h2>
     ${m.reports.length ? `<table><thead><tr><th>Build</th><th>When</th><th class="num">Points</th><th>Evidence</th></tr></thead><tbody>${m.reports.map((r) => `<tr><td>${esc(r.build_name)}</td><td>${new Date(r.at).toLocaleString()}</td><td class="num">${r.flagged ? '<span class="bad">0 (didn\'t hold up)</span>' : r.points + r.bonus}</td><td>${['None', 'Screenshot', 'Log', 'Checked by staff'][r.evidence]}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None yet.</p>'}`;
 }
