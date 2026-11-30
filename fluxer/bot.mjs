@@ -289,6 +289,8 @@ async function command(msg, member) {
         return reply([`<@${uid}>: ${r.count} warning${r.count === 1 ? '' : 's'} in the last ${r.days} days`, ...r.warnings.slice(0, 10).map((x) => `• ${new Date(x.at).toISOString().slice(0, 16).replace('T', ' ')} UTC, ${x.by === 'automod' ? 'automod' : `<@${x.by}>`}: ${x.reason}`)].join('\n'));
       } catch (e) { return reply(`Failed: ${e.message}`); }
     }
+    case '!labban': return act({ action: 'ban', user: user(args[0]), reason: args.slice(1).join(' ') || null, by: msg.author.id }, 'Banned from the Lab: they can\'t send anything on the site, and their reports no longer count.');
+    case '!labunban': return act({ action: 'unban', user: user(args[0]) }, 'Lab ban lifted. Their reports still don\'t count until `!trust <@user>`.');
     case '!delreport': return act({ action: 'deletereport', report: Number(args[0]) }, `Report ${args[0]} removed and its points taken back.`);
     case '!clearwarns': return act({ action: 'clearwarns', user: user(args[0]) }, 'Their warnings are cleared.');
     case '!mute': {
@@ -305,7 +307,7 @@ async function command(msg, member) {
       try { await mute(uid, null); } catch (e) { return reply(`Failed: ${e.message}`); }
       return reply('Unmuted.');
     }
-    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>` · `!delreport <reportId>`\nModeration: `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.');
+    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>` · `!delreport <reportId>`\nModeration: `!labban <@user> [reason]` · `!labunban <@user>` (the Lab site; a Fluxer ban also bans there) · `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.');
   }
 }
 
@@ -400,6 +402,12 @@ async function connect() {
       else if (p.t === 'MESSAGE_CREATE') await onMessage(p.d);
       else if (p.t === 'MESSAGE_UPDATE') await onEdit(p.d);
       else if (p.t === 'GUILD_MEMBER_ADD') await onMemberAdd(p.d);
+      // A ban on Fluxer goes on the Lab's ban list at once, so they can't send anything on the site either
+      // (the site also re-checks membership itself every 10 minutes). Lifting the Fluxer ban lifts it here.
+      else if ((p.t === 'GUILD_BAN_ADD' || p.t === 'GUILD_BAN_REMOVE') && p.d?.guild_id === GUILD && p.d?.user?.id) {
+        await lab('/admin/action', { method: 'POST', body: JSON.stringify({ action: p.t === 'GUILD_BAN_ADD' ? 'ban' : 'unban', user: p.d.user.id, reason: p.t === 'GUILD_BAN_ADD' ? 'Banned from the Fluxer server' : null, by: 'fluxer' }) })
+          .then(() => log(p.t === 'GUILD_BAN_ADD' ? 'lab ban' : 'lab unban', p.d.user.id)).catch((e) => log('lab ban sync failed', e.message));
+      }
     } catch (e) { log('handler error', p.t, e.message); }
   };
   // Each socket reconnects once, whichever comes first: it closes, it errors before opening, or it hasn't
