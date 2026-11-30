@@ -1,5 +1,5 @@
 // PortWatch Lab: the Stats view for one build (lab/#stats/<id>), drawn from GET /api/lab/stats/<id>.
-// Plain numbers from testers' reports in the last 30 days, as they typed them; the trial score on the
+// Plain numbers from testers' reports in the last 30 days, as they typed them; the score on the
 // build's card is still the number to quote. The charts are inline SVG and CSS, with no chart library.
 import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES } from './lab-engine.js';
 
@@ -79,7 +79,7 @@ function render() {
   const { off, on } = d.modes;
   const hours = (off.hours || 0) + (on.hours || 0);
   body.innerHTML = `
-    <p class="small muted ls-intro">What testers reported, as they typed it, before the Lab's own checks. The trial score on the build's card is the number to quote. Flagged reports are left out. Updated every 5 minutes; last at ${esc(new Date(d.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }))}.</p>
+    <p class="small muted ls-intro">What testers reported, as they typed it, before the Lab's own checks. The score on the build's card is the number to quote. Flagged reports are left out. Updated every 5 minutes; last at ${esc(new Date(d.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }))}.</p>
     <div class="ls-tiles">
       <div class="ls-tile"><b>${fmt(d.totals.testers, 0)}</b><span>${d.totals.testers === 1 ? 'tester' : 'testers'}</span></div>
       <div class="ls-tile"><b>${fmt(d.totals.reports, 0)}</b><span>${d.totals.reports === 1 ? 'report' : 'reports'}: ${fmt(off.reports, 0)} RT off, ${fmt(on.reports, 0)} RT on</span></div>

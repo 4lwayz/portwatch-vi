@@ -48,7 +48,7 @@ const efforts = Object.fromEntries((tracker.efforts || []).map((e) => [e.id, e])
 // fps is put on, which the Lab page shows.
 const out = {
   updated: new Date().toISOString(),
-  note: 'Trial scores from PortWatch Lab reports. They are not used by the site\'s progress bar.',
+  note: 'Scores from PortWatch Lab reports. Since 2026-11-30 they are the site\'s main progress bar and race.',
   reference: result.model?.reference || null,
   totals: { testers: Object.keys(result.users).length, reports: result.model?.reportsUsed ?? 0 },
   builds: {},

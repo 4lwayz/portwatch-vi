@@ -1,5 +1,5 @@
 // PortWatch Lab page (lab/index.html): builds being tested, the report form, specs, nominations, profile.
-// Talks to functions/api/lab (same site) and reads the trial scores from data/community.json.
+// Talks to functions/api/lab (same site) and reads the scores from data/community.json (the main bar and the race on the homepage since 2026-11-30).
 import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
 import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, checkReport } from './lab-engine.js';
 import { openStats, statsOpenFor, closeStats } from './lab-stats.js';
@@ -83,7 +83,7 @@ async function load() {
 const pct = (v) => `${Math.round(v * 100)}%`;
 function renderBuilds() {
   const c = state.community?.builds || {};
-  // Open builds: best trial score first, then builds with no score yet by how many have tested them.
+  // Open builds: best score first, then builds with no score yet by how many have tested them.
   // Nominations: closest to opening first. Newest first breaks ties (the API's own order).
   const scoreOf = (b) => c[b.id]?.lab?.score ?? -1;
   const trusted = Boolean(state.me?.signedIn && state.me.user.level.level >= 2);
@@ -113,7 +113,7 @@ function renderBuilds() {
       <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap">
         <h3 style="margin:0">${esc(b.name)}</h3>
         ${b.repo ? `<a class="small" href="https://github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow">github.com/${esc(b.repo)}</a>` : ''}
-        <span class="pill" style="margin-left:auto">${r?.lab ? `Trial score ${r.lab.score}%${r.rt ? ` · RT ${r.rt}` : ''}` : 'No score yet'}</span>${entry?.siteScore != null ? `<span class="pill" title="The score on PortWatch's main progress bar, set by hand. It doesn't change while the Lab is on trial.">Main bar ${entry.siteScore}%</span>` : ''}
+        <span class="pill" style="margin-left:auto">${r?.lab ? `Score ${r.lab.score}%${r.rt ? ` · RT ${r.rt}` : ''}` : 'No score yet'}</span>
       </div>
       ${b.source ? `<p class="small" style="margin:6px 0 0">${esc(b.source)}</p>` : ''}
       ${r ? `<p class="small muted">${r.testers} testers, ${r.withEvidence} with evidence · furthest confirmed step: <b>${esc(LADDER_LABELS[reached] || reached)}</b>${r.worksShare ? ` (on ${pct(r.worksShare)} of tested PCs)` : ''}${r.crashesPerHour != null ? ` · ${r.crashesPerHour} crashes an hour` : ''}${r.burst ? ' · <b class="warn">many new accounts: under review</b>' : ''}</p>

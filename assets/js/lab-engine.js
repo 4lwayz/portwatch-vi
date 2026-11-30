@@ -540,8 +540,9 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
     if (zs.some((z) => Math.abs(z) > 4)) u.flagged.push(x.r.id);
   }
 
-  // Each build's published result is its better mode (by trial score; RT on wins a tie), labelled with
-  // which one it is, plus a short summary of both.
+  // Each build's published result is its better mode (by score; RT on wins a tie), labelled with which one
+  // it is, plus both modes in full (less the feature ratings), so the homepage's RT filter can show either.
+  // score, fps and render stay at the top of each mode for anything that read the earlier short summary.
   const byBase = {};
   for (const [key, res] of Object.entries(builds)) {
     const [base, mode] = key.split('~');
@@ -554,7 +555,7 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
       ...modes[pick],
       rt: pick,
       testers: new Set(rows.filter((x) => x.r.base === base).map((x) => x.user)).size,
-      modes: Object.fromEntries(Object.entries(modes).map(([m, res]) => [m, { score: res.lab.score, testers: res.testers, fps: res.gta.fps ?? null, render: res.gta.render ?? null }])),
+      modes: Object.fromEntries(Object.entries(modes).map(([m, { features, ...res }]) => [m, { score: res.lab.score, fps: res.gta.fps ?? null, render: res.gta.render ?? null, ...res }])),
     };
   }
   return {
