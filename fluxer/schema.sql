@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS builds (
   id TEXT PRIMARY KEY,                 -- slug; the same as the effort id in tracker.json when there is one
   name TEXT NOT NULL,
   repo TEXT,                           -- owner/name on GitHub, never a download link
+  source TEXT,                         -- where to get a build with no public repo, as text (the API adds it to older tables)
   effort_id TEXT,
   exe_name TEXT,                       -- the game process name a frame-time log should show
   status TEXT NOT NULL DEFAULT 'nominated' CHECK (status IN ('nominated', 'testing', 'held', 'rejected', 'retired')),

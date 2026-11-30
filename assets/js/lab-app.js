@@ -115,12 +115,14 @@ function renderBuilds() {
         ${b.repo ? `<a class="small" href="https://github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow">github.com/${esc(b.repo)}</a>` : ''}
         <span class="pill" style="margin-left:auto">${r?.lab ? `Trial score ${r.lab.score}%${r.rt ? ` · RT ${r.rt}` : ''}` : 'No score yet'}</span>${entry?.siteScore != null ? `<span class="pill" title="The score on PortWatch's main progress bar, set by hand. It doesn't change while the Lab is on trial.">Main bar ${entry.siteScore}%</span>` : ''}
       </div>
+      ${b.source ? `<p class="small" style="margin:6px 0 0">${esc(b.source)}</p>` : ''}
       ${r ? `<p class="small muted">${r.testers} testers, ${r.withEvidence} with evidence · furthest confirmed step: <b>${esc(LADDER_LABELS[reached] || reached)}</b>${r.worksShare ? ` (on ${pct(r.worksShare)} of tested PCs)` : ''}${r.crashesPerHour != null ? ` · ${r.crashesPerHour} crashes an hour` : ''}${r.burst ? ' · <b class="warn">many new accounts: under review</b>' : ''}</p>
         ${r.lab?.playable ? `<table><tbody>${rows}</tbody></table>` : '<p class="small muted">The three tracks start once several testers confirm it\'s Playable.</p>'}` : `<p class="small muted">${b.testers || 0} testers so far. Scores are worked out every hour.</p>`}
       <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#report/${esc(b.id)}">Report a test</a><a class="btn" href="#stats/${esc(b.id)}">Stats</a>${trusted ? flagButton(b) : ''}</p>
     </div>`;
   };
   const waitCard = (b) => `<div class="card"><h3 style="margin:0">${esc(b.name)}</h3>
+    ${b.source ? `<p class="small" style="margin:6px 0 0">${esc(b.source)}</p>` : ''}
     <p class="small muted">${b.repo ? `github.com/${esc(b.repo)} · ` : ''}${b.endorsements} endorsement${b.endorsements === 1 ? '' : 's'} so far; opens at ${state.endorsementsNeeded} points</p>
     ${trusted ? `<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap">${(state.me.endorsed || []).includes(b.id)
       ? `<button class="btn" type="button" data-unendorse="${esc(b.id)}">Take back endorsement</button>`

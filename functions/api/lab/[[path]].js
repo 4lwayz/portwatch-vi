@@ -284,8 +284,18 @@ async function saveRig(req, env, user, ctx) {
   return json({ ok: true, level: (await relevel(env, user.id, ctx))?.level });
 }
 
+// Where testers get a build that has no public repository (2026-11-30: Whiplash's builds are torrents in
+// the team's own Fluxer server). Free text set by the admin "build" action; the column is added on first use.
+let sourceReady = null;
+function ensureSource(env) {
+  sourceReady ||= env.LAB_DB.prepare('ALTER TABLE builds ADD COLUMN source TEXT').run()
+    .catch((e) => { if (!/duplicate column/i.test(String(e?.message || e))) { sourceReady = null; throw e; } });
+  return sourceReady;
+}
+
 async function builds(req, env) {
-  const rows = await env.LAB_DB.prepare(`SELECT b.id, b.name, b.repo, b.effort_id, b.status, b.created_at, b.testing_at,
+  await ensureSource(env);
+  const rows = await env.LAB_DB.prepare(`SELECT b.id, b.name, b.repo, b.source, b.effort_id, b.status, b.created_at, b.testing_at,
       (SELECT COUNT(*) FROM endorsements e WHERE e.build_id = b.id) AS endorsements,
       (SELECT COUNT(DISTINCT r.user_id) FROM reports r WHERE r.build_id = b.id) AS testers
     FROM builds b WHERE b.status IN ('nominated', 'testing', 'held') ORDER BY b.status = 'testing' DESC, b.created_at DESC LIMIT 200`).all();
@@ -730,10 +740,12 @@ async function adminAction(req, env) {
   const now = Date.now();
   if (b.action === 'build') {
     if (!/^[a-z0-9-]{1,40}$/.test(b.id || '')) return fail(400, 'id must be a slug');
-    await env.LAB_DB.prepare(`INSERT INTO builds (id, name, repo, effort_id, exe_name, status, created_at, testing_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET name = CASE WHEN excluded.name = excluded.id THEN builds.name ELSE excluded.name END, repo = COALESCE(excluded.repo, builds.repo), effort_id = COALESCE(excluded.effort_id, builds.effort_id),
+    await ensureSource(env);
+    // source: left out keeps the old text, "" clears it.
+    await env.LAB_DB.prepare(`INSERT INTO builds (id, name, repo, source, effort_id, exe_name, status, created_at, testing_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET name = CASE WHEN excluded.name = excluded.id THEN builds.name ELSE excluded.name END, repo = COALESCE(excluded.repo, builds.repo), source = COALESCE(excluded.source, builds.source), effort_id = COALESCE(excluded.effort_id, builds.effort_id),
         exe_name = COALESCE(excluded.exe_name, builds.exe_name), status = excluded.status, testing_at = CASE WHEN excluded.status = 'testing' THEN COALESCE(builds.testing_at, excluded.testing_at) ELSE builds.testing_at END`)
-      .bind(b.id, b.name || b.id, b.repo || null, b.effortId || null, b.exeName || null, b.status || 'testing', now, now).run();
+      .bind(b.id, b.name || b.id, b.repo || null, b.source == null ? null : String(b.source).trim().slice(0, 200), b.effortId || null, b.exeName || null, b.status || 'testing', now, now).run();
     // Who nominated it, so staff can deal with a joke nomination they've just rejected.
     const by = await env.LAB_DB.prepare('SELECT b.nominated_by AS id, u.name FROM builds b LEFT JOIN users u ON u.id = b.nominated_by WHERE b.id = ?').bind(b.id).first();
     return json({ ok: true, nominatedBy: by?.id ? { id: by.id, name: by.name } : null });
