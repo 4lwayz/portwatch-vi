@@ -4,7 +4,8 @@
 //
 // What it does:
 //  - Welcomes new members by DM with the way in: log in at the Lab, add your PC, test.
-//  - Answers !report, !specs, !nominate, !me, !builds, !rule, !4k and !help (Fluxer has no slash commands yet).
+//  - Answers !report, !specs, !nominate, !me, !top, !builds, !rule, !4k and !help (Fluxer has no slash commands yet).
+//  - Keeps a leaderboard of the top 15 testers as the newest message in #results, checked every 15 minutes.
 //  - Keeps #evidence to screenshots, and reacts ✅ to a 4K (3840×2160) image or ❌ to any other size.
 //  - Automod, because Fluxer has none (new and edited messages, staff exempt): deletes magnet links, torrent
 //    and repack sites, file hosts, invites to other servers, link shorteners, executables, archives and
@@ -18,7 +19,8 @@
 // Optional settings: FLUXER_API (default https://fluxer.com/api/v1, the "api_public" address in
 // https://fluxer.com/.well-known/fluxer), LAB_API (default
 // https://portwatch-vi.xyz/api/lab), LAB_SITE (default https://portwatch-vi.xyz), STAFF_ROLE_IDS (comma
-// separated), TESTER_ROLE_ID, TRUSTED_ROLE_ID, LAB_EVIDENCE_CHANNEL, LAB_MODLOG_CHANNEL, LAB_BOTCMD_CHANNEL
+// separated), TESTER_ROLE_ID, TRUSTED_ROLE_ID, LAB_EVIDENCE_CHANNEL, LAB_MODLOG_CHANNEL, LAB_LEADERBOARD_CHANNEL
+// (default: the channel named "results"), LAB_BOTCMD_CHANNEL
 // (commands are answered only there and in DMs, staff excepted, so busy chat channels stay readable).
 //
 // Fluxer's gateway is documented as Discord-like (docs.fluxer.com/gateway). The op codes below are
@@ -42,6 +44,7 @@ const HELP = [
   `• \`!nominate\`: put a build forward (Trusted Testers) → ${SITE}/lab/#nominate`,
   '• `!builds`: what\'s being tested and the trial scores',
   '• `!me`: your points and level',
+  '• `!top`: the top testers (the full board is in #results)',
   '• `!rule`: the testing rule',
   '• `!4k`: how to play and take screenshots at 4K on a 1440p or 1080p screen',
   'Commands work in #bot-commands and in DMs with the bot.',
@@ -246,6 +249,9 @@ async function command(msg, member) {
         return reply(`**${u.name}**: ${u.level.name}, ${u.points} points, ${u.builds} builds tested (${u.reports} reports). Details: ${SITE}/lab/#me`);
       } catch { return reply(`No Lab profile yet. Start here: ${SITE}/lab/`); }
     }
+    case '!top': case '!leaderboard': {
+      try { return reply(boardText(await lab('/admin/leaderboard?limit=10'), '🏆 **Top 10 testers**')); } catch (e) { return reply(`Couldn't reach the Lab (${e.message}).`); }
+    }
     case '!builds': {
       try {
         const [{ builds }, community] = await Promise.all([lab('/builds'), fetch(`${SITE}/data/community.json`).then((r) => r.json()).catch(() => ({}))]);
@@ -397,7 +403,7 @@ async function connect() {
       default: log('unknown op', p.op); return;
     }
     try {
-      if (p.t === 'READY') { sessionId = p.d.session_id; resumeUrl = p.d.resume_gateway_url || null; backoff = 1000; log('ready as', p.d.user?.username); }
+      if (p.t === 'READY') { sessionId = p.d.session_id; resumeUrl = p.d.resume_gateway_url || null; backoff = 1000; botId = p.d.user?.id || botId; log('ready as', p.d.user?.username); }
       else if (p.t === 'RESUMED') { backoff = 1000; log('resumed'); }
       else if (p.t === 'MESSAGE_CREATE') await onMessage(p.d);
       else if (p.t === 'MESSAGE_UPDATE') await onEdit(p.d);
@@ -440,6 +446,58 @@ function reconnectLater() {
   setTimeout(() => connect().catch((e) => { log('reconnect failed', e.cause?.code || e.message); reconnectLater(); }), backoff);
   backoff = Math.min(backoff * 2, 60_000);
 }
+
+// ---------- leaderboard ----------
+// The top testers by points, kept as the newest message in #results (owner's ask, 2026-11-30). Only the bot and
+// the scoring run's webhook post there: when the numbers change the board is edited in place, and when a
+// scoring post lands under it, it's posted again and the old one deleted. Checked every 15 minutes.
+// LAB_LEADERBOARD_CHANNEL picks another channel.
+const BOARD_TITLE = '🏆 **PortWatch Lab · Top testers**';
+const BOARD_EVERY = 15 * 60e3;
+const MEDALS = ['🥇', '🥈', '🥉'];
+// Display names are the testers' own: escape Markdown so a name can't restyle the board.
+const plain = (s) => String(s ?? '').replace(/[\\*_~`|<>[\]]/g, '\\$&').replace(/\s+/g, ' ').trim().slice(0, 40) || '?';
+const plural = (n, one) => `${n.toLocaleString('en')} ${one}${n === 1 ? '' : 's'}`;
+function boardText(lb, title = BOARD_TITLE) {
+  const rows = (lb.testers || []).map((u, i) => `${MEDALS[i] || `**${i + 1}.**`} **${plain(u.name)}** · ${plural(u.points, 'point')} · ${u.level} · ${plural(u.builds, 'build')}, ${plural(u.reports, 'report')}${u.evidence ? ` (${u.evidence} with evidence)` : ''}`);
+  return [
+    title,
+    'Points come from reports, screenshots, frame-time logs and reports that hold up against everyone else\'s.',
+    '',
+    ...(rows.length ? rows : ['Nobody has points yet. Test a build and take first place.']),
+    '',
+    `${plural(lb.totals?.testers || 0, 'tester')} · ${plural(lb.totals?.reports || 0, 'report')} so far. Climb the board: <${SITE}/lab/> (builds that still need testers pay bonus points). Your own points: \`!me\` in #bot-commands.`,
+  ].join('\n');
+}
+const newestFirst = (a, b) => (BigInt(b.id) > BigInt(a.id) ? 1 : -1);
+let boardChannel = env.LAB_LEADERBOARD_CHANNEL || null;
+let botId = null;
+let boardBusy = false;
+async function refreshBoard() {
+  if (!env.LAB_ADMIN_TOKEN || boardBusy) return;
+  boardBusy = true;
+  try {
+    botId ||= (await rest('/users/@me'))?.id;
+    if (!boardChannel) {
+      boardChannel = ((await rest(`/guilds/${GUILD}/channels`)) || []).find((c) => c.name === 'results')?.id || null;
+      if (!boardChannel) { log('leaderboard: no #results channel; set LAB_LEADERBOARD_CHANNEL'); return; }
+    }
+    const text = boardText(await lab('/admin/leaderboard?limit=15'));
+    const recent = ((await rest(`/channels/${boardChannel}/messages?limit=50`)) || []).sort(newestFirst);
+    const mine = recent.filter((m) => m.author?.id === botId && String(m.content || '').startsWith(BOARD_TITLE));
+    const body = (content) => JSON.stringify({ content, allowed_mentions: { parse: [] } });
+    if (mine[0] && recent[0]?.id === mine[0].id) {
+      if (mine[0].content !== text) await rest(`/channels/${boardChannel}/messages/${mine[0].id}`, { method: 'PATCH', body: body(text) });
+      for (const m of mine.slice(1)) await rest(`/channels/${boardChannel}/messages/${m.id}`, { method: 'DELETE' }).catch(() => {});
+    } else {
+      await rest(`/channels/${boardChannel}/messages`, { method: 'POST', body: body(text) });
+      for (const m of mine) await rest(`/channels/${boardChannel}/messages/${m.id}`, { method: 'DELETE' }).catch(() => {});
+      log('leaderboard posted');
+    }
+  } catch (e) { log('leaderboard failed', e.message); } finally { boardBusy = false; }
+}
+setTimeout(refreshBoard, 20_000);
+setInterval(refreshBoard, BOARD_EVERY);
 
 // Role changes queued by the Lab API (levels → roles), sent a few at a time.
 setInterval(() => { if (env.LAB_ADMIN_TOKEN) lab('/admin/roles', { method: 'POST', body: '{}' }).then((r) => r.done && log('roles synced', r.done)).catch((e) => log('role sync failed', e.message)); }, 120_000);

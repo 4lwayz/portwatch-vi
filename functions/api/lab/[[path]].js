@@ -525,6 +525,26 @@ async function flagBuild(req, env, user, ctx) {
   return json({ ok: true, points: pts, held });
 }
 
+// Top testers by points, for the bot's leaderboard in #results (owner's ask, 2026-11-30). Admin only, so the
+// list of names stays inside the Fluxer server. Untrusted and banned testers are left out; ties go to more builds
+// tested, then to whoever came first.
+async function adminLeaderboard(req, env) {
+  const limit = Math.min(25, Math.max(1, Number(new URL(req.url).searchParams.get('limit')) || 15));
+  await ensureBans(env);
+  const rows = await env.LAB_DB.prepare(`SELECT u.id, u.name, u.points, u.level,
+      (SELECT COUNT(DISTINCT r.build_id) FROM reports r WHERE r.user_id = u.id AND r.flagged = 0) AS builds,
+      (SELECT COUNT(*) FROM reports r WHERE r.user_id = u.id AND r.flagged = 0) AS reports,
+      (SELECT COUNT(*) FROM reports r WHERE r.user_id = u.id AND r.flagged = 0 AND r.evidence > 0) AS evidence
+    FROM users u
+    WHERE u.untrusted = 0 AND u.points > 0 AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.user_id = u.id)
+    ORDER BY u.points DESC, builds DESC, u.first_seen ASC LIMIT ?`).bind(limit).all();
+  const totals = await env.LAB_DB.prepare('SELECT COUNT(DISTINCT user_id) AS testers, COUNT(*) AS reports FROM reports WHERE flagged = 0').first();
+  return json({
+    testers: (rows.results || []).map((u) => ({ id: u.id, name: u.name, points: u.points, level: LEVELS[u.level]?.name || 'Visitor', builds: u.builds, reports: u.reports, evidence: u.evidence })),
+    totals: { testers: totals?.testers || 0, reports: totals?.reports || 0 },
+  });
+}
+
 async function publicUser(env, id) {
   const u = await env.LAB_DB.prepare('SELECT id, name, points, level FROM users WHERE id = ?').bind(id).first();
   if (!u) return fail(404, 'No Lab profile yet.');
@@ -696,6 +716,8 @@ const PROXY_OK = [
   ['GET', /^\/gateway\/bot$/], ['GET', /^\/channels\/\d+\/messages\/\d+$/], ['POST', /^\/channels\/\d+\/messages$/],
   ['DELETE', /^\/channels\/\d+\/messages\/\d+$/], ['PUT', /^\/channels\/\d+\/messages\/\d+\/reactions\/[^/]+\/@me$/],
   ['POST', /^\/users\/@me\/channels$/], ['GET', /^\/guilds\/\d+\/members\/\d+$/], ['PATCH', /^\/guilds\/\d+\/members\/\d+$/],
+  // The leaderboard in #results: find the channel and the bot's own last board, then edit or repost it.
+  ['GET', /^\/users\/@me$/], ['GET', /^\/guilds\/\d+\/channels$/], ['GET', /^\/channels\/\d+\/messages\?limit=\d+$/], ['PATCH', /^\/channels\/\d+\/messages\/\d+$/],
 ];
 async function adminFluxer(req, env) {
   const b = await req.json().catch(() => ({}));
@@ -954,6 +976,7 @@ export async function onRequest(context) {
       if (path === 'admin/apply' && method === 'POST') return adminApply(req, env);
       if (path === 'admin/roles' && method === 'POST') return json(await syncRoles(env, 8));
       if (path === 'admin/evidence' && method === 'GET') return adminEvidence(env);
+      if (path === 'admin/leaderboard' && method === 'GET') return adminLeaderboard(req, env);
       if (path === 'admin/fluxer' && method === 'POST') return adminFluxer(req, env);
       if (path === 'admin/action' && method === 'POST') return adminAction(req, env);
       return fail(404, 'Not found');
