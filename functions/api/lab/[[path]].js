@@ -700,6 +700,19 @@ async function adminAction(req, env) {
     else await env.LAB_DB.prepare('DELETE FROM grants WHERE user_id = ?').bind(u.id).run();
     return json({ ok: true, granted: LEVELS[lv].name, level: (await relevel(env, u.id))?.level });
   }
+  // Removing a report (a tester filed it under the wrong build, say): its points go back, its screenshot is
+  // free to back another report, and the tester's level is worked out again.
+  if (b.action === 'deletereport') {
+    const r = await env.LAB_DB.prepare('SELECT id, user_id, build_id, rt, points, bonus, flagged FROM reports WHERE id = ?').bind(Number(b.report)).first();
+    if (!r) return fail(404, 'No report with that number.');
+    const back = r.flagged ? 0 : (r.points || 0) + (r.bonus || 0);
+    await env.LAB_DB.batch([
+      env.LAB_DB.prepare('DELETE FROM reports WHERE id = ?').bind(r.id),
+      env.LAB_DB.prepare('DELETE FROM evidence_used WHERE report_key = ?').bind(`${r.user_id}|${r.build_id}|${r.rt}`),
+      env.LAB_DB.prepare('UPDATE users SET points = MAX(0, points - ?), updated_at = ? WHERE id = ?').bind(back, now, r.user_id),
+    ]);
+    return json({ ok: true, report: r.id, build: r.build_id, user: r.user_id, pointsRemoved: back, level: (await relevel(env, r.user_id))?.level });
+  }
   // The bot's warnings: { action: warn, user, reason, by } → { count } in the last WARN_DAYS days;
   // warnings → the list; clearwarns → removes them all.
   if (b.action === 'warn' || b.action === 'warnings' || b.action === 'clearwarns') {

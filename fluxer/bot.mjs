@@ -67,9 +67,28 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- REST ----------
 
+// Fluxer is moving from fluxer.app to fluxer.com. If the API address can't be reached at all (a network error,
+// not an HTTP answer), the next published address is tried. Seen 2026-11-30 01:06 UTC: from Railway every call
+// to fluxer.com/api failed with "fetch failed" while the same address answered elsewhere, and the bot, which
+// quit on a failed start, stayed down.
+const API_BASES = [...new Set([API, 'https://fluxer.com/api/v1', 'https://api.fluxer.app/v1', 'https://web.fluxer.app/api/v1'])];
+let apiBase = API;
+const GATEWAY = (env.FLUXER_GATEWAY || 'wss://gateway.fluxer.com').replace(/\/$/, '');
+
 async function rest(path, init = {}, tries = 3) {
-  for (let i = 0; i < tries; i++) {
-    const res = await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bot ${TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'PortWatchLabBot (portwatch-vi.xyz, 1.0)', ...(init.headers || {}) } });
+  for (let i = 0, net = 0; i < tries; i++) {
+    let res;
+    try {
+      res = await fetch(`${apiBase}${path}`, { ...init, headers: { Authorization: `Bot ${TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'PortWatchLabBot (portwatch-vi.xyz, 1.0)', ...(init.headers || {}) }, signal: AbortSignal.timeout(15000) });
+    } catch (e) {
+      const why = e.cause?.code || e.cause?.message || e.message;
+      if (++net >= API_BASES.length) throw new Error(`${init.method || 'GET'} ${path}: ${why}`);
+      const next = API_BASES[(API_BASES.indexOf(apiBase) + 1) % API_BASES.length];
+      log('API unreachable', apiBase, why, '→ trying', next);
+      apiBase = next;
+      i--;
+      continue;
+    }
     if (res.status === 429) { const b = await res.json().catch(() => ({})); await sleep(Math.ceil((b.retry_after || 1) * 1000) + 50); continue; }
     if (res.status === 204) return null;
     const body = await res.json().catch(() => null);
@@ -253,6 +272,7 @@ async function command(msg, member) {
         return reply([`<@${uid}>: ${r.count} warning${r.count === 1 ? '' : 's'} in the last ${r.days} days`, ...r.warnings.slice(0, 10).map((x) => `• ${new Date(x.at).toISOString().slice(0, 16).replace('T', ' ')} UTC, ${x.by === 'automod' ? 'automod' : `<@${x.by}>`}: ${x.reason}`)].join('\n'));
       } catch (e) { return reply(`Failed: ${e.message}`); }
     }
+    case '!delreport': return act({ action: 'deletereport', report: Number(args[0]) }, `Report ${args[0]} removed and its points taken back.`);
     case '!clearwarns': return act({ action: 'clearwarns', user: user(args[0]) }, 'Their warnings are cleared.');
     case '!mute': {
       const uid = user(args[0]);
@@ -268,7 +288,7 @@ async function command(msg, member) {
       try { await mute(uid, null); } catch (e) { return reply(`Failed: ${e.message}`); }
       return reply('Unmuted.');
     }
-    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>`\nModeration: `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.');
+    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>` · `!delreport <reportId>`\nModeration: `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.');
   }
 }
 
@@ -336,7 +356,8 @@ let seq = null, sessionId = null, resumeUrl = null, beat = null, acked = true, b
 
 async function connect() {
   let url = resumeUrl;
-  if (!url) { const g = await rest('/gateway/bot'); url = g.url; }
+  // The gateway's address comes from the API; if the API can't be reached, the published one is used.
+  if (!url) url = await rest('/gateway/bot').then((g) => g.url || GATEWAY).catch((e) => { log('gateway lookup failed', e.message, '→ using', GATEWAY); return GATEWAY; });
   const ws = new WebSocket(`${url}${url.includes('?') ? '&' : '?'}v=1&encoding=json`);
   ws.onmessage = async (ev) => {
     const p = JSON.parse(typeof ev.data === 'string' ? ev.data : Buffer.from(ev.data).toString());
@@ -378,7 +399,14 @@ async function connect() {
 // Role changes queued by the Lab API (levels → roles), sent a few at a time.
 setInterval(() => { if (env.LAB_ADMIN_TOKEN) lab('/admin/roles', { method: 'POST', body: '{}' }).then((r) => r.done && log('roles synced', r.done)).catch((e) => log('role sync failed', e.message)); }, 120_000);
 
-connect().catch((e) => { log('could not connect', e.message); process.exit(1); });
+// A failed start retries with backoff instead of quitting: the host only restarts a crashed bot 10 times.
+(function start() {
+  connect().catch((e) => {
+    log('could not connect', e.cause?.code || e.message, `(trying again in ${backoff / 1000} s)`);
+    setTimeout(start, backoff);
+    backoff = Math.min(backoff * 2, 60_000);
+  });
+})();
 
 // For tests.
 export { verdict };
