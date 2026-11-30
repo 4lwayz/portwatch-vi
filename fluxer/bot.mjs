@@ -182,7 +182,7 @@ function verdict(msg, member) {
   if (censored) return { reason: 'That name isn\'t allowed in this server.', warn: censored.warn };
   if (REQUESTS.some((re) => re.test(text))) return bad('Asking for builds, executables or game files isn\'t allowed. PortWatch never shares them, and copies are a common way to spread malware: build it yourself from the original GitHub repository.');
   if (!trusted && (text.match(URLS) || []).some((l) => !OWN_LINKS.test(l))) {
-    return { reason: 'Links unlock at Trusted Tester (test 3 builds, 2 of them with a screenshot or log). Until then, links to PortWatch and to messages in this server are fine.', warn: false };
+    return { reason: 'Links unlock at Trusted Tester (test 3 builds and earn 50 points; screenshots and logs earn extra). Until then, links to PortWatch and to messages in this server are fine.', warn: false };
   }
   return null;
 }

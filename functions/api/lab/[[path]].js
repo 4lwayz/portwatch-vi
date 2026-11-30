@@ -342,7 +342,7 @@ async function githubRepo(env, repo) {
 }
 
 async function nominate(req, env, user, ctx) {
-  if (user.level < 2) return fail(403, 'Nominating needs the Trusted Tester level: test 3 builds first.');
+  if (user.level < 2) return fail(403, 'Nominating needs the Trusted Tester level: test 3 builds and earn 50 points first (screenshots and logs earn extra).');
   const b = await req.json().catch(() => ({}));
   const repo = String(b.repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$|\/$/g, '');
   if (!/^[A-Za-z0-9_.-]{1,39}\/[A-Za-z0-9_.-]{1,100}$/.test(repo)) return fail(400, 'Give the build\'s public GitHub repository, like owner/name. No download links.');
