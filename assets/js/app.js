@@ -1,5 +1,5 @@
 import { MILESTONES, GROUNDWORK, STABILITY, TRACKS, scoreEffort, ladderValue, byStars, isPrivateBuild, trackStep, stabilityKey } from './scoring.js';
-import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, POINTS, testerPoints, modeTesters, modeMissing, modeCounts, modeToGo, LAB_PART_MARKS, labNotice, labPlatformHtml } from './lab-engine.js';
+import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, POINTS, testerPoints, modeTesters, modeMissing, modeCounts, modeToGo, LAB_PART_MARKS, labNotice, labGpus, labSystems, labSystemMark, labRunsOn, LAB_GPU_MIN_REPORTS } from './lab-engine.js';
 import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
 import { fillPinned } from './pinned.js';
@@ -52,7 +52,17 @@ const ICON = {
   gh: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0Z"/></svg>',
 };
 
-const state = { data: null, lab: [], sort: 'score', rt: '' };
+// The race's "Runs on" filter (owner, 2026-12-01): one card brand and one system at most, remembered on this
+// browser so a visitor picks their PC once.
+const RUNS_ON = { gpu: ['AMD', 'NVIDIA'], os: ['Windows', 'Linux'] };
+const RUNS_ON_KEY = 'pw-runs-on';
+const savedRunsOn = (() => {
+  try {
+    const s = JSON.parse(localStorage.getItem(RUNS_ON_KEY)) || {};
+    return { gpu: RUNS_ON.gpu.includes(s.gpu) ? s.gpu : '', os: RUNS_ON.os.includes(s.os) ? s.os : '' };
+  } catch { return { gpu: '', os: '' }; }
+})();
+const state = { data: null, lab: [], sort: 'score', rt: '', ...savedRunsOn };
 
 // The sponsor placements (sponsor.js) load on their own, after the translations: if a blocker or a network error
 // stops the file, or it throws, the rest of the page carries on without them. A static import would take the
@@ -215,8 +225,6 @@ const labNoticeHtml = (b) => {
   const n = labNotice(b.id, getLang());
   return n ? `<p class="lab-notice" role="note">${esc(n.text)}</p>` : '';
 };
-// A build that runs on one system only (LAB_PLATFORMS): that system's mark and name, the rest in the tooltip.
-const labPlatformTag = (b) => labPlatformHtml(b.id, { cls: 'tag tag-plat', title: esc(t('labCard.platformOnly')) });
 
 // Open builds only (a build on hold after two flags drops out). `effort` is the tracker entry for the same
 // project, when there is one, for its avatar.
@@ -471,18 +479,40 @@ const LAB_SORTS = {
 
 function renderRace() {
   const { ranked, waiting } = labViews(state.rt);
-  const list = [...ranked].sort(LAB_SORTS[state.sort] || byLabScore);
-  $('#race-list').innerHTML = (list.map((v) => labCard(v, ranked.indexOf(v) + 1)).join('') || `<li class="empty">${esc(t('race.emptyMeasured', { n: LAB_MIN_TESTERS }))}</li>`) +
-    (waiting.length ? labWaiting(waiting) : '');
+  // "Runs on": only builds whose labels say they run on the picked brand and system. Ranks stay the race's own.
+  const picked = [state.gpu, state.os].filter(Boolean);
+  const fits = (b) => picked.every((name) => labRunsOn(labEntry(b), b.id, name));
+  const list = ranked.filter(fits).sort(LAB_SORTS[state.sort] || byLabScore);
+  const wait = waiting.filter(fits);
+  const empty = picked.length
+    ? `<li class="empty">${esc(t('race.emptyRunsOn', { what: picked.join(' + '), n: LAB_GPU_MIN_REPORTS }))} <button class="runs-on-clear" type="button" data-runs-on-clear>${esc(t('race.showAll'))}</button></li>`
+    : `<li class="empty">${esc(t('race.emptyMeasured', { n: LAB_MIN_TESTERS }))}</li>`;
+  $('#race-list').innerHTML = (list.map((v) => labCard(v, ranked.indexOf(v) + 1)).join('') || empty) +
+    (wait.length ? labWaiting(wait) : '');
   renderPrivateBuilds();
   observeBars();
 }
 
-// The graphics cards testers used, most reports first, each with its average frame rate.
-const labVendors = (b) => Object.entries(b.byVendor || {})
-  .filter(([v, x]) => GPU_CLASS[v] && x?.reports > 0)
-  .sort(([, x], [, y]) => y.reports - x.reports)
-  .map(([v, x]) => `<span class="tag ${GPU_CLASS[v]}" title="${esc(tn('labCard.vendorTitle', x.reports, { v }))}">${esc(v)}${x.fps != null ? ` · ${esc(t('labCard.fps', { n: x.fps }))}` : ''}</span>`).join('');
+// The systems and graphics-card brands a build runs on, from testers' reports (labSystems and labGpus in
+// lab-engine.js): a chip for each one that runs it, struck through where it runs badly; the figures are in the
+// tooltips. Worked out from the whole build (both RT modes), so they're the same whichever RT chip is picked.
+// Until 2026-12-01 the cards listed every brand with its frame rate in the card's mode ("NVIDIA · 9.2 fps"),
+// whether it ran well or not, and only LAB_PLATFORMS' builds had a system label.
+const labEntry = (b) => b.entry || state.lab.find((x) => x.id === b.id) || b;
+function labRunsTags(b) {
+  const entry = labEntry(b);
+  const chip = (c, few, keys, cls, mark = '') => {
+    const note = few.map((v) => t(keys.few, { v })).join(' ');
+    const mode = c.mode ? labRt({ rt: c.mode }) : '';
+    const tip = c.only ? t('labCard.platformOnly', { name: c.name })
+      : c.works ? t(keys.works, { v: c.name, fps: c.fps, mode, n: c.reports })
+      : t(keys.poor, { v: c.name, fps: c.fps, mode, n: c.reports, best: c.best.fps, bestV: c.best.name });
+    return `<span class="tag ${cls}${c.works ? '' : ' is-poor'}" title="${esc(note ? `${tip}. ${note}` : `${tip}.`)}">${mark}${mark ? `<span>${esc(c.name)}</span>` : esc(c.name)}</span>`;
+  };
+  const os = labSystems(entry, b.id), gpu = labGpus(entry);
+  return os.cards.map((c) => chip(c, os.few, { works: 'labOs.works', poor: 'labOs.poor', few: 'labOs.few' }, 'tag-plat', labSystemMark(c.name))).join('')
+    + gpu.cards.map((c) => chip(c, gpu.few, { works: 'labGpu.works', poor: 'labGpu.poor', few: 'labGpu.few' }, GPU_CLASS[c.name])).join('');
+}
 
 // One build in one mode (modeView). A `short` view has only score, testers, fps and fidelity, so its card
 // leaves out the steps and the three tracks.
@@ -492,9 +522,8 @@ function labCard(b, rank) {
   const src = labAvatar(b);
   const ticks = MILESTONES.slice(1, -1).map((m) => `<i style="left:${labAt(m)}%"></i>`).join('');
   const tags = [
-    labPlatformTag(b),
     b.rt && `<span class="tag tag-rt" title="${esc(t('labCard.rtTitle'))}">${esc(labRt(b))}</span>`,
-    labVendors(b),
+    labRunsTags(b),
     b.burst && `<span class="tag tag-stale">${esc(t('labCard.burst'))}</span>`,
   ].filter(Boolean).join('');
   const step = labStep(b);
@@ -658,7 +687,7 @@ function labWaiting(list) {
         : t('labCard.pointsTip', { ...labCurve(), mode: t(earn.mode === 'on' ? 'lab.rtOn' : 'lab.rtOff') });
       return `<li id="lab-${esc(b.id)}">
         <b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener nofollow">${esc(b.name)}</a>` : esc(b.name)}</b>
-        ${labPlatformTag(b)}
+        ${labRunsTags(b)}
         ${labModeMeters(b)}
         <span class="lab-bonus" title="${esc(tip)}">${esc(t('labWaiting.bonus', { n: earn.n }))}</span>
         <a class="lab-btn is-primary" href="lab/#report/${esc(labHash(b))}">${esc(t('labCard.report'))}</a>
@@ -894,6 +923,29 @@ function bindControls() {
     $$('#rt-chips [data-rt]').forEach((x) => { x.classList.toggle('is-on', x === btn); x.setAttribute('aria-pressed', String(x === btn)); });
     renderRace();
   }));
+
+  // "Runs on": a click picks that brand or system, a second click clears it; "Show all" (an empty race) clears both.
+  const runsOnButtons = $$('#runs-on [data-gpu], #runs-on [data-os]');
+  const setRunsOn = (gpu, os, render = true) => {
+    Object.assign(state, { gpu, os });
+    try { localStorage.setItem(RUNS_ON_KEY, JSON.stringify({ gpu, os })); } catch { /* private mode: not remembered */ }
+    runsOnButtons.forEach((btn) => {
+      const on = btn.dataset.gpu ? state.gpu === btn.dataset.gpu : state.os === btn.dataset.os;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    if (render) renderRace();
+  };
+  runsOnButtons.forEach((btn) => {
+    const name = btn.dataset.gpu || btn.dataset.os;
+    btn.title = t(btn.dataset.gpu ? 'race.runsOnGpuTip' : 'race.runsOnOsTip', { v: name, n: LAB_GPU_MIN_REPORTS });
+    if (btn.dataset.os) btn.insertAdjacentHTML('afterbegin', labSystemMark(name));
+    btn.addEventListener('click', () => (btn.dataset.gpu
+      ? setRunsOn(state.gpu === name ? '' : name, state.os)
+      : setRunsOn(state.gpu, state.os === name ? '' : name)));
+  });
+  $('#race-list').addEventListener('click', (ev) => { if (ev.target.closest('[data-runs-on-clear]')) setRunsOn('', ''); });
+  setRunsOn(state.gpu, state.os, false); // the race was drawn with the remembered pick already
 
   // Avatar fallbacks without inline handlers.
   document.addEventListener('error', (ev) => {

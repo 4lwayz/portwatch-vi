@@ -245,6 +245,16 @@
             <button class="chip" type="button" data-rt="on" aria-pressed="false" data-i18n="race.rtOn">RT on</button>
             <button class="chip" type="button" data-rt="off" aria-pressed="false" data-i18n="race.rtOff">RT off</button>
           </div>
+          <!-- "Runs on": builds whose testers show they run on this card brand and/or system (labRunsOn in lab-engine.js).
+               One brand and one system at most; a second click clears one. Remembered on this browser (bindControls in app.js). -->
+          <div class="chips runs-on" id="runs-on" role="group" aria-label="Runs on" data-i18n-attr="aria-label:race.runsOn">
+            <span class="runs-on-label" data-i18n="race.runsOn">Runs on</span>
+            <button class="chip" type="button" data-gpu="AMD" aria-pressed="false">AMD</button>
+            <button class="chip" type="button" data-gpu="NVIDIA" aria-pressed="false">NVIDIA</button>
+            <span class="runs-on-sep" aria-hidden="true"></span>
+            <button class="chip" type="button" data-os="Windows" aria-pressed="false">Windows</button>
+            <button class="chip" type="button" data-os="Linux" aria-pressed="false">Linux</button>
+          </div>
           <label class="sort"><span data-i18n="race.sort">Sort</span>
             <select id="sort">
               <option value="score" data-i18n="race.sortScore">Progress</option>
