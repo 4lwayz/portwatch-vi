@@ -615,6 +615,29 @@ export const labNotice = (id, lang = 'en') => {
   return n ? { mode: n.mode ?? null, text: n.text[lang] || n.text.en } : null;
 };
 
+// Builds that run on one system only, labelled on their cards (homepage race, Lab page) with that system's mark
+// and name, nothing more. Owner, 2026-12-01: VIctory-xmem runs on Linux with an AMD card only (patched RADV).
+// VKtory (vktory6/VKtory) is the same: Linux, AMD RDNA2 or newer on RADV, by its README.
+export const LAB_PLATFORMS = { 'victory-xmem': 'linux', vktory: 'linux' };
+// The marks are drawn for PortWatch, not copied from any logo artwork: the penguin's body takes the label's text
+// colour (its belly and eyes are cut out), beak and feet are amber.
+const PLATFORM_MARKS = {
+  linux: '<svg class="plat-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+    + '<path fill="currentColor" fill-rule="evenodd" d="M8 1.3c-2.5 0-4.3 2-4.3 4.6v1.6C2.6 8.8 2 10.4 2.3 12c.2 1.2 1.1 2.1 2.3 2.4h6.8c1.2-.3 2.1-1.2 2.3-2.4.3-1.6-.3-3.2-1.4-4.5V5.9C12.3 3.3 10.5 1.3 8 1.3ZM8 6.6c-1.6 0-2.9 1.9-2.9 4.1 0 1.6.9 2.9 2.9 2.9s2.9-1.3 2.9-2.9C10.9 8.5 9.6 6.6 8 6.6ZM6.5 3.9a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM9.5 3.9a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z"/>'
+    + '<path fill="#f2b01e" d="M6.8 6.1h2.4L8 7.6ZM3.4 14.1c0-.6.8-.9 1.9-.9s1.9.4 1.9.9-.8.8-1.9.8-1.9-.2-1.9-.8ZM8.8 14.1c0-.6.8-.9 1.9-.9s1.9.4 1.9.9-.8.8-1.9.8-1.9-.2-1.9-.8Z"/>'
+    + '</svg>',
+};
+const PLATFORM_NAMES = { linux: 'Linux' };
+export const labPlatform = (id) => LAB_PLATFORMS[id] || null;
+// The label's HTML. `cls`: the page's own label classes; `title`: the tooltip, already HTML-escaped by the caller,
+// with {name} standing for the system's name.
+export function labPlatformHtml(id, { cls = '', title = '' } = {}) {
+  const p = labPlatform(id);
+  if (!p) return '';
+  const name = PLATFORM_NAMES[p];
+  return `<span class="${cls} plat-${p}"${title ? ` title="${title.replaceAll('{name}', name)}"` : ''}>${PLATFORM_MARKS[p]}<span>${name}</span></span>`;
+}
+
 // A build needs this many testers in one ray-tracing mode before that mode's score counts: on the site's main
 // bar, its avatars and the race's ranks (owner asked for a minimum, 2026-11-30). With fewer, one keen group or a
 // small brigade could put a build at the top of the site.

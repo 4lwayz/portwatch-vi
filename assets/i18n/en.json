@@ -117,6 +117,7 @@
   "labCard.crashes": "{n} crashes an hour",
   "labCard.burst": "Many new accounts: under review",
   "labCard.rtTitle": "Ray tracing on or off, whichever scores better. The two modes are scored apart, never averaged.",
+  "labCard.platformOnly": "Runs on {name} only",
   "labCard.vendorTitle_one": "Average frame rate on {v} cards, from {n} report",
   "labCard.vendorTitle_other": "Average frame rate on {v} cards, from {n} reports",
   "labCard.fps": "{n} fps",

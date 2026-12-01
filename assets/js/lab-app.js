@@ -1,7 +1,7 @@
 // PortWatch Lab page (lab/index.html): builds being tested, the report form, specs, nominations, profile.
 // Talks to functions/api/lab (same site) and reads the scores from data/community.json (the main bar and the race on the homepage since 2026-11-30).
 import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
-import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, modeTesters, needsTesters, testerPoints, labNotice, checkReport } from './lab-engine.js';
+import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, modeTesters, needsTesters, testerPoints, labNotice, labPlatformHtml, checkReport } from './lab-engine.js';
 import { openStats, statsOpenFor, closeStats, ago } from './lab-stats.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -212,7 +212,7 @@ function renderBuilds() {
     return `<article class="card bcard${short ? ' need' : ''}">
       <div class="b-top">
         <div class="b-id">
-          <h3>${esc(b.name)}${b.repo ? ` <a class="b-repo" href="https://github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow" title="github.com/${esc(b.repo)}" aria-label="${esc(b.name)} on GitHub">${ICON.gh}</a>` : ''}</h3>
+          <h3>${esc(b.name)}${b.repo ? ` <a class="b-repo" href="https://github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow" title="github.com/${esc(b.repo)}" aria-label="${esc(b.name)} on GitHub">${ICON.gh}</a>` : ''}${labPlatformHtml(b.id, { cls: 'plat-tag', title: 'Runs on {name} only' })}</h3>
           ${ladder}
         </div>
         ${score}

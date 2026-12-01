@@ -1,5 +1,5 @@
 import { MILESTONES, GROUNDWORK, STABILITY, TRACKS, scoreEffort, ladderValue, byStars, isPrivateBuild, trackStep, stabilityKey } from './scoring.js';
-import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, POINTS, testerPoints, labNotice } from './lab-engine.js';
+import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, POINTS, testerPoints, labNotice, labPlatformHtml } from './lab-engine.js';
 import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
 import { fillPinned } from './pinned.js';
@@ -215,6 +215,8 @@ const labNoticeHtml = (b) => {
   const n = labNotice(b.id, getLang());
   return n ? `<p class="lab-notice" role="note">${esc(n.text)}</p>` : '';
 };
+// A build that runs on one system only (LAB_PLATFORMS): that system's mark and name, the rest in the tooltip.
+const labPlatformTag = (b) => labPlatformHtml(b.id, { cls: 'tag tag-plat', title: esc(t('labCard.platformOnly')) });
 
 // Open builds only (a build on hold after two flags drops out). `effort` is the tracker entry for the same
 // project, when there is one, for its avatar.
@@ -533,6 +535,7 @@ function labCard(b, rank) {
   const src = labAvatar(b);
   const ticks = MILESTONES.slice(1, -1).map((m) => `<i style="left:${labAt(m)}%"></i>`).join('');
   const tags = [
+    labPlatformTag(b),
     b.rt && `<span class="tag tag-rt" title="${esc(t('labCard.rtTitle'))}">${esc(labRt(b))}</span>`,
     labVendors(b),
     b.burst && `<span class="tag tag-stale">${esc(t('labCard.burst'))}</span>`,
@@ -635,6 +638,7 @@ function labWaiting(list) {
       const url = labUrl(b);
       return `<li id="lab-${esc(b.id)}">
         <b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener nofollow">${esc(b.name)}</a>` : esc(b.name)}</b>
+        ${labPlatformTag(b)}
         ${b.rt ? `<span class="tag tag-rt">${esc(labRt(b))}</span>` : ''}
         <span class="lab-need"><span class="lab-need-bar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, b.testers / LAB_MIN_TESTERS) * 100)}%"></i></span>${esc(t('labWaiting.count', { n: b.testers, min: LAB_MIN_TESTERS }))}</span>
         <span class="lab-bonus" title="${esc(tip)}">${esc(t('labWaiting.bonus', { n: earn }))}</span>

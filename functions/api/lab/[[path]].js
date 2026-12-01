@@ -453,7 +453,11 @@ async function nominate(req, env, user, ctx) {
   try { tracker = await env.ASSETS.fetch(new Request(new URL('/data/tracker.json', req.url))).then((r) => r.json()); } catch { /* checked again by the owner */ }
   const lower = repo.toLowerCase();
   const effort = tracker?.efforts?.find((e) => typeof e.repo === 'string' && e.repo.toLowerCase() === lower && !e.nuked);
-  const banned = tracker && ((tracker.ignored || []).some((i) => String(i.repo).toLowerCase() === lower)
+  // The scout's automatic "off-topic" skip only means the README never names the game or the console, which
+  // some real builds avoid on purpose (VIctory-xmem, VKtory, 2026-12-01), so it doesn't block a nomination.
+  // Copies, thin repositories and everything ruled out by hand still do.
+  const autoOffTopic = (i) => i.auto && /^off-topic/i.test(String(i.reason || ''));
+  const banned = tracker && ((tracker.ignored || []).some((i) => String(i.repo).toLowerCase() === lower && !autoOffTopic(i))
     || (tracker.flagged || []).some((g) => (g.members || []).some((m) => String(m).toLowerCase() === lower)));
   if (banned) return fail(400, 'PortWatch has already ruled this repository out (a copy, spam or a download lure).');
   const gh = await githubRepo(env, repo);

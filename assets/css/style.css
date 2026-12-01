@@ -694,6 +694,10 @@ html:not([lang="en"]) .nav-links a { padding-inline: 9px; }
 .tag-nvidia { color: var(--fg-nvidia); }
 .tag-intel { color: var(--fg-intel); }
 .tag-mac { color: var(--fg-mac); }
+/* A build that runs on one system only (LAB_PLATFORMS in lab-engine.js): the system's mark and name, outlined
+   like the graphics-card tags. */
+.tag-plat { display: inline-flex; align-items: center; gap: 5px; padding-left: 8px; background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; color: var(--ink); font-weight: 700; letter-spacing: .02em; }
+.plat-ic { width: 14px; height: 14px; flex: none; }
 .w-gpu { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .w-gpu .tag { font-size: 11px; padding: 2px 8px; }
 a.tag-proof:hover { text-decoration: underline; }

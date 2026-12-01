@@ -117,6 +117,7 @@
   "labCard.crashes": "{n} travamentos por hora",
   "labCard.burst": "Muitas contas novas: em análise",
   "labCard.rtTitle": "Ray tracing ligado ou desligado, o modo com a nota melhor. Os dois modos recebem notas separadas, nunca uma média.",
+  "labCard.platformOnly": "Só roda no {name}",
   "labCard.vendorTitle_one": "Taxa média em placas {v}, de {n} relatório",
   "labCard.vendorTitle_other": "Taxa média em placas {v}, de {n} relatórios",
   "labCard.fps": "{n} fps",

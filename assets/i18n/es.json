@@ -117,6 +117,7 @@
   "labCard.crashes": "{n} fallos por hora",
   "labCard.burst": "Muchas cuentas nuevas: en revisión",
   "labCard.rtTitle": "Trazado de rayos activado o desactivado, el modo que puntúa mejor. Los dos modos se puntúan por separado, nunca se promedian.",
+  "labCard.platformOnly": "Solo funciona en {name}",
   "labCard.vendorTitle_one": "Tasa media en tarjetas {v}, de {n} informe",
   "labCard.vendorTitle_other": "Tasa media en tarjetas {v}, de {n} informes",
   "labCard.fps": "{n} fps",
