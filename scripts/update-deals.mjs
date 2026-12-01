@@ -62,7 +62,7 @@ for (const path of paths) {
       : !new URL(res.url).pathname.includes(`/${id}-`) ? `redirected to ${res.url}`
       : readPage(await res.text());
     if (typeof got === 'string') say('warning', `${id}: skipped, ${got}`);
-    else { read[id] = got; console.log(`${id}: €${got.price} -${got.off}%`); }
+    else { read[id] = got; console.log(`${id}: ${got.price} EUR -${got.off}%`); } // plain ASCII: logs on Windows mangle €
   } catch (err) {
     say('warning', `${id}: skipped, ${err.cause?.code || err.message}`);
   }
