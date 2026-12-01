@@ -145,6 +145,7 @@ function runsTags(id) {
     const on = cards ? ' cards' : '';
     const note = few.map((v) => `Not enough reports from ${v}${on} yet.`).join(' ');
     const tip = g.only ? `Runs on ${g.name} only.`
+      : g.assumed ? `Counted as a ${g.name} build: fewer than 5 reports from ${g.name} yet to measure it.`
       : g.works ? `Runs on ${g.name}${on}: ${g.fps} fps with RT ${g.mode}, from ${g.reports} reports.`
       : `Runs badly on ${g.name}${on}: ${g.fps} fps with RT ${g.mode} from ${g.reports} reports, against ${g.best.fps} fps on ${g.best.name}${on}.`;
     return `<span class="${cls}${g.works ? '' : ' is-poor'}" title="${esc(note ? `${tip} ${note}` : tip)}">${mark}<span>${esc(g.name)}</span></span>`;
