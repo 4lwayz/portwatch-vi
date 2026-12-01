@@ -26,7 +26,7 @@
       "body": [
         "Take-Two has taken VIctory off GitHub. Its IP enforcement team filed 11 DMCA notices, which GitHub acted on between 18:43 and 19:00 UTC on Tuesday and posted to its public DMCA log as it went. One names Marvisak/VIctory, the code many builds on our board started from. Three more name projects that grew out of it: VIctory-NVIDIA, hyphennn's victory-fork and a version for Apple Silicon Macs.",
         "As with Leonida a week ago, Take-Two asked for every fork to go, and GitHub applied each notice to the project's whole fork network. VIctory-NVIDIA's network was the biggest of the day at 3.4k repositories, VIctory's was 2.7k and victory-fork's 1k, and those two notices list 49 more copies by name. By GitHub's own rounded counts the wave covers about 7,900 repositories, and nine in ten of them belong to VIctory's family. When we checked at 19:15 UTC, every port repository the notices name returned GitHub's 451 \"Unavailable For Legal Reasons\" error.",
-        "Nine builds we track are gone: VIctory, VIctory-NVIDIA, hyphennn, DexNom and AnyXboxX, plus four more that were open for testing in PortWatch Lab: VIctory-NVIDIA-HWRT, RAZDA4A-XEN, VIctoryNVIDIALINUX and VIctory-8GB. DexNom and those four weren't named; they sat inside the VIctory and VIctory-NVIDIA fork networks and fell with them. All nine now sit at the bottom of our race, marked as nuked, and no longer count towards it. Kelvaroq, XCL and foxhound aren't GitHub forks of any named repository, and all three still load. Two other VIctory-based builds we rated, Belobug and AvatarManz, were already gone: GitHub removed them on Nov 27 for a Terms of Service violation, and these notices don't name them.",
+        "Nine builds we track are gone: VIctory, VIctory-NVIDIA, hyphennn, DexNom and AnyXboxX, plus four more that were open for testing in PortWatch Lab: VIctory-NVIDIA-HWRT, RAZDA4A-XEN, VIctoryNVIDIALINUX and VIctory-8GB. DexNom and those four weren't named; they sat inside the VIctory and VIctory-NVIDIA fork networks and fell with them. All nine now sit at the bottom of our race, marked as nuked, and the Lab no longer takes reports on them. Kelvaroq, XCL and foxhound aren't GitHub forks of any named repository, and all three still load. Two other VIctory-based builds we rated, Belobug and AvatarManz, were already gone: GitHub removed them on Nov 27 for a Terms of Service violation, and these notices don't name them.",
         "The new notices go further than the one against Leonida. Take-Two now says leaked Xbox and PlayStation 5 builds of GTA VI have been circulating since about Nov 20, and that decompiling and recompiling them into a PC version is unauthorized copying that creates infringing derivative works. Six of the notices point to the same commit message, \"Run Grand Theft Auto VI from first boot into the world\". Take-Two again calls the projects' \"bring your own files\" line misleading, and adds that its investigation is ongoing.",
         "GitHub didn't accept all of it. On nine of the notices it added a note saying it found too little to support Take-Two's anti-circumvention claim, but that the notices contain other valid copyright claims, so the repositories came down anyway.",
         "The other port projects named are Vice-Tay, AnyXboxX, klbf-lab, VI-BR-PORT, vilocity and ScarlettPort. The eleventh notice isn't about a port: it targets a fan remake of Street Trash 3 Dezombifier, an arcade game featured in GTA VI.",
@@ -1127,7 +1127,7 @@
       "readmeChangedAt": "2026-12-01",
       "nuked": {
         "at": "2026-12-01",
-        "note": "Disabled on Dec 1 by Take-Two's DMCA notice against trustno1-coder/VIctory-NVIDIA and its fork network (HTTP 451).",
+        "note": "Disabled on Dec 1 by Take-Two's DMCA notice against trustno1-coder/VIctory-NVIDIA and its fork network (HTTP 451). Retired from PortWatch Lab.",
         "show": true
       }
     },
@@ -1246,7 +1246,7 @@
       "readmeChangedAt": "2026-12-01",
       "nuked": {
         "at": "2026-12-01",
-        "note": "Disabled on Dec 1 inside VIctory's fork network by Take-Two's DMCA notice against Marvisak/VIctory (HTTP 451).",
+        "note": "Disabled on Dec 1 inside VIctory's fork network by Take-Two's DMCA notice against Marvisak/VIctory (HTTP 451). Retired from PortWatch Lab.",
         "show": true
       }
     },
