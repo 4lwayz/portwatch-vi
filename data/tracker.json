@@ -3301,6 +3301,63 @@
       "claims": [],
       "readmeSha": "606a7825ed39f0f9bc4443d316cc86eb625a4752eb940e39c636467f8768e241",
       "readmeChangedAt": "2026-11-28"
+    },
+    {
+      "id": "victory-near",
+      "name": "VIctory Near",
+      "repo": "Dark3581/VIctory-Near",
+      "branch": "main",
+      "proof": {
+        "label": "Every measured run, with the data",
+        "url": "https://github.com/Dark3581/VIctory-Near/blob/main/docs/measurements.md"
+      },
+      "tier": "watchlist",
+      "gpu": [
+        "NVIDIA"
+      ],
+      "approach": "Compatibility layer",
+      "target": "GTA VI only",
+      "summary": "VIctory-NVIDIA derivative for weaker PCs: settings that make the game load and draw only what is near. 14.9 fps on an RTX 3070 Ti 8 GB, 13.0 without them, at the cost of the far picture. Self-reported.",
+      "highlights": [
+        "Near settings in the F1 menu: draw distance, objects, water, drop behind, shadows",
+        "SSD cache for a package on a hard disk, filled ahead with the game closed",
+        "All 15 measured runs published with data, slower ones included"
+      ],
+      "blockers": [
+        "One PC, self-reported; the released F1 build itself is hardly played",
+        "Distant world mostly missing: pop-in, empty horizon, roads can vanish at speed",
+        "Only for one game version; first start is very slow while shaders are made"
+      ],
+      "provenOn": null,
+      "gta": {
+        "loads": 1,
+        "boots": 1,
+        "menu": 1,
+        "world": 1,
+        "playable": 1,
+        "story": 0,
+        "render": 0.5,
+        "fps": 14.9,
+        "stability": "sometimes"
+      },
+      "basedOn": [
+        "victory-nvidia"
+      ],
+      "verification": "self-reported",
+      "stats": {
+        "stars": 0,
+        "forks": 0,
+        "openIssues": 0,
+        "createdAt": "2026-12-01T05:47:06Z",
+        "pushedAt": "2026-12-01T06:23:10Z",
+        "archived": false,
+        "missing": false,
+        "commits7d": 3,
+        "mentions7d": 0
+      },
+      "claims": [],
+      "readmeSha": "fd01efbccd9eb6a008a19d4efea22299f77fd5c27bf65a8f78aa605b6aab79c0",
+      "readmeChangedAt": "2026-12-01"
     }
   ],
   "tools": [
