@@ -10,6 +10,15 @@ const plural = (n, one, many = `${one}s`) => `${fmt(n, 0)} ${n === 1 ? one : man
 const short = (label) => String(label).replace(/\s*\(.*\)$/, '');
 const dayLabel = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const hourLabel = (ms) => new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const hhmm = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+// How long ago, in words: "5 min ago", "1 h 20 min ago". Also used by the Lab page for the scores' age.
+export const ago = (ms) => {
+  const m = Math.max(0, Math.round(ms / 60e3));
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  return h >= 48 ? `${Math.round(h / 24)} days ago` : `${h} h${m % 60 ? ` ${m % 60} min` : ''} ago`;
+};
 const EVIDENCE = ['No evidence', 'Screenshot', 'Frame-time log', 'Checked by staff'];
 const STEP_LABEL = Object.fromEntries(LADDER.map((k) => [k, short(LADDER_LABELS[k])]));
 // Data attributes a mark carries for the tooltip: the value leads, the label follows.
@@ -38,9 +47,10 @@ dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
 dlg.addEventListener('close', () => { hideTip(); const cb = onClosed; current = null; onClosed = null; cb?.(); });
 
 // Opens the stats for a build. `preferMode` is the build's published RT mode, shown first when it has reports.
-export async function openStats(id, { preferMode, onClose } = {}) {
+// scoredAt: when the scoring run that made the build card's numbers ran (community.json's `updated`).
+export async function openStats(id, { preferMode, onClose, scoredAt } = {}) {
   if (current?.id === id && dlg.open) return;
-  current = { id, data: null, mode: null };
+  current = { id, data: null, mode: null, scoredAt: scoredAt ? Date.parse(scoredAt) : null };
   onClosed = onClose || null;
   dlg.querySelector('#ls-title').textContent = 'Stats';
   body.innerHTML = '<p class="muted">Loading…</p>';
@@ -79,9 +89,9 @@ function render() {
   const { off, on } = d.modes;
   const hours = (off.hours || 0) + (on.hours || 0);
   body.innerHTML = `
-    <p class="small muted ls-intro">What testers reported, as they typed it, before the Lab's own checks. The score on the build's card is the number to quote. Flagged reports are left out. Updated every 5 minutes; last at ${esc(new Date(d.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }))}.</p>
+    <p class="small muted ls-intro">What testers reported, as they typed it, before the Lab's own checks. The score on the build's card is the number to quote. These numbers are live (updated every 5 minutes; last at ${esc(hhmm(d.at))})${current.scoredAt ? `, while the card's are from the last scoring run, ${esc(ago(d.at - current.scoredAt))} (it runs about hourly), so reports sent since show here first` : ''}.</p>
     <div class="ls-tiles">
-      <div class="ls-tile"><b>${fmt(d.totals.testers, 0)}</b><span>${d.totals.testers === 1 ? 'tester' : 'testers'}</span></div>
+      <div class="ls-tile"><b>${fmt(d.totals.testers, 0)}</b><span>${d.totals.testers === 1 ? 'tester' : 'testers'}, RT on and off</span></div>
       <div class="ls-tile"><b>${fmt(d.totals.reports, 0)}</b><span>${d.totals.reports === 1 ? 'report' : 'reports'}: ${fmt(off.reports, 0)} RT off, ${fmt(on.reports, 0)} RT on</span></div>
       <div class="ls-tile"><b>${fmt(hours)}</b><span>hours played</span></div>
     </div>
@@ -120,7 +130,7 @@ function renderMode() {
     ${s.reports < 5 ? `<p class="notice small">Only ${plural(s.reports, 'report')} with ${name} so far: early numbers move a lot.</p>` : ''}
     <div class="ls-grid">
       ${section('How far it gets', `${plural(s.testers, 'tester')}, by the furthest step each reached`, ladderList(s))}
-      ${section('Frame rate in the world', fpsCaption(s), s.fps.n ? '<div class="ls-chart" data-chart="hist"></div>' : empty('No frame rates yet: they come from reports that got into the world.'))}
+      ${section('Frame rate in the world', fpsCaption(s, name), s.fps.n ? '<div class="ls-chart" data-chart="hist"></div>' : empty('No frame rates yet: they come from reports that got into the world.'))}
       ${same.length ? section('RT off and on, same graphics cards', 'Each mode is tested on different PCs, so its median above isn\'t a like-for-like comparison. These cards were tested both ways.', sameCardsTable(same)) : ''}
       ${section('Median frame rate by graphics card', 'Up to 12 cards with the most reports', s.fps.byCard.length ? cardBars(s.fps.byCard) : empty('No frame rates yet.'))}
       ${section('Median frame rate by day', 'As builds update, by the day each report was sent', s.fps.daily.length ? '<div class="ls-chart" data-chart="daily"></div>' : empty('No frame rates yet.'))}
@@ -215,9 +225,13 @@ const colPath = (x, y, w, h, r = 4) => {
 
 // ---------- histogram: how many reports at each frame rate ----------
 
-function fpsCaption(s) {
-  if (!s.fps.n) return '';
-  return `Median <b>${fmt(s.fps.median)} fps</b>, middle half ${fmt(s.fps.p25)}–${fmt(s.fps.p75)}${s.fps.low != null ? `, median low ${fmt(s.fps.low)}` : ''} · ${plural(s.fps.n, 'report')}`;
+// The frame-rate chart's caption. Only testers who got into the game world give a frame rate, so on a build
+// most can't start (GTA6-Engine, 2026-12-01: 1 of 16 with RT off) the chart is thin: the caption says why.
+function fpsCaption(s, name) {
+  const inWorld = s.ladder.slice(LADDER.indexOf('world')).reduce((a, b) => a + b, 0);
+  const why = inWorld < s.testers ? ` Only testers who got into the game world give a frame rate: ${fmt(inWorld, 0)} of ${plural(s.testers, 'tester')} with ${name}.` : '';
+  if (!s.fps.n) return why.trim();
+  return `Median <b>${fmt(s.fps.median)} fps</b>, middle half ${fmt(s.fps.p25)}–${fmt(s.fps.p75)}${s.fps.low != null ? `, median low ${fmt(s.fps.low)}` : ''} · ${plural(s.fps.n, 'report')}.${why}`;
 }
 
 function histogram(f, width) {

@@ -735,9 +735,12 @@ async function buildStats(req, env, ctx, id) {
   let result;
   if (!build) result = { body: JSON.stringify({ error: 'No stats for that build.', at }), at, status: 404 };
   else {
-    // Flagged reports, and reports from testers staff marked untrusted, are left out, as in the scores.
+    // The same reports the score uses: flagged ones count (the score keeps them, for less), reports from testers
+    // staff marked untrusted don't (they count 0 there). Until 2026-12-01 flagged reports were left out, so this
+    // view showed far fewer testers and frame rates than the build's card (GTA6-Engine: 25 testers to 35, and
+    // 1 RT-off frame rate where 8 testers had reached the game world).
     const rows = await env.LAB_DB.prepare(`SELECT r.user_id, r.rt, r.at, r.evidence, r.version, r.data FROM reports r JOIN users u ON u.id = r.user_id
-      WHERE r.build_id = ? AND r.at >= ? AND r.flagged = 0 AND u.untrusted = 0 ORDER BY r.at DESC LIMIT 5000`).bind(id, at - STATS_DAYS * DAY).all();
+      WHERE r.build_id = ? AND r.at >= ? AND u.untrusted = 0 ORDER BY r.at DESC LIMIT 5000`).bind(id, at - STATS_DAYS * DAY).all();
     result = { body: JSON.stringify(summariseBuild(build, rows.results || [], at)), at, status: 200 };
   }
   if (statsMemo.size > 200) statsMemo.clear();

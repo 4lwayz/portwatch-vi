@@ -2,7 +2,7 @@
 // Talks to functions/api/lab (same site) and reads the scores from data/community.json (the main bar and the race on the homepage since 2026-11-30).
 import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
 import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, modeTesters, needsTesters, testerPoints, labNotice, checkReport } from './lab-engine.js';
-import { openStats, statsOpenFor, closeStats } from './lab-stats.js';
+import { openStats, statsOpenFor, closeStats, ago } from './lab-stats.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -146,7 +146,7 @@ function renderBuilds() {
       ${b.source ? `<p class="small" style="margin:6px 0 0">${esc(b.source)}</p>` : ''}
       ${labNotice(b.id) ? `<p class="lab-notice" role="note">${esc(labNotice(b.id).text)}</p>` : ''}
       ${short ? `<p class="small need-line">Needs testers: <b>${modeTesters(entry, '')} of ${LAB_MIN_TESTERS}</b> in one RT mode before it goes on the site's bar. Until then a report earns ${NEED_EARN} points, the most any build pays.</p>` : ''}
-      ${r ? `<p class="small muted">${r.testers} testers, ${r.withEvidence} with evidence · furthest confirmed step: <b>${esc(LADDER_LABELS[reached] || reached)}</b>${r.worksShare ? ` (on ${pct(r.worksShare)} of tested PCs)` : ''}${r.crashesPerHour != null ? ` · ${r.crashesPerHour} crashes an hour` : ''}${r.burst ? ' · <b class="warn">many new accounts: under review</b>' : ''}</p>
+      ${r ? `<p class="small muted">${r.testers} ${r.testers === 1 ? 'tester' : 'testers'}: ${modeTesters(entry, 'off')} with RT off, ${modeTesters(entry, 'on')} with RT on · the RT ${r.rt} figures below: ${r.withEvidence} ${r.withEvidence === 1 ? 'report' : 'reports'} with evidence, furthest confirmed step <b>${esc(LADDER_LABELS[reached] || reached)}</b>${r.worksShare ? ` (on ${pct(r.worksShare)} of tested PCs)` : ''}${r.crashesPerHour != null ? ` · ${r.crashesPerHour} crashes an hour` : ''}${r.burst ? ' · <b class="warn">many new accounts: under review</b>' : ''}</p>
         ${r.lab?.playable ? `<table><tbody>${rows}</tbody></table>` : '<p class="small muted">The three tracks start once several testers confirm it\'s Playable.</p>'}` : `<p class="small muted">${b.testers || 0} testers so far. Scores are worked out every hour.</p>`}
       <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#report/${esc(b.id)}">Report a test</a><a class="btn" href="#stats/${esc(b.id)}">Stats</a>${trusted ? flagButton(b) : ''}</p>
     </div>`;
@@ -171,7 +171,12 @@ function renderBuilds() {
         : `<button class="btn primary" type="button" data-endorse="${esc(b.id)}">Endorse</button>`}${flagButton(b)}</div>` : '<p class="nom-note">Trusted Testers can endorse.</p>'}
     </article></div>`;
   };
-  $('#builds-list').innerHTML = (testing.length ? testing.map(card).join('') : '<p class="muted">Nothing is open for testing yet.</p>')
+  // The cards' numbers come from the last scoring run (about hourly; GitHub sometimes skips one), the Stats
+  // views are live: saying how old the cards are explains the gap (2026-12-01: "35 testers on the card, 25 in
+  // the stats").
+  const scored = state.community?.updated ? Date.parse(state.community.updated) : null;
+  const age = scored ? `<p class="small muted scored-at">Scores, tester counts and points on these cards are from the last scoring run, ${esc(ago(Date.now() - scored))}. It runs about every hour; each build's Stats are live, so new reports show there first.</p>` : '';
+  $('#builds-list').innerHTML = age + (testing.length ? testing.map(card).join('') : '<p class="muted">Nothing is open for testing yet.</p>')
     + (waiting.length ? `<h2>Waiting for endorsements</h2><p class="small muted nom-intro">A nomination opens for testing when its ${need} squares are full. A Trusted Tester's endorsement fills one, a Veteran's two.</p><div class="nom-grid">${waiting.map(waitCard).join('')}</div>` : '')
     + (state.community?.updated ? `<p class="small muted">Scores worked out ${new Date(state.community.updated).toLocaleString()} from ${state.community.totals?.reports ?? 0} reports. FPS is put on ${esc(state.community.reference || 'a reference PC')}.</p>` : '');
   $$('[data-endorse]').forEach((btn) => btn.addEventListener('click', async () => {
@@ -408,6 +413,7 @@ function route() {
   if (s && statsOpenFor() !== s) {
     openStats(s, {
       preferMode: state.community?.builds?.[s]?.rt,
+      scoredAt: state.community?.updated,
       onClose: () => { if (location.hash.startsWith('#stats/')) history.replaceState(null, '', `${location.pathname}${location.search}#builds`); },
     });
   }
