@@ -640,15 +640,19 @@ function summariseMode(list) {
   const width = [1, 2, 5, 10, 20, 50].find((w) => Math.floor(top / w) + 1 <= 16) || 50;
   const bins = Array(Math.floor(top / width) + 1).fill(0);
   for (const r of fpsRows) bins[Math.floor(r.fps / width)] += 1;
-  // The same frame rates in groups that start at the slowest report instead of 0, as narrow as fits 16 bars
-  // (2026-12-01: 25 testers between 15 and 30 fps plus one at 55 had made four 5-fps bars from 0). A new
-  // field, so a browser still running the old chart keeps reading `hist` with its 0-based labels.
+  // The same frame rates in groups that start at the slowest report instead of 0, as narrow as fits 16 bars,
+  // and end at 3 × the median: anything faster goes in the last bar, marked open (`openTop`, shown as "30+").
+  // 2026-12-01: VIctory-NVIDIA's RT-on chart had 139 of 143 reports in one 50-fps bar, stretched by a few
+  // reports at 50 to 500 fps. A new field, so a browser still running the old chart keeps reading `hist`.
   const low = fpsRows.length ? Math.min(...fpsRows.map((r) => r.fps)) : 0;
-  const span = (w) => Math.floor(top / w) - Math.floor(low / w) + 1;
+  const mid = quantile(fpsRows.map((r) => r.fps).sort((a, b) => a - b), 0.5) || 0;
+  const cap = Math.max(low, Math.min(top, 3 * mid));
+  const span = (w) => Math.floor(cap / w) - Math.floor(low / w) + 1;
   const binWidth = [1, 2, 5, 10, 20, 50].find((w) => span(w) <= 16) || 50;
   const first = Math.floor(low / binWidth);
   const groups = Array(span(binWidth)).fill(0);
-  for (const r of fpsRows) groups[Math.floor(r.fps / binWidth) - first] += 1;
+  for (const r of fpsRows) groups[Math.min(groups.length - 1, Math.floor(r.fps / binWidth) - first)] += 1;
+  const openTop = top >= (first + groups.length) * binWidth;
   const played = list.filter((x) => finite(x.d.minutes) > 0);
   const hours = played.reduce((s, x) => s + finite(x.d.minutes) / 60, 0);
   const crashes = played.reduce((s, x) => s + (finite(x.d.crashes) || 0), 0);
@@ -674,7 +678,7 @@ function summariseMode(list) {
       ...spread(fpsRows.map((r) => r.fps)),
       low: spread(world.map((x) => lowOf(x.d))).median,
       hist: { width, counts: bins },
-      groups: { width: binWidth, start: first * binWidth, counts: groups },
+      groups: { width: binWidth, start: first * binWidth, counts: groups, openTop },
       byCard: [...groupBy(fpsRows, (r) => r.x.d.rig?.gpu || null).entries()]
         .map(([card, rs]) => ({ card, n: rs.length, median: spread(rs.map((r) => r.fps)).median }))
         .sort((a, b) => b.n - a.n || b.median - a.median).slice(0, 12),

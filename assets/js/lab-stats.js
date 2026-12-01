@@ -233,11 +233,13 @@ function fpsCaption(s, name) {
   return `<span title="${esc(`Middle half ${fmt(s.fps.p25)}–${fmt(s.fps.p75)} fps${s.fps.low != null ? `, median low ${fmt(s.fps.low)}` : ''}, from ${plural(s.fps.n, 'report')}`)}">Median <b>${fmt(s.fps.median)} fps</b> from ${plural(s.fps.n, 'report')}, middle half ${fmt(s.fps.p25)}–${fmt(s.fps.p75)}</span>${why ? `<br>${why}` : ''}`;
 }
 
-// The bars: `groups` (from 2026-12-01) starts at the slowest report and is as narrow as fits 16 bars; older
+// The bars: `groups` (from 2026-12-01) starts at the slowest report, is as narrow as fits 16 bars and ends at
+// 3 × the median, its last bar holding anything faster (`openTop`: labelled "30+", drawn lighter); older
 // answers only have `hist`, which starts at 0. Each bar carries its count (when there's room), so a chart of
 // 25 reports in a few bars reads as 25, not as four.
 function histogram(f, width) {
-  const { width: bw, counts, start } = f.groups || { ...f.hist, start: 0 };
+  const { width: bw, counts, start, openTop } = f.groups || { ...f.hist, start: 0 };
+  const rangeOf = (i) => (openTop && i === counts.length - 1 ? `${start + i * bw}+` : `${start + i * bw}–${start + (i + 1) * bw}`);
   const W = width, H = 190, L = 30, R = 16, T = 22, B = 26;
   const pw = W - L - R, ph = H - T - B;
   const max = Math.max(...counts);
@@ -250,20 +252,21 @@ function histogram(f, width) {
   const xOf = (fps) => L + ((fps - start) / (bw * counts.length)) * pw;
   const grid = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).map((v) => `<line class="ls-gridline" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ls-tick" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join('');
   const labelEvery = Math.ceil((counts.length + 1) / Math.max(2, Math.floor(pw / 46)));
-  const xlabels = counts.map((_, i) => i).concat(counts.length).filter((i) => i % labelEvery === 0)
-    .map((i) => `<text class="ls-tick" x="${L + i * band}" y="${H - 8}" text-anchor="middle">${start + i * bw}</text>`).join('');
+  // An open last bar has no right edge, so the axis stops at its left one, written "30+".
+  const xlabels = counts.map((_, i) => i).concat(openTop ? [] : [counts.length]).filter((i) => i % labelEvery === 0 || (openTop && i === counts.length - 1))
+    .map((i) => `<text class="ls-tick" x="${L + i * band}" y="${H - 8}" text-anchor="middle">${start + i * bw}${openTop && i === counts.length - 1 ? '+' : ''}</text>`).join('');
   const cols = counts.map((n, i) => {
     const x = L + i * band + (band - barW) / 2;
     const h = (n / top) * ph;
-    const range = `${start + i * bw}–${start + (i + 1) * bw} fps`;
+    const open = openTop && i === counts.length - 1;
     const label = h > 0 && band >= 14 ? `<text class="ls-col-n" x="${x + barW / 2}" y="${T + ph - h - 5}" text-anchor="middle">${fmt(n, 0)}</text>` : '';
-    return `<g class="ls-hit" tabindex="0" ${tipAttrs(plural(n, 'report'), range)}><rect x="${L + i * band}" y="${T}" width="${band}" height="${ph}" fill="transparent"/>${h > 0 ? `<path class="ls-col" d="${colPath(x, T + ph - h, barW, h)}"/>` : ''}${label}</g>`;
+    return `<g class="ls-hit" tabindex="0" ${tipAttrs(plural(n, 'report'), `${rangeOf(i)} fps`)}><rect x="${L + i * band}" y="${T}" width="${band}" height="${ph}" fill="transparent"/>${h > 0 ? `<path class="ls-col${open ? ' ls-col-open' : ''}" d="${colPath(x, T + ph - h, barW, h)}"/>` : ''}${label}</g>`;
   }).join('');
   const mx = xOf(f.median);
   const median = `<line class="ls-mark" x1="${mx}" x2="${mx}" y1="${T - 4}" y2="${T + ph}"/><text class="ls-mark-label" x="${Math.min(Math.max(mx, L + 40), W - R - 40)}" y="${T - 8}" text-anchor="middle">median ${fmt(f.median)}</text>`;
   const svg = `<svg class="ls-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Frame rate distribution: median ${fmt(f.median)} fps from ${plural(f.n, 'report')}">
     ${grid}<line class="ls-base" x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}"/>${cols}${median}${xlabels}</svg>`;
-  return svg + tableView(['Average fps', 'Reports'], counts.map((n, i) => [`${start + i * bw}–${start + (i + 1) * bw}`, fmt(n, 0)]));
+  return svg + tableView(['Average fps', 'Reports'], counts.map((n, i) => [rangeOf(i), fmt(n, 0)]));
 }
 
 // ---------- line: median fps by day ----------
