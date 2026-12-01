@@ -690,14 +690,18 @@ export function labGpus(entry) {
   return { cards, few: ['AMD', 'NVIDIA'].filter((n) => !cards.some((c) => c.name === n)) };
 }
 // The same for Windows and Linux (`byOs`, from 2026-12-01's scoring runs on). A build in LAB_PLATFORMS shows its
-// one system (`only`), whatever the reports say.
+// one system (`only`), whatever the reports say. Every other build is a Windows build until its reports say
+// otherwise (owner, 2026-12-01): without LAB_GPU_MIN_REPORTS Windows reports it gets an `assumed` Windows label,
+// so the race's Windows filter shows it. Only a measured Windows label that runs badly takes it off that filter.
 export function labSystems(entry, id) {
   const only = LAB_PLATFORMS[id];
   if (only) return { cards: [{ name: only, only: true, works: true }], few: [] };
   const cards = runsOnFrom(entry, 'byOs', LAB_SYSTEM_NAMES);
+  if (!cards.some((c) => c.name === 'Windows')) cards.unshift({ name: 'Windows', assumed: true, works: true });
   return { cards, few: LAB_SYSTEM_NAMES.filter((n) => !cards.some((c) => c.name === n)) };
 }
-// Whether build `id` runs on `name` (a brand or a system) by those labels: the race's "Runs on" filter.
+// Whether build `id` runs on `name` (a brand or a system) by those labels: the race's "Runs on" filter. Windows
+// takes in every build but the Linux-only ones and those shown to run badly on Windows (the `assumed` label).
 export const labRunsOn = (entry, id, name) => [...labGpus(entry).cards, ...labSystems(entry, id).cards].some((c) => c.name === name && c.works);
 
 // A build needs this many testers in one ray-tracing mode before that mode's score counts: on the site's main

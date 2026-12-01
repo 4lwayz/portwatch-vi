@@ -1,4 +1,4 @@
-import { MILESTONES, GROUNDWORK, STABILITY, TRACKS, scoreEffort, ladderValue, byStars, isPrivateBuild, trackStep, stabilityKey } from './scoring.js';
+import { MILESTONES, GROUNDWORK, TRACKS, scoreEffort, byStars } from './scoring.js';
 import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, POINTS, testerPoints, modeTesters, modeMissing, modeCounts, modeToGo, LAB_PART_MARKS, labNotice, labGpus, labSystems, labSystemMark, labRunsOn, LAB_GPU_MIN_REPORTS } from './lab-engine.js';
 import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
@@ -15,10 +15,8 @@ const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const repoUrl = (repo, branch) => (REPO_RE.test(repo || '') ? `https://github.com/${repo}${branch && branch !== 'main' && branch !== 'master' ? `/tree/${encodeURIComponent(branch)}` : ''}` : '#');
 const owner = (repo) => (repo || '').split('/')[0];
 const avatar = (repo) => (REPO_RE.test(repo || '') ? `https://github.com/${encodeURIComponent(owner(repo))}.png?size=88` : '');
-// Efforts with no public code have `repo: null`. They may give a local `avatar` image and a `link` to our own article.
-const hasRepo = (e) => REPO_RE.test(e.repo || '');
+// Efforts with no public code have `repo: null`. They may give a local `avatar` image.
 const effortAvatar = (e) => (/^assets\/img\/[\w/.-]+$/.test(e.avatar || '') ? e.avatar : avatar(e.repo));
-const effortUrl = (e) => (hasRepo(e) ? repoUrl(e.repo, e.branch) : /^news\/[a-z0-9-]+\.html$/.test(e.link || '') ? e.link : '');
 const safeHttp = (u) => (/^https:\/\//.test(u || '') ? u : '#');
 const pct = (v) => `${Math.round(v * 10) / 10}`;
 
@@ -27,7 +25,6 @@ const msLabel = (key) => tr(`ms.${key}.label`, MILESTONES.find((m) => m.key === 
 const msDesc = (m) => tr(`ms.${m.key}.desc`, m.desc);
 const gwLabel = (g) => tr(`gw.${g.key}.label`, g.label);
 const gwDesc = (g) => tr(`gw.${g.key}.desc`, g.desc);
-const stabLabel = (key) => tr(`stab.${key}`, (STABILITY[key] || STABILITY.unknown).label);
 const catLabel = (cat) => tr(`cat.${cat}`, cat);
 const trackLabel = (tk) => tr(`track.${tk.key}.label`, tk.label);
 const trackDesc = (tk) => tr(`track.${tk.key}.desc`, tk.desc);
@@ -208,7 +205,7 @@ function startCountdown(exe) {
    data/community.json, rewritten about every 15 minutes by the Lab's scoring run from testers' reports at 1440p upscaled to
    4K with no frame generation. The Lab squeezes the site's ladder into 0-30% (Playable at LADDER_SHARE), then
    frame rate, graphical fidelity and memory use fill the rest. tracker.json's hand-set scores still drive the
-   private builds and the watchlist. */
+   watchlist. The private builds' section under the race was taken down on 2026-12-01 (owner's call). */
 const LAB_SCALE = LADDER_SHARE / 50; // the site's ladder puts Playable at 50%
 const labAt = (m) => (m.key === 'complete' ? 100 : Math.round(m.at * LAB_SCALE * 10) / 10);
 const LAB_TRACK_KEYS = ['perf', 'render', 'memory'];
@@ -489,7 +486,6 @@ function renderRace() {
     : `<li class="empty">${esc(t('race.emptyMeasured', { n: LAB_MIN_TESTERS }))}</li>`;
   $('#race-list').innerHTML = (list.map((v) => labCard(v, ranked.indexOf(v) + 1)).join('') || empty) +
     (wait.length ? labWaiting(wait) : '');
-  renderPrivateBuilds();
   observeBars();
 }
 
@@ -505,6 +501,7 @@ function labRunsTags(b) {
     const note = few.map((v) => t(keys.few, { v })).join(' ');
     const mode = c.mode ? labRt({ rt: c.mode }) : '';
     const tip = c.only ? t('labCard.platformOnly', { name: c.name })
+      : c.assumed ? t('labOs.assumed', { v: c.name, n: LAB_GPU_MIN_REPORTS })
       : c.works ? t(keys.works, { v: c.name, fps: c.fps, mode, n: c.reports })
       : t(keys.poor, { v: c.name, fps: c.fps, mode, n: c.reports, best: c.best.fps, bestV: c.best.name });
     return `<span class="tag ${cls}${c.works ? '' : ' is-poor'}" title="${esc(note ? `${tip}. ${note}` : `${tip}.`)}">${mark}${mark ? `<span>${esc(c.name)}</span>` : esc(c.name)}</span>`;
@@ -697,85 +694,6 @@ function labWaiting(list) {
   </li>`;
 }
 
-/* ---------- Private builds ---------- */
-const privateBuilds = () => state.data.efforts
-  .filter((e) => e.tier === 'tracked' && !e.nuked && isPrivateBuild(e))
-  .sort((a, b) => b._s.score - a._s.score);
-const effortName = (id) => state.data.efforts.find((e) => e.id === id)?.name || id;
-
-function renderPrivateBuilds() {
-  const list = privateBuilds();
-  $('#private-builds').hidden = !list.length;
-  $('#private-list').innerHTML = list.map(privateCard).join('');
-}
-
-// No score or rank: the stage it reports, how we know, and the public projects it builds on.
-function privateCard(e) {
-  const url = effortUrl(e);
-  const src = effortAvatar(e);
-  const bases = (e.basedOn || []).map((id) => `<a href="#effort-${esc(id)}">${esc(effortName(id))}</a>`).join(` ${esc(t('private.and'))} `);
-  return `
-  <li class="pb" id="effort-${esc(e.id)}">
-    <div class="pb-top">
-      ${src ? `<img class="e-avatar" src="${esc(src)}" alt="" loading="lazy" data-hide-on-error>` : `<span class="pb-avatar" aria-hidden="true">${esc(e.name.slice(0, 2))}</span>`}
-      <div class="e-title">
-        <h3>${url ? `<a href="${esc(url)}">${esc(e.name)}</a>` : esc(e.name)}</h3>
-        <p class="e-by">${esc(e.byline || '')}</p>
-      </div>
-      <div class="pb-stage"><b>${pct(e._s.score)}<span>%</span></b><small>${esc(t('private.notRanked', { stage: msLabel(e._s.reached) }))}</small></div>
-    </div>
-    <div class="tags">
-      ${bases ? `<span class="tag tag-based">${t('private.basedOn', { names: bases })}</span>` : ''}
-      ${gpuTags(e)}
-      ${e.evidence ? `<span class="tag tag-self" title="${esc(t('private.evidenceTitle'))}">${esc(t('private.evidence', { x: e.evidence }))}</span>` : ''}
-      <span class="tag tag-stale">${esc(t('private.noCode'))}</span>
-      ${e.proof?.url ? `<a class="tag tag-proof" href="${esc(safeHttp(e.proof.url))}" target="_blank" rel="noopener nofollow" title="${esc(e.proof.url)}">${esc(e.proof.label || 'Watch')} ↗</a>` : ''}
-    </div>
-    <p class="e-summary">${esc(e.summary)}</p>
-    <div class="pb-ladder">${ladderCells(e)}</div>
-    ${url ? `<a class="pb-more" href="${esc(url)}">${esc(t('private.article'))} →</a>` : ''}
-  </li>`;
-}
-
-// The six steps to Playable, then the four tracks (greyed out until Playable, when they start to count).
-function ladderCells(e) {
-  const g = e.gta || {};
-  const gw = e._s.groundwork;
-  const st = (v) => (v >= 1 ? 'is-reached' : v > 0 ? 'is-partial' : '');
-  // Past "Exe runs" the score no longer depends on groundwork, so that step reads as done.
-  const pastGroundwork = ladderValue(g.loads) >= 1;
-  const steps = ['loads', 'boots', 'menu', 'world', 'playable'].map((k) =>
-    `<span class="${st(ladderValue(g[k]))}" title="${esc(msDesc(MILESTONES.find((m) => m.key === k)))}">${esc(msLabel(k))}</span>`).join('');
-  return `<div class="ladder">
-      <span class="${pastGroundwork ? 'is-reached' : st(gw)}" title="${esc(msDesc(MILESTONES[0]))}">${esc(pastGroundwork ? msLabel('groundwork') : t('effort.groundworkPct', { n: Math.round(gw * 100) }))}</span>
-      ${steps}
-    </div>
-    ${trackRow(e)}`;
-}
-
-// What each track reads as, in words: a written step, a frame rate or a stability label.
-function trackText(key, g, v) {
-  if (key === 'perf') return g.fps ? t('effort.fps', { n: Math.round(g.fps) }) : t('track.unmeasured');
-  if (key === 'stability') return stabLabel(stabilityKey(g.stability));
-  const step = trackStep(key, v);
-  return step ? stepLabel(key, step) : '';
-}
-
-function trackRow(e) {
-  const g = e.gta || {};
-  const on = e._s.playable;
-  return `<div class="tracks${on ? '' : ' is-locked'}" ${on ? '' : `title="${esc(t('track.locked'))}"`}>
-    ${TRACKS.map((tr) => {
-      const v = e._s.tracks[tr.key];
-      return `<div class="trk" title="${esc(trackDesc(tr))}">
-        <span class="trk-label">${esc(trackLabel(tr))}</span>
-        <span class="trk-bar"><i data-width="${on ? v * 100 : 0}"></i></span>
-        <span class="trk-val">${esc(on ? trackText(tr.key, g, v) : '–')}</span>
-      </div>`;
-    }).join('')}
-  </div>`;
-}
-
 /* ---------- Watchlist ---------- */
 function renderWatchlist(data) {
   const rows = data.efforts.filter((e) => e.tier === 'watchlist').sort((a, b) => b._s.score - a._s.score || byStars(a, b));
@@ -938,7 +856,7 @@ function bindControls() {
   };
   runsOnButtons.forEach((btn) => {
     const name = btn.dataset.gpu || btn.dataset.os;
-    btn.title = t(btn.dataset.gpu ? 'race.runsOnGpuTip' : 'race.runsOnOsTip', { v: name, n: LAB_GPU_MIN_REPORTS });
+    btn.title = t(btn.dataset.gpu ? 'race.runsOnGpuTip' : name === 'Windows' ? 'race.runsOnWindowsTip' : 'race.runsOnOsTip', { v: name, n: LAB_GPU_MIN_REPORTS });
     if (btn.dataset.os) btn.insertAdjacentHTML('afterbegin', labSystemMark(name));
     btn.addEventListener('click', () => (btn.dataset.gpu
       ? setRunsOn(state.gpu === name ? '' : name, state.os)
