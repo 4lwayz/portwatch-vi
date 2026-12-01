@@ -163,6 +163,15 @@ header.lab-top nav a.login { background: var(--btn-grad); color: #fff; border-co
 .need-meter.is-next .need-mode { color: var(--need-ink); }
 .need-meter.is-next .need-track { box-shadow: 0 0 0 1.5px color-mix(in srgb, #2f8cff 70%, transparent); }
 .need-next { padding: 1px 8px; border-radius: 999px; border: 1.5px solid var(--need-ink); color: var(--need-ink); font-size: 12px; font-weight: 800; white-space: nowrap; }
+/* A mode with enough testers whose score still lacks a part (owner, 2026-12-01: every part measured before it
+   counts): a tick with its testers, then a dashed chip per missing part with how many more reports measure it. */
+.need-meter.is-parts { flex-wrap: wrap; gap: 6px 8px; }
+.need-ok { display: inline-flex; align-items: center; gap: 3px; color: var(--ink-2); font-weight: 700; cursor: help; }
+.need-ok .ic { width: 14px; height: 14px; color: var(--green); stroke-width: 2.6; }
+.need-part { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; border: 1.5px dashed color-mix(in srgb, var(--need-ink) 60%, var(--line)); color: var(--ink-2); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: help; }
+.need-part .ic { width: 14px; height: 14px; color: var(--need-ink); }
+.need-part b { min-width: 18px; height: 18px; margin-right: -4px; padding: 0 5px; border-radius: 999px; display: inline-grid; place-items: center; background: color-mix(in srgb, var(--need-ink) 16%, transparent); color: var(--need-ink); font-size: 11.5px; font-weight: 800; }
+.need-meter.is-next .need-part { border-style: solid; }
 /* The three tracks: name, bar, figure. */
 .tracks, .lvl-bars { display: grid; gap: 8px; margin-top: 14px; }
 .trk { display: grid; grid-template-columns: 128px minmax(60px, 1fr) minmax(92px, auto); gap: 12px; align-items: center; font-size: 13.5px; }

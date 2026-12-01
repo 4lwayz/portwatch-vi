@@ -582,14 +582,19 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
 // pair, kept adding up to newBuild for pages cached from before (app.js and lab-app.js used to add them up).
 export const POINTS = { newBuild: 20, floor: 2, screenshot: 10, log: 25, accurate: 10, report: 10, needsTesters: 10 };
 
-// Testers in one ray-tracing mode at which a build counts as tested enough. Checked on the 2026-11-30 scoring
-// runs: the engine's fps range shrinks as 0.47 / √testers (in log fps, the same at every size), so with
-// fidelity's spread on top a typical playable build's score is within about ±5 points (95%) at 25 testers,
-// ±3.7 at 50, ±2.6 at 100 and ±1.8 at 200. Past 100, each report adds little.
+// Testers in one ray-tracing mode at which a build counts as tested enough. A 2026-12-01 simulation of this
+// engine, with fps spreads calibrated to the live builds' ranges, found that once every part is measured a
+// typical Playable build's score is within about ±6-8 points (95%) at 25 to 50 testers, ±4 at 100, ±3 at 200
+// and ±2 at 500 (the 2026-11-30 estimate of ±2.6 at 100 left out fidelity's and memory's spread and was too
+// hopeful). At 25 testers most modes weren't complete yet: memory was missing about 80% of the time and frame
+// rate about 30%, and a missing part counts as 0, so those scores showed about 15 points too low. Hence
+// modeCounts: with every part measured as well, typical builds joined the bar at about 40 testers (1 in 10 at
+// 65 or more), with no average error. Past 100 testers, each report adds little.
 export const LAB_ENOUGH_TESTERS = 100;
 // A plain report's points for a mode that already has `testers` testers: POINTS.newBuild while the build is
 // short of LAB_MIN_TESTERS (it isn't on the bar yet), then halving each time its testers double, never under
-// POINTS.floor: 20 under 25, 10 at 50, 5 at 100, 3 at 200, 2 from about 250.
+// POINTS.floor: 20 under 25, 10 at 50, 5 at 100, 3 at 200, 2 from about 250. A mode with 25 testers that is
+// off the bar only for a missing part (modeCounts) pays on this same curve.
 export function testerPoints(testers) {
   const n = Math.max(0, Number(testers) || 0);
   if (n < LAB_MIN_TESTERS) return POINTS.newBuild;
@@ -640,7 +645,8 @@ export function labPlatformHtml(id, { cls = '', title = '' } = {}) {
 
 // A build needs this many testers in one ray-tracing mode before that mode's score counts: on the site's main
 // bar, its avatars and the race's ranks (owner asked for a minimum, 2026-11-30). With fewer, one keen group or a
-// small brigade could put a build at the top of the site.
+// small brigade could put a build at the top of the site. Since 2026-12-01 every part of the score has to be
+// measured as well: see modeCounts.
 export const LAB_MIN_TESTERS = 25;
 // Testers in one ray-tracing mode of a community.json build entry, as the site counts them ('' or null: the
 // build's busiest mode). The main entry is the build's better-scoring mode (`rt`).
@@ -651,6 +657,54 @@ export function modeTesters(entry, mode) {
   return (entry.rt === mode ? m?.testers ?? entry.testers : m?.testers) || 0;
 }
 export const needsTesters = (entry, mode) => modeTesters(entry, mode) < LAB_MIN_TESTERS;
+
+// The three parts of a Playable mode's score after the ladder (labScore), and the community.json fields that
+// publish each. scoreBuilds publishes a part only once enough independent reports back it (`need` says how many
+// more); until then labScore counts it as 0, so the mode's score is too low, by about 15 points on a typical
+// build at 25 testers (2026-12-01 simulation, see LAB_ENOUGH_TESTERS).
+export const LAB_PARTS = ['perf', 'render', 'memory'];
+const PART_FIELDS = { perf: ['fps'], render: ['render'], memory: ['vramGb', 'ramGb'] };
+// Each part's mark where a page draws what a mode still lacks: a gauge, a picture, a memory stick. Line drawings
+// for a 24×24 viewBox in currentColor (the page wraps them in its own <svg>), drawn for PortWatch.
+export const LAB_PART_MARKS = {
+  perf: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4.2-5.6"/><circle cx="12" cy="18" r="1.2"/>',
+  render: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m5.5 17 4.5-5 3.2 3.2 2.3-2.3 3 4.1"/><circle cx="16" cy="8.5" r="1.4"/>',
+  memory: '<rect x="2" y="6" width="20" height="10" rx="1.5"/><path d="M6.5 9.5v3M10.5 9.5v3M14.5 9.5v3M18.5 9.5v3M5 16v3M9 16v3M13 16v3M17 16v3"/>',
+};
+// One ray-tracing mode of a community.json build entry, in full. Runs before 2026-11-30 gave the other mode
+// only score, testers, fps and fidelity: read as Playable from its score, with memory unknown.
+function modeEntry(entry, mode) {
+  const m = entry?.modes?.[mode];
+  if (m?.lab) return m;
+  if (entry?.rt === mode && entry.lab) return entry;
+  return m ? { lab: { playable: m.score >= LADDER_SHARE }, gta: { fps: m.fps, render: m.render } } : null;
+}
+// The parts a mode's score still lacks, as [{ part, need, cards }]: `need` is how many more reports with that part
+// measured it needs (null if the file doesn't say), `cards` how many more graphics cards the frame rate needs.
+// None when the mode hasn't reached Playable: its score is the ladder alone, and already complete.
+export function modeMissing(entry, mode) {
+  const m = modeEntry(entry, mode);
+  if (!m?.lab?.playable) return [];
+  const has = (v) => v != null && v !== '' && Number.isFinite(+v);
+  return LAB_PARTS
+    .filter((k) => !(PART_FIELDS[k].some((f) => has(m.gta?.[f])) || m.need?.[k] === 0))
+    .map((part) => ({ part, need: +m.need?.[part] || null, cards: part === 'perf' ? +m.need?.cards || 0 : 0 }));
+}
+// Whether a mode counts: on the site's main bar, its avatars and the race's ranks. It needs LAB_MIN_TESTERS
+// testers and every part of its score measured (owner, 2026-12-01). The testers keep a small group from
+// brigading a build to the top; the parts keep a half-measured score, too low, off the bar. '' or null: either
+// mode counts.
+export function modeCounts(entry, mode) {
+  if (mode !== 'on' && mode !== 'off') return modeCounts(entry, 'on') || modeCounts(entry, 'off');
+  return !needsTesters(entry, mode) && !modeMissing(entry, mode).length;
+}
+// At least how many more reports a mode needs before it counts: the testers it's short of, or the most any
+// missing part needs, whichever is more (one report can add to every part at once). 0 once it counts. '' or
+// null: the mode that's closer.
+export function modeToGo(entry, mode) {
+  if (mode !== 'on' && mode !== 'off') return Math.min(modeToGo(entry, 'on'), modeToGo(entry, 'off'));
+  return Math.max(0, LAB_MIN_TESTERS - modeTesters(entry, mode), ...modeMissing(entry, mode).map((x) => x.need || 1));
+}
 // What each Fluxer role needs. Levels need reliability as well as points, so a pile of made-up reports
 // earns points but never the perks. A level is lost again if reliability drops below its bar. The API compares
 // reliability with the typical active tester's (statsFor in functions/api/lab), so 1.0 is typical.

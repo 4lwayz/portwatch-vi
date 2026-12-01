@@ -1,7 +1,7 @@
 // PortWatch Lab page (lab/index.html): builds being tested, the report form, specs, nominations, profile.
 // Talks to functions/api/lab (same site) and reads the scores from data/community.json (the main bar and the race on the homepage since 2026-11-30).
 import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
-import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, modeTesters, needsTesters, testerPoints, labNotice, labPlatformHtml, checkReport } from './lab-engine.js';
+import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, modeTesters, modeMissing, modeCounts, modeToGo, LAB_PART_MARKS, testerPoints, labNotice, labPlatformHtml, checkReport } from './lab-engine.js';
 import { openStats, statsOpenFor, closeStats, ago } from './lab-stats.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -25,6 +25,10 @@ const ICON = {
   check: svg('<path d="M20 6 9 17l-5-5"/>'),
   cross: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
 };
+// The parts of a score a build still lacks (modeMissing): their mark, short name on the card and full name.
+const PART_ICON = Object.fromEntries(Object.entries(LAB_PART_MARKS).map(([k, d]) => [k, svg(d)]));
+const PART_SHORT = { perf: 'Frame rate', render: 'Fidelity', memory: 'Memory' };
+const PART_NAMES = Object.fromEntries(LAB_TRACKS.map((tr) => [tr.key, tr.label]));
 // A ladder step's name without its explanation: "In the world (drawn, however broken)" → "In the world".
 const stepName = (k) => String(LADDER_LABELS[k] || k).replace(/\s*\(.*\)$/, '');
 const stepHint = (k) => String(LADDER_LABELS[k] || '').match(/\((.*)\)$/)?.[1] || '';
@@ -119,7 +123,8 @@ const pct = (v) => `${Math.round(v * 100)}%`;
 const NEED_EARN = POINTS.newBuild;
 const CURVE = `Builds with fewer testers pay more: ${POINTS.newBuild} points under ${LAB_MIN_TESTERS} testers in the RT mode you test, ${testerPoints(LAB_ENOUGH_TESTERS)} at ${LAB_ENOUGH_TESTERS}, never under ${POINTS.floor}.`;
 const needTip = `A report here earns ${NEED_EARN} points, the most any build pays, while the build has under ${LAB_MIN_TESTERS} testers in that RT mode, and ${POINTS.screenshot} more with a 4K screenshot.`;
-const isShort = (b) => needsTesters(state.community?.builds?.[b.id], '');
+// Not on the site's bar yet: no RT mode has LAB_MIN_TESTERS testers and every part of its score measured (modeCounts).
+const isShort = (b) => !modeCounts(state.community?.builds?.[b.id], '');
 // What a plain report on build `id` earns now in each RT mode.
 const pointsFor = (id) => {
   const entry = state.community?.builds?.[id];
@@ -135,8 +140,8 @@ const shownPoints = (id) => {
 function renderBuilds() {
   const c = state.community?.builds || {};
   // Open builds by the points a report earns, most first (owner, 2026-12-01), so the builds that need testers
-  // lead. Among equal points, those still short of LAB_MIN_TESTERS first, most testers first (closest to the
-  // bar), then by best score. Nominations: closest to opening first. Newest first breaks ties (the API's own order).
+  // lead. Among equal points, those not on the bar yet first, closest to it first (fewest reports to go, then
+  // most testers), then by best score. Nominations: closest to opening first. Newest first breaks ties (the API's own order).
   const scoreOf = (b) => c[b.id]?.lab?.score ?? -1;
   const trusted = Boolean(state.me?.signedIn && state.me.user.level.level >= 2);
   const flagButton = (b) => ((state.me?.flagged || []).includes(b.id)
@@ -145,7 +150,7 @@ function renderBuilds() {
   const paid = new Map(state.builds.map((b) => [b.id, shownPoints(b.id)]));
   const testing = state.builds.filter((b) => b.status === 'testing')
     .sort((a, b) => paid.get(b.id) - paid.get(a.id) || isShort(b) - isShort(a)
-      || (isShort(a) ? modeTesters(c[b.id], '') - modeTesters(c[a.id], '') : scoreOf(b) - scoreOf(a))
+      || (isShort(a) ? modeToGo(c[a.id], '') - modeToGo(c[b.id], '') || modeTesters(c[b.id], '') - modeTesters(c[a.id], '') : scoreOf(b) - scoreOf(a))
       || scoreOf(b) - scoreOf(a) || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
   // Endorsement points, as the API counts them to open a build (an older cached answer has only the head count).
   const pointsOf = (b) => b.endorse_points ?? b.endorsements ?? 0;
@@ -192,23 +197,36 @@ function renderBuilds() {
         <span class="ladder-name">${esc(stepName(reached))}</span>${r.worksShare ? `<span class="muted small">${pct(r.worksShare)} of PCs</span>` : ''}
       </div>` : '';
     const short = isShort(b);
-    // One meter per RT mode; the one nearest LAB_MIN_TESTERS (and not about a known issue) is outlined with what
-    // it still needs, so testers who can choose go where a report ranks the build soonest (as on the homepage).
+    // One meter per RT mode; the one closest to counting (modeToGo, and not about a known issue) is outlined with
+    // how many reports it still needs, so testers who can choose go where a report ranks the build soonest (as
+    // on the homepage). A mode with its testers whose score still lacks a part shows a tick and one chip per
+    // missing part instead of "n/25".
     const count = (m) => modeTesters(entry, m);
     const noted = labNotice(b.id)?.mode;
-    const next = ['on', 'off'].filter((m) => m !== noted && count(m) > 0).sort((x, y) => count(y) - count(x))[0];
+    const next = ['on', 'off'].filter((m) => m !== noted && count(m) > 0).sort((x, y) => modeToGo(entry, x) - modeToGo(entry, y) || count(y) - count(x))[0];
     const needMeter = short ? `<div class="need-meters">${['on', 'off'].map((m) => {
         const n = count(m);
-        const left = Math.max(0, LAB_MIN_TESTERS - n);
-        return `<div class="need-meter${m === next ? ' is-next' : ''}" title="${esc(`RT ${m}: ${n} of ${LAB_MIN_TESTERS} testers. ${left} more and the build goes on the site's bar.`)}">
+        const missing = modeMissing(entry, m);
+        const left = modeToGo(entry, m);
+        const toGo = m === next ? `<span class="need-next" title="${esc(`At least ${left} more ${left === 1 ? 'report' : 'reports'} and RT ${m} goes on the site's bar.`)}">${left} to go</span>` : '';
+        const lacks = missing.map((p) => PART_NAMES[p.part]).join(', ');
+        if (n >= LAB_MIN_TESTERS) {
+          const parts = missing.map((p) => `<span class="need-part" title="${esc(`${PART_NAMES[p.part]}: about ${p.need || 1} more ${(p.need || 1) === 1 ? 'report that measures' : 'reports that measure'} it${p.cards ? `, from at least ${p.cards} more kinds of graphics card` : ''}, and this part counts. Until then it counts as 0, so the score would show too low.`)}">${PART_ICON[p.part]}${esc(PART_SHORT[p.part])}${p.need ? `<b>${p.need}</b>` : ''}</span>`).join('');
+          return `<div class="need-meter is-parts${m === next ? ' is-next' : ''}">
+            <span class="need-mode">RT ${m}</span>
+            <span class="need-ok" title="${esc(`RT ${m}: ${n} testers, enough (it needs ${LAB_MIN_TESTERS}). What's left is part of its score.`)}">${ICON.check}${n}</span>
+            ${parts}${toGo}
+          </div>`;
+        }
+        return `<div class="need-meter${m === next ? ' is-next' : ''}" title="${esc(`RT ${m}: ${n} of ${LAB_MIN_TESTERS} testers${lacks ? `, and its score still lacks ${lacks}` : ''}. At least ${left} more ${left === 1 ? 'report' : 'reports'} and the build goes on the site's bar.`)}">
           <span class="need-mode">RT ${m}</span>
           <span class="need-track"><i style="width:${Math.min(100, (n / LAB_MIN_TESTERS) * 100)}%"></i></span>
-          <span><b>${n}</b>/${LAB_MIN_TESTERS}</span>${m === next ? `<span class="need-next">${left} to go</span>` : ''}
+          <span><b>${n}</b>/${LAB_MIN_TESTERS}</span>${toGo}
         </div>`;
       }).join('')}</div>` : '';
     const pts = pointsFor(b.id);
     const shown = paid.get(b.id);
-    const ptsTip = short ? needTip : `A report now earns ${pts.off} points with RT off and ${pts.on} with RT on, plus ${POINTS.screenshot} with a 4K screenshot. ${CURVE}`;
+    const ptsTip = short && shown >= NEED_EARN ? needTip : `A report now earns ${pts.off} points with RT off and ${pts.on} with RT on, plus ${POINTS.screenshot} with a 4K screenshot. ${CURVE}`;
     const chips = r ? [
       `<span class="chip" title="${esc(`${r.testers} testers: ${modeTesters(entry, 'off')} with RT off, ${modeTesters(entry, 'on')} with RT on`)}">${ICON.users}${r.testers}</span>`,
       `<span class="chip" title="${esc(`${r.withEvidence} RT ${r.rt} ${r.withEvidence === 1 ? 'report' : 'reports'} with a screenshot or frame-time log`)}">${ICON.camera}${r.withEvidence}</span>`,

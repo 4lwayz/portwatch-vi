@@ -1,5 +1,5 @@
 import { MILESTONES, GROUNDWORK, STABILITY, TRACKS, scoreEffort, ladderValue, byStars, isPrivateBuild, trackStep, stabilityKey } from './scoring.js';
-import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, POINTS, testerPoints, labNotice, labPlatformHtml } from './lab-engine.js';
+import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, POINTS, testerPoints, modeTesters, modeMissing, modeCounts, modeToGo, LAB_PART_MARKS, labNotice, labPlatformHtml } from './lab-engine.js';
 import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
 import { fillPinned } from './pinned.js';
@@ -205,8 +205,9 @@ const labAt = (m) => (m.key === 'complete' ? 100 : Math.round(m.at * LAB_SCALE *
 const LAB_TRACK_KEYS = ['perf', 'render', 'memory'];
 const LAB_STEPS = ['loads', 'boots', 'menu', 'world', 'playable'];
 
-// LAB_MIN_TESTERS (lab-engine.js): testers a build needs in one ray-tracing mode before that mode's score counts.
-// Builds under it wait in the race's "needs more testers" list, where a report earns the most points.
+// modeCounts (lab-engine.js): a ray-tracing mode's score counts once it has LAB_MIN_TESTERS testers and every
+// part of it is measured. Builds with no such mode wait in the list under the race, where a report on a build
+// short of testers earns the most points.
 const LAB_MODES = ['on', 'off'];
 // How a report's points fall as a build's testers rise (testerPoints), for the points badges' tooltips.
 const labCurve = () => ({ max: POINTS.newBuild, min: LAB_MIN_TESTERS, mid: testerPoints(LAB_ENOUGH_TESTERS), enough: LAB_ENOUGH_TESTERS, floor: POINTS.floor, shot: POINTS.screenshot });
@@ -241,17 +242,18 @@ function modeView(b, mode) {
   };
 }
 const byLabScore = (a, b) => b.lab.score - a.lab.score || b.testers - a.testers;
-// The race in one mode ('' = each build in its better mode that has enough testers): ranked builds, and the
-// rest waiting with the most testers any one of their modes has.
+// The race in one mode ('' = each build in its better mode that counts, modeCounts): ranked builds, and the
+// rest waiting, closest to counting first (fewest reports to go, then most testers).
 function labViews(mode = '') {
   const ranked = [], waiting = [];
   for (const b of state.lab) {
     const views = (mode ? [mode] : LAB_MODES).map((m) => modeView(b, m)).filter((v) => Number.isFinite(v?.lab?.score));
-    const best = views.filter((v) => v.testers >= LAB_MIN_TESTERS).sort(byLabScore)[0];
+    const best = views.filter((v) => modeCounts(b, v.rt)).sort(byLabScore)[0];
     if (best) ranked.push(best);
-    else waiting.push({ ...b, rt: mode || null, testers: Math.max(0, ...views.map((v) => v.testers)) });
+    // `entry`: the build as community.json has it, for the per-mode counts (rt and testers are this list's own here).
+    else waiting.push({ ...b, rt: mode || null, testers: Math.max(0, ...views.map((v) => v.testers)), toGo: modeToGo(b, mode), entry: b });
   }
-  return { ranked: ranked.sort(byLabScore), waiting: waiting.sort((a, b) => b.testers - a.testers || a.name.localeCompare(b.name)) };
+  return { ranked: ranked.sort(byLabScore), waiting: waiting.sort((a, b) => a.toGo - b.toGo || b.testers - a.testers || a.name.localeCompare(b.name)) };
 }
 const labUrl = (b) => (REPO_RE.test(b.repo || '') ? `https://github.com/${b.repo}` : '');
 const labAvatar = (b) => (b.effort ? effortAvatar(b.effort) : avatar(b.repo));
@@ -502,9 +504,10 @@ const gpuTags = (e) => (Array.isArray(e.gpu) ? e.gpu : []).filter((v) => GPU_CLA
 
 /* ---------- Race ----------
    The builds open for testing in PortWatch Lab, ranked by their community-tested score, as on the Lab's own
-   cards. The ray-tracing chips show each build in its better mode, or only with RT on or off. Builds without
-   LAB_MIN_TESTERS testers in that mode follow them, unranked, with the bonus a report on them earns (the owner
-   had them first for an evening on 2026-11-30, then moved them back under the race). Build names and repos come from Lab
+   cards. The ray-tracing chips show each build in its better mode, or only with RT on or off. Builds whose mode
+   doesn't count yet (LAB_MIN_TESTERS testers and every part measured: modeCounts) follow them, unranked, with the
+   points a report on them earns (the owner had them first for an evening on 2026-11-30, then moved them back
+   under the race). Build names and repos come from Lab
    nominations (untrusted), so they're escaped and their links are nofollow. */
 const LAB_SORTS = {
   score: byLabScore,
@@ -515,7 +518,7 @@ const LAB_SORTS = {
 function renderRace() {
   const { ranked, waiting } = labViews(state.rt);
   const list = [...ranked].sort(LAB_SORTS[state.sort] || byLabScore);
-  $('#race-list').innerHTML = (list.map((v) => labCard(v, ranked.indexOf(v) + 1)).join('') || `<li class="empty">${esc(t('race.empty', { n: LAB_MIN_TESTERS }))}</li>`) +
+  $('#race-list').innerHTML = (list.map((v) => labCard(v, ranked.indexOf(v) + 1)).join('') || `<li class="empty">${esc(t('race.emptyMeasured', { n: LAB_MIN_TESTERS }))}</li>`) +
     (waiting.length ? labWaiting(waiting) : '');
   renderPrivateBuilds();
   observeBars();
@@ -625,44 +628,85 @@ function labTracks(b) {
   </div>`;
 }
 
-// A waiting build's testers in each RT mode (only the chips' mode when one is picked), as small meters. The mode
-// nearest LAB_MIN_TESTERS is highlighted with how many it still needs, unless a known issue is about that mode,
-// so testers who can choose go where a report brings the build onto the bar soonest. Testers split between the
-// modes had left vesper at 20 + 22 and VIctory-xmem at 18 + 14, neither ranked (2026-12-01).
+// The waiting list's small marks: each part of a score (LAB_PART_MARKS) and a tick for enough testers.
+const partSvg = (d) => `<svg class="lab-part-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+const PART_ICON = Object.fromEntries(Object.entries(LAB_PART_MARKS).map(([k, d]) => [k, partSvg(d)]));
+const CHECK_ICON = partSvg('<path d="M20 6 9 17l-5-5"/>');
+
+// A waiting build, one row per RT mode (only the chips' mode when one is picked). A mode short of LAB_MIN_TESTERS
+// shows its testers as a meter. A mode with enough testers whose score still lacks a part (modeMissing) shows a
+// tick for its testers and a chip for each missing part with how many more reports measure it, never "n/25".
+// The mode closest to counting (modeToGo) is outlined with how many reports it still needs, unless a known issue
+// is about that mode, so testers who can choose go where a report brings the build onto the bar soonest.
+// Testers split between the modes had left vesper at 20 + 22 and VIctory-xmem at 18 + 14, neither ranked (2026-12-01).
 function labModeMeters(b) {
+  const e = b.entry || b;
   const modes = b.rt ? [b.rt] : LAB_MODES;
-  const count = (m) => b.modes?.[m]?.testers || 0;
+  const count = (m) => modeTesters(e, m);
   const noted = labNotice(b.id)?.mode;
-  const next = modes.length > 1 ? modes.filter((m) => m !== noted && count(m) > 0).sort((x, y) => count(y) - count(x))[0] : null;
+  const next = modes.length > 1
+    ? modes.filter((m) => m !== noted && count(m) > 0).sort((x, y) => modeToGo(e, x) - modeToGo(e, y) || count(y) - count(x))[0]
+    : null;
+  const partName = (p) => t(`labTrack.${p.part}`);
   return `<span class="lab-modes">${modes.map((m) => {
     const n = count(m);
-    const left = Math.max(0, LAB_MIN_TESTERS - n);
+    const missing = modeMissing(e, m);
+    const left = modeToGo(e, m);
     const mode = labRt({ rt: m });
-    return `<span class="lab-need${m === next ? ' is-next' : ''}" title="${esc(t('labWaiting.modeTip', { mode, n, min: LAB_MIN_TESTERS, left }))}">
+    const toGo = m === next ? `<span class="lab-need-next" title="${esc(tn('labWaiting.toGoTip', left))}">${esc(t('labWaiting.toGo', { n: left }))}</span>` : '';
+    if (n >= LAB_MIN_TESTERS) {
+      const chips = missing.map((p) => {
+        const tip = p.cards
+          ? t('labWaiting.partTipCards', { part: partName(p), n: p.need || 1, cards: p.cards })
+          : tn('labWaiting.partTip', p.need || 1, { part: partName(p) });
+        return `<span class="lab-part" title="${esc(tip)}">${PART_ICON[p.part]}<span>${esc(t(`labPart.${p.part}`))}</span>${p.need ? `<b>${p.need}</b>` : ''}</span>`;
+      }).join('');
+      return `<span class="lab-need is-parts${m === next ? ' is-next' : ''}">
+        <span class="lab-need-mode">${esc(mode)}</span>
+        <span class="lab-need-ok" title="${esc(t('labWaiting.testersOk', { mode, n, min: LAB_MIN_TESTERS }))}">${CHECK_ICON}${n}</span>
+        ${chips}${toGo}
+      </span>`;
+    }
+    const tip = missing.length
+      ? t('labWaiting.modeTipParts', { mode, n, min: LAB_MIN_TESTERS, left, parts: missing.map(partName).join(', ') })
+      : t('labWaiting.modeTip', { mode, n, min: LAB_MIN_TESTERS, left });
+    return `<span class="lab-need${m === next ? ' is-next' : ''}" title="${esc(tip)}">
       <span class="lab-need-mode">${esc(mode)}</span>
       <span class="lab-need-bar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, n / LAB_MIN_TESTERS) * 100)}%"></i></span>
       <span>${esc(t('labWaiting.modeCount', { n, min: LAB_MIN_TESTERS }))}</span>
-      ${m === next ? `<span class="lab-need-next">${esc(t('labWaiting.toGo', { n: left }))}</span>` : ''}
+      ${toGo}
     </span>`;
   }).join('')}</span>`;
 }
 
-// Open for testing, but short of LAB_MIN_TESTERS in any one mode (or in the mode the chips pick): no score or
-// rank yet, only how close each mode is, and the points a report on it earns (the API pays the most while the
-// build is short in the mode tested: testerPoints).
+// What a report on a waiting build earns now (testerPoints, as the API pays it), in its better-paying mode among
+// those shown, leaving out one a known issue is about: the most any build pays in a mode short of testers, less
+// in a mode that has its testers and waits only for a part of its score.
+function labWaitingEarn(b) {
+  const e = b.entry || b;
+  const shown = b.rt ? [b.rt] : LAB_MODES;
+  const noted = labNotice(b.id)?.mode;
+  const modes = shown.filter((m) => m !== noted);
+  return (modes.length ? modes : shown).map((m) => ({ mode: m, n: testerPoints(modeTesters(e, m)) })).sort((x, y) => y.n - x.n)[0];
+}
+
+// Open for testing, but no mode counts yet (or not the mode the chips pick): no score or rank yet, only how close
+// each mode is, and the points a report on it earns.
 function labWaiting(list) {
-  const earn = POINTS.newBuild;
-  const tip = t('labWaiting.pointsTip', { ...labCurve(), n: earn });
   return `<li class="lab-pending">
     <p class="lab-pending-title">${esc(t('labWaiting.title'))}</p>
-    <p class="lab-pending-sub">${esc(t('labWaiting.sub', { n: LAB_MIN_TESTERS }))} ${esc(t('labWaiting.subPoints', { n: earn }))} ${esc(t('labWaiting.subNext'))}</p>
+    <p class="lab-pending-sub">${esc(t('labWaiting.subMeasured', { n: LAB_MIN_TESTERS }))} ${esc(t('labWaiting.subPointsUpTo', { n: POINTS.newBuild }))} ${esc(t('labWaiting.subNext'))}</p>
     <ul>${list.map((b) => {
       const url = labUrl(b);
+      const earn = labWaitingEarn(b);
+      const tip = earn.n >= POINTS.newBuild
+        ? t('labWaiting.pointsTip', { ...labCurve(), n: earn.n })
+        : t('labCard.pointsTip', { ...labCurve(), mode: t(earn.mode === 'on' ? 'lab.rtOn' : 'lab.rtOff') });
       return `<li id="lab-${esc(b.id)}">
         <b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener nofollow">${esc(b.name)}</a>` : esc(b.name)}</b>
         ${labPlatformTag(b)}
         ${labModeMeters(b)}
-        <span class="lab-bonus" title="${esc(tip)}">${esc(t('labWaiting.bonus', { n: earn }))}</span>
+        <span class="lab-bonus" title="${esc(tip)}">${esc(t('labWaiting.bonus', { n: earn.n }))}</span>
         <a class="lab-btn is-primary" href="lab/#report/${esc(labHash(b))}">${esc(t('labCard.report'))}</a>
         ${labNoticeHtml(b)}
       </li>`;
