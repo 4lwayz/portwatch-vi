@@ -12,6 +12,7 @@
   --rule-bg: #fff8ee; --rule-line: #f3d6a6; --rule-ink: #9a5b00;
   --ok-bg: #ecf9f2; --ok-line: #9fdcbd;
   --need-ink: #2563eb;
+  --fg-amd: #c8102e; --fg-nvidia: #4a7a00; --fg-intel: #0a5fb4; /* the homepage's brand colours */
   --grad: linear-gradient(90deg, #7a5cff 0%, #ff2e7e 55%, #ff8a3d 100%);
   --btn-grad: linear-gradient(135deg, #6d4aff 0%, #5136d6 100%); /* white text: 5.1:1 and 7.4:1 */
   --radius: 18px; --radius-sm: 10px;
@@ -32,6 +33,7 @@
     --rule-bg: #1f1609; --rule-line: #4a3514; --rule-ink: #ffcf70;
     --ok-bg: #0f2a1f; --ok-line: #1d5a3f;
     --need-ink: #7cb4ff;
+    --fg-amd: #ff7b7b; --fg-nvidia: #a3d94a; --fg-intel: #6cb6ff;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
     --shadow-lg: 0 2px 4px rgba(0, 0, 0, .3), 0 24px 60px rgba(0, 0, 0, .5);
   }
@@ -45,6 +47,7 @@
   --rule-bg: #1f1609; --rule-line: #4a3514; --rule-ink: #ffcf70;
   --ok-bg: #0f2a1f; --ok-line: #1d5a3f;
   --need-ink: #7cb4ff;
+  --fg-amd: #ff7b7b; --fg-nvidia: #a3d94a; --fg-intel: #6cb6ff;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
   --shadow-lg: 0 2px 4px rgba(0, 0, 0, .3), 0 24px 60px rgba(0, 0, 0, .5);
 }
@@ -126,13 +129,20 @@ header.lab-top nav a.login { background: var(--btn-grad); color: #fff; border-co
 .bcard { padding: 18px 20px; }
 .b-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .b-id { min-width: 0; }
-.b-id h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 800 19px/1.25 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.b-id h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font: 800 19px/1.25 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
 .b-repo { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--muted); }
 .b-repo:hover { color: var(--ink); background: var(--soft); }
 .b-repo .ic { width: 15px; height: 15px; }
 /* A build that runs on one system only (LAB_PLATFORMS in lab-engine.js): the system's mark and name. */
 .plat-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 7px; border-radius: 999px; border: 1.5px solid currentColor; color: var(--ink); font: 700 12px/1.3 var(--body); letter-spacing: .02em; white-space: nowrap; cursor: default; }
 .plat-ic { width: 14px; height: 14px; flex: none; }
+/* The graphics-card brands a build runs on, from testers' reports (labGpus in lab-engine.js); struck through and
+   faded for a brand that runs it badly. */
+.gpu-tag { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; border: 1.5px solid currentColor; font: 700 12px/1.3 var(--body); letter-spacing: .02em; white-space: nowrap; cursor: default; }
+.gpu-amd { color: var(--fg-amd); }
+.gpu-nvidia { color: var(--fg-nvidia); }
+.gpu-intel { color: var(--fg-intel); }
+.gpu-tag.is-poor, .plat-tag.is-poor { opacity: .55; text-decoration: line-through; text-decoration-thickness: 2px; }
 .b-score { flex: none; display: grid; justify-items: end; gap: 3px; text-align: right; }
 .b-score b { font: 900 32px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .b-score b small { margin-left: 1px; font-size: 17px; font-weight: 800; color: var(--muted); }

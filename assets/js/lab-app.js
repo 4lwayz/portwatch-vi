@@ -1,7 +1,7 @@
 // PortWatch Lab page (lab/index.html): builds being tested, the report form, specs, nominations, profile.
 // Talks to functions/api/lab (same site) and reads the scores from data/community.json (the main bar and the race on the homepage since 2026-11-30).
 import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
-import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, modeTesters, modeMissing, modeCounts, modeToGo, LAB_PART_MARKS, testerPoints, labNotice, labPlatformHtml, checkReport } from './lab-engine.js';
+import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, modeTesters, modeMissing, modeCounts, modeToGo, LAB_PART_MARKS, testerPoints, labNotice, labGpus, labSystems, labSystemMark, checkReport } from './lab-engine.js';
 import { openStats, statsOpenFor, closeStats, ago } from './lab-stats.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -137,6 +137,22 @@ const shownPoints = (id) => {
   const noted = labNotice(id)?.mode;
   return Math.max(...['off', 'on'].filter((m) => m !== noted).map((m) => pts[m]));
 };
+// The systems and graphics-card brands a build runs on, from testers' reports (labSystems and labGpus in
+// lab-engine.js), as on the homepage: a chip for each, struck through where it runs badly; figures in the tooltips.
+function runsTags(id) {
+  const entry = state.community?.builds?.[id];
+  const chip = (g, few, cls, cards, mark = '') => {
+    const on = cards ? ' cards' : '';
+    const note = few.map((v) => `Not enough reports from ${v}${on} yet.`).join(' ');
+    const tip = g.only ? `Runs on ${g.name} only.`
+      : g.works ? `Runs on ${g.name}${on}: ${g.fps} fps with RT ${g.mode}, from ${g.reports} reports.`
+      : `Runs badly on ${g.name}${on}: ${g.fps} fps with RT ${g.mode} from ${g.reports} reports, against ${g.best.fps} fps on ${g.best.name}${on}.`;
+    return `<span class="${cls}${g.works ? '' : ' is-poor'}" title="${esc(note ? `${tip} ${note}` : tip)}">${mark}<span>${esc(g.name)}</span></span>`;
+  };
+  const os = labSystems(entry, id), gpu = labGpus(entry);
+  return os.cards.map((g) => chip(g, os.few, `plat-tag plat-${g.name.toLowerCase()}`, false, labSystemMark(g.name))).join('')
+    + gpu.cards.map((g) => chip(g, gpu.few, `gpu-tag gpu-${g.name.toLowerCase()}`, true)).join('');
+}
 function renderBuilds() {
   const c = state.community?.builds || {};
   // Open builds by the points a report earns, most first (owner, 2026-12-01), so the builds that need testers
@@ -240,7 +256,7 @@ function renderBuilds() {
     return `<article class="card bcard${short ? ' need' : ''}">
       <div class="b-top">
         <div class="b-id">
-          <h3>${esc(b.name)}${b.repo ? ` <a class="b-repo" href="https://github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow" title="github.com/${esc(b.repo)}" aria-label="${esc(b.name)} on GitHub">${ICON.gh}</a>` : ''}${labPlatformHtml(b.id, { cls: 'plat-tag', title: 'Runs on {name} only' })}</h3>
+          <h3>${esc(b.name)}${b.repo ? ` <a class="b-repo" href="https://github.com/${esc(b.repo)}" target="_blank" rel="noopener nofollow" title="github.com/${esc(b.repo)}" aria-label="${esc(b.name)} on GitHub">${ICON.gh}</a>` : ''}${runsTags(b.id)}</h3>
           ${ladder}
         </div>
         ${score}

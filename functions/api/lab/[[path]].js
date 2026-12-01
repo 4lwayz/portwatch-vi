@@ -368,7 +368,8 @@ async function submitReport(req, env, user, ctx) {
   const n = (v) => (v === '' || v == null ? null : Number(v));
   const report = {
     user: user.id, build: build.id, at: Date.now(), buildCreatedAt: build.created_at, exeName: build.exe_name,
-    rig: { gpu: rig.gpu, gpuVram: rig.gpu_vram, cpu: rig.cpu, ram: rig.ram },
+    // `os` since 2026-12-01, for the Windows / Linux labels (labSystems in lab-engine.js).
+    rig: { gpu: rig.gpu, gpuVram: rig.gpu_vram, cpu: rig.cpu, ram: rig.ram, os: rig.os || null },
     native1440: b.native1440 === true, upscaler: b.upscaler || 'none', frameGen: b.frameGen || 'none', rt: b.rt === 'on' || b.rt === 'off' ? b.rt : null,
     reached: String(b.reached || ''), minutes: n(b.minutes), crashes: n(b.crashes),
     fps: { avg: n(b.fps?.avg), low: n(b.fps?.low), max: n(b.fps?.max) },
@@ -777,8 +778,14 @@ async function adminExport(req, env) {
   const url = new URL(req.url);
   const since = Date.now() - 30 * DAY;
   const after = Number(url.searchParams.get('after') || 0);
-  const page = await env.LAB_DB.prepare('SELECT id, user_id, build_id, at, data, evidence FROM reports WHERE at >= ? AND id > ? ORDER BY id LIMIT 2000').bind(since, after).all();
-  const reports = (page.results || []).map((r) => ({ ...JSON.parse(r.data), id: r.id, user: r.user_id, build: r.build_id, at: r.at, evidence: r.evidence }));
+  // Reports from before 2026-12-01 don't keep their PC's system (Windows / Linux) themselves; it comes from the
+  // PC they were sent from (null once that PC is deleted).
+  const page = await env.LAB_DB.prepare(`SELECT r.id, r.user_id, r.build_id, r.at, r.data, r.evidence, g.os AS rig_os
+    FROM reports r LEFT JOIN rigs g ON g.id = r.rig_id WHERE r.at >= ? AND r.id > ? ORDER BY r.id LIMIT 2000`).bind(since, after).all();
+  const reports = (page.results || []).map((r) => {
+    const d = JSON.parse(r.data);
+    return { ...d, rig: { ...(d.rig || {}), os: d.rig?.os ?? r.rig_os ?? null }, id: r.id, user: r.user_id, build: r.build_id, at: r.at, evidence: r.evidence };
+  });
   const out = { reports, next: reports.length === 2000 ? reports[reports.length - 1].id : null };
   if (!after) {
     const users = await env.LAB_DB.prepare('SELECT id, joined_at, reliability, untrusted, staff FROM users WHERE id IN (SELECT DISTINCT user_id FROM reports WHERE at >= ?)').bind(since).all();

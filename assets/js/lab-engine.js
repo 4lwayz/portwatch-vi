@@ -271,7 +271,7 @@ function prepare(reports, users, now, cfg) {
       w0: (u.untrusted ? 0 : 1) * tenure * cfg.evidenceWeight[ev] * 0.5 ** (age / cfg.halfLifeDays) * (inWorld && minutes < 5 ? 0.5 : 1),
       ev, newAccount: days < cfg.burst.newDays,
       reached: ladderIdx(r.reached), inWorld,
-      card: gpu?.name || null, vendor: gpu?.vendor || null,
+      card: gpu?.name || null, vendor: gpu?.vendor || null, os: osFamily(r.rig?.os),
       y: fps && gpu && cpu ? Math.log(fps) : null,
       lg: gpu ? Math.log(gpu.index / ref.gpu) : 0, lc: cpu ? Math.log(cpu.index / ref.cpu) : 0,
       render: inWorld ? reportRender(r) : null,
@@ -491,10 +491,17 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
       }
     }
     const people = new Set(xs.map((x) => x.user)).size;
-    const byVendor = {};
+    // The frame rate on each graphics-card brand and each system (Windows, Linux), put on the reference PC, for
+    // the brand and system labels (labGpus, labSystems).
+    const groupFps = (rows) => ({ reports: rows.length, fps: Math.round(Math.exp(weightedMedian(rows.map((x) => [beta + (x.z.perf || 0) * state.sigma.perf, wOf(x)]))) * 10) / 10 });
+    const byVendor = {}, byOs = {};
     for (const v of ['NVIDIA', 'AMD', 'Intel']) {
       const vs = perfRows.filter((x) => x.vendor === v);
-      if (vs.length >= 3) byVendor[v] = { reports: vs.length, fps: Math.round(Math.exp(weightedMedian(vs.map((x) => [beta + (x.z.perf || 0) * state.sigma.perf, wOf(x)]))) * 10) / 10 };
+      if (vs.length >= 3) byVendor[v] = groupFps(vs);
+    }
+    for (const o of LAB_SYSTEM_NAMES) {
+      const os = perfRows.filter((x) => x.os === o);
+      if (os.length >= 3) byOs[o] = groupFps(os);
     }
     // Crashes per hour, pooled over all play time (most sessions have no crash, so a median would say 0).
     // Reports whose fps was far off count less here too.
@@ -526,6 +533,7 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
         return [f.key, tw ? Math.round((rated.reduce((s, x) => s + wOf(x) * clamp(+x.r.features[f.key], 0, 1), 0) / tw) * 100) / 100 : null];
       })),
       byVendor,
+      byOs,
       // Many reports from accounts a few days old is how a brigade looks. The owner gets a flag; nothing is hidden.
       burst: xs.length >= cfg.burst.minReports && xs.filter((x) => x.newAccount).length / xs.length >= Math.max(cfg.burst.share, cfg.burst.vsAll * allNewShare),
     };
@@ -620,28 +628,77 @@ export const labNotice = (id, lang = 'en') => {
   return n ? { mode: n.mode ?? null, text: n.text[lang] || n.text.en } : null;
 };
 
-// Builds that run on one system only, labelled on their cards (homepage race, Lab page) with that system's mark
-// and name, nothing more. Owner, 2026-12-01: VIctory-xmem runs on Linux with an AMD card only (patched RADV).
+// Builds that run on one system only, whatever the reports say (a stray Windows report on one is a mix-up), labelled
+// with that system alone. Owner, 2026-12-01: VIctory-xmem runs on Linux with an AMD card only (patched RADV).
 // VKtory (vktory6/VKtory) is the same: Linux, AMD RDNA2 or newer on RADV, by its README.
-export const LAB_PLATFORMS = { 'victory-xmem': 'linux', vktory: 'linux' };
-// The marks are drawn for PortWatch, not copied from any logo artwork: the penguin's body takes the label's text
-// colour (its belly and eyes are cut out), beak and feet are amber.
-const PLATFORM_MARKS = {
-  linux: '<svg class="plat-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+export const LAB_PLATFORMS = { 'victory-xmem': 'Linux', vktory: 'Linux' };
+// The systems the labels name. A PC's "System" in the Lab's form is Windows 11, Windows 10, Linux or Other.
+export const LAB_SYSTEM_NAMES = ['Windows', 'Linux'];
+export const osFamily = (os) => (/^windows/i.test(os || '') ? 'Windows' : /^linux/i.test(os || '') ? 'Linux' : null);
+// The marks are drawn for PortWatch, not copied from any logo artwork. Linux: the penguin's body takes the label's
+// text colour (its belly and eyes are cut out), beak and feet are amber. Windows: a window's four panes.
+const SYSTEM_MARKS = {
+  Linux: '<svg class="plat-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
     + '<path fill="currentColor" fill-rule="evenodd" d="M8 1.3c-2.5 0-4.3 2-4.3 4.6v1.6C2.6 8.8 2 10.4 2.3 12c.2 1.2 1.1 2.1 2.3 2.4h6.8c1.2-.3 2.1-1.2 2.3-2.4.3-1.6-.3-3.2-1.4-4.5V5.9C12.3 3.3 10.5 1.3 8 1.3ZM8 6.6c-1.6 0-2.9 1.9-2.9 4.1 0 1.6.9 2.9 2.9 2.9s2.9-1.3 2.9-2.9C10.9 8.5 9.6 6.6 8 6.6ZM6.5 3.9a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM9.5 3.9a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z"/>'
     + '<path fill="#f2b01e" d="M6.8 6.1h2.4L8 7.6ZM3.4 14.1c0-.6.8-.9 1.9-.9s1.9.4 1.9.9-.8.8-1.9.8-1.9-.2-1.9-.8ZM8.8 14.1c0-.6.8-.9 1.9-.9s1.9.4 1.9.9-.8.8-1.9.8-1.9-.2-1.9-.8Z"/>'
     + '</svg>',
+  Windows: '<svg class="plat-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+    + '<path fill="currentColor" d="M2 2.4h5.4v5.4H2ZM8.6 2.4H14v5.4H8.6ZM2 8.6h5.4V14H2ZM8.6 8.6H14V14H8.6Z"/></svg>',
 };
-const PLATFORM_NAMES = { linux: 'Linux' };
-export const labPlatform = (id) => LAB_PLATFORMS[id] || null;
-// The label's HTML. `cls`: the page's own label classes; `title`: the tooltip, already HTML-escaped by the caller,
-// with {name} standing for the system's name.
+export const labSystemMark = (name) => SYSTEM_MARKS[name] || '';
+// Before 2026-12-01 the cards drew only LAB_PLATFORMS' label with these two. They stay so a browser that pairs an
+// older app.js with this file during a deploy still finds them.
+export const labPlatform = (id) => (LAB_PLATFORMS[id] ? LAB_PLATFORMS[id].toLowerCase() : null);
 export function labPlatformHtml(id, { cls = '', title = '' } = {}) {
-  const p = labPlatform(id);
-  if (!p) return '';
-  const name = PLATFORM_NAMES[p];
-  return `<span class="${cls} plat-${p}"${title ? ` title="${title.replaceAll('{name}', name)}"` : ''}>${PLATFORM_MARKS[p]}<span>${name}</span></span>`;
+  const name = LAB_PLATFORMS[id];
+  if (!name) return '';
+  return `<span class="${cls} plat-${name.toLowerCase()}"${title ? ` title="${title.replaceAll('{name}', name)}"` : ''}>${SYSTEM_MARKS[name]}<span>${name}</span></span>`;
 }
+
+// The graphics-card brands and the systems a build runs on, worked out from testers' reports so nobody labels
+// builds by hand (owner, 2026-12-01). Names can't be trusted for it: VIctory-NVIDIA runs as well on AMD cards, and
+// nothing in ReVIctory's or vesper's name says NVIDIA cards get about 2 fps on them. Every scoring run (GitHub's
+// and tools/update-lab.ps1 on the owner's PC) publishes `byVendor` and `byOs` per RT mode: each brand or system
+// with 3+ reports that got into the game, and its frame rate put on the reference PC, so a weaker card doesn't
+// count against its brand. One is judged with RT off when it has LAB_GPU_MIN_REPORTS there (most testers play
+// with RT off), else with RT on, against the best one in that same mode: it `works` at LAB_GPU_SHARE of that
+// frame rate or more, and runs badly below it. Ones with fewer reports get no label.
+export const LAB_GPU_MIN_REPORTS = 5;
+export const LAB_GPU_SHARE = 0.5;
+export const LAB_GPU_BRANDS = ['AMD', 'NVIDIA', 'Intel'];
+function runsOnFrom(entry, key, names) {
+  const best = {}, rows = {};
+  for (const m of ['off', 'on']) {
+    const src = entry?.rt === m ? entry : entry?.modes?.[m];
+    rows[m] = Object.fromEntries(Object.entries(src?.[key] || {})
+      .filter(([n, x]) => names.includes(n) && x?.reports >= LAB_GPU_MIN_REPORTS && Number.isFinite(x.fps)));
+    for (const [n, x] of Object.entries(rows[m])) if (!best[m] || x.fps > best[m].fps) best[m] = { name: n, fps: x.fps };
+  }
+  const cards = [];
+  for (const n of names) {
+    const mode = ['off', 'on'].find((m) => rows[m][n]);
+    if (!mode) continue;
+    const x = rows[mode][n];
+    cards.push({ name: n, mode, fps: x.fps, reports: x.reports, works: x.fps >= best[mode].fps * LAB_GPU_SHARE, best: best[mode] });
+  }
+  return cards.sort((a, b) => b.works - a.works || b.reports - a.reports);
+}
+// `cards`: one per brand with enough reports (`works` false where it runs badly); `few`: AMD and NVIDIA when they
+// have too few reports for a label.
+export function labGpus(entry) {
+  const cards = runsOnFrom(entry, 'byVendor', LAB_GPU_BRANDS);
+  return { cards, few: ['AMD', 'NVIDIA'].filter((n) => !cards.some((c) => c.name === n)) };
+}
+// The same for Windows and Linux (`byOs`, from 2026-12-01's scoring runs on). A build in LAB_PLATFORMS shows its
+// one system (`only`), whatever the reports say.
+export function labSystems(entry, id) {
+  const only = LAB_PLATFORMS[id];
+  if (only) return { cards: [{ name: only, only: true, works: true }], few: [] };
+  const cards = runsOnFrom(entry, 'byOs', LAB_SYSTEM_NAMES);
+  return { cards, few: LAB_SYSTEM_NAMES.filter((n) => !cards.some((c) => c.name === n)) };
+}
+// Whether build `id` runs on `name` (a brand or a system) by those labels: the race's "Runs on" filter.
+export const labRunsOn = (entry, id, name) => [...labGpus(entry).cards, ...labSystems(entry, id).cards].some((c) => c.name === name && c.works);
 
 // A build needs this many testers in one ray-tracing mode before that mode's score counts: on the site's main
 // bar, its avatars and the race's ranks (owner asked for a minimum, 2026-11-30). With fewer, one keen group or a
