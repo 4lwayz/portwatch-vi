@@ -78,10 +78,6 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
 td.num, th.num { text-align: right; }
 .good { color: var(--green); font-weight: 700; }
 .bad { color: var(--red); font-weight: 700; }
-/* Why a report was flagged, under its row in "Your reports". */
-tr:has(+ tr.flag-why) td { border-bottom: 0; }
-tr.flag-why td { padding-top: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
-tr.flag-why b { color: var(--ink); }
 .warn { color: var(--gold); font-weight: 700; }
 .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--soft); border: 1px solid var(--line); }
 .pill.ok { color: var(--green); } .pill.no { color: var(--red); }

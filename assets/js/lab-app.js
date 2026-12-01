@@ -382,20 +382,7 @@ function renderMe() {
     ${gap}
     <p class="small muted">Points: ${POINTS.newBuild} a report on a build that still needs testers (under ${LAB_MIN_TESTERS} in that RT mode), halving each time its testers double (${testerPoints(LAB_ENOUGH_TESTERS)} at ${LAB_ENOUGH_TESTERS} testers, never under ${POINTS.floor}); a corrected report keeps what it first earned. +${POINTS.screenshot} with a checked screenshot, +${POINTS.log} with a frame-time log, and +${POINTS.accurate} later if your report lands close to what testers with similar PCs see. Levels also need your reports to hold up against everyone else's, so points alone don't level you up.</p>
     <h2>Your reports</h2>
-    ${m.reports.length ? `<table><thead><tr><th>Report</th><th>Build</th><th>When</th><th class="num">Points</th><th>Evidence</th></tr></thead><tbody>${m.reports.map((r) => `<tr><td>#${r.id}</td><td>${esc(r.build_name)}</td><td>${new Date(r.at).toLocaleString()}</td><td class="num">${r.flagged ? '<span class="bad">0 · didn\'t hold up</span>' : r.points + r.bonus}</td><td>${['None', 'Screenshot', 'Log', 'Checked by staff'][r.evidence]}</td></tr>${r.flagged ? `<tr class="flag-why"><td></td><td colspan="4">${flagReason(r)}</td></tr>` : ''}`).join('')}</tbody></table>
-    ${m.reports.some((r) => r.flagged) ? `<p class="small muted">A report that doesn't hold up has a number far from what testers with similar PCs see on that build. It still counts in the build's score, for less, but earns no points until the flag is lifted. Every scoring run (about hourly) checks it again: if it no longer stands out, the flag goes and its points come back. Think a flag is wrong? Ask staff in the server, with the report number and your evidence (a screenshot, a frame-time log or a recording). Staff can clear it.</p>` : ''}` : '<p class="muted">None yet.</p>'}`;
-}
-
-// Why the scoring run flagged a report (the API saves it with the flag since 2026-12-01).
-function flagReason(r) {
-  let why = null;
-  try { why = JSON.parse(r.flag_why || 'null'); } catch { /* shown as unexplained */ }
-  if (!Array.isArray(why) || !why.length) return 'Flagged before flags said why. The next scoring run checks it again and says why if it still stands out.';
-  return why.map((w) => (w.k === 'fps'
-    ? `Frame rate: you reported <b>${esc(w.v)} fps</b>; reports from other testers put a PC like yours${w.card ? ` (${esc(w.card)})` : ''} at about <b>${esc(w.e)} fps</b> on this build.`
-    : w.k === 'picture'
-      ? `Picture: your ratings come to <b>${pct(w.v)}</b> of the Series X picture; most testers' come to about <b>${pct(w.e)}</b>.`
-      : '')).filter(Boolean).join(' ');
+    ${m.reports.length ? `<table><thead><tr><th>Report</th><th>Build</th><th>When</th><th class="num">Points</th><th>Evidence</th></tr></thead><tbody>${m.reports.map((r) => `<tr><td>#${r.id}</td><td>${esc(r.build_name)}</td><td>${new Date(r.at).toLocaleString()}</td><td class="num">${r.points + r.bonus || '<span class="muted">0, back with the next scoring run</span>'}</td><td>${['None', 'Screenshot', 'Log', 'Checked by staff'][r.evidence]}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None yet.</p>'}`;
 }
 
 // ---------- routing ----------

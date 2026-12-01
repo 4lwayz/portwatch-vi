@@ -276,8 +276,7 @@ async function command(msg, member) {
     case '!untrust': return act({ action: 'untrust', user: user(args[0]) }, 'Done. Their reports now count for nothing, and they keep at most the Tester role. They aren\'t told.');
     case '!trust': return act({ action: 'trust', user: user(args[0]) }, 'Done.');
     case '!grant': return act({ action: 'grant', user: user(args[0]), level: (args[1] || '').toLowerCase() }, `Done: they keep at least ${args[1] || '?'} until \`!grant <@user> none\`. Roles follow within a couple of minutes.`);
-    case '!verify': return act({ action: 'verify', report: Number(args[0]) }, `Report ${args[0]} marked as checked by staff. If it was flagged, the flag is lifted and its points are back.`);
-    case '!unflag': return act({ action: 'unflag', report: Number(args[0]) }, `Report ${args[0]} cleared: if it was flagged, the flag is lifted and its points are back, and the scoring run won't flag it again. Sending it again starts it afresh.`);
+    case '!verify': return act({ action: 'verify', report: Number(args[0]) }, `Report ${args[0]} marked as checked by staff.`);
     case '!warn': {
       const uid = user(args[0]);
       if (!uid) return reply('Usage: `!warn <@user> <reason>`');
@@ -314,7 +313,7 @@ async function command(msg, member) {
       try { await mute(uid, null); } catch (e) { return reply(`Failed: ${e.message}`); }
       return reply('Unmuted.');
     }
-    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>` · `!unflag <reportId>` (clear a report flagged as not holding up) · `!delreport <reportId>`\nModeration: `!labban <@user> [reason]` · `!labunban <@user>` (the Lab site; a Fluxer ban also bans there) · `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.');
+    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>` · `!delreport <reportId>`\nModeration: `!labban <@user> [reason]` · `!labunban <@user>` (the Lab site; a Fluxer ban also bans there) · `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.');
   }
 }
 

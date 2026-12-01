@@ -96,10 +96,6 @@ export const CONFIG = {
   // A build is flagged when 25%+ of its reports come from accounts under 2 days old (still on the trust ramp) AND that's at least twice
   // the share across all builds (so launch day, when everyone is new, doesn't flag everything).
   burst: { newDays: 2, share: 0.25, vsAll: 2, minReports: 10 },
-  // When a report "doesn't hold up" (flagWhy). z: how many spreads from what's expected. minTesters: none in a
-  // mode with fewer testers than this (LAB_MIN_TESTERS). groupStrength: reports a group needs before its own
-  // frame-rate offset counts for half (fitPerf).
-  flag: { z: 4, minTesters: 25, groupStrength: 3 },
 };
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -352,41 +348,6 @@ function fitPerf(rows, state, cfg) {
   const mad = wMad(P.map((x) => [x.y - pred(x), weight(x)]), 0);
   state.sigma.perf = Math.max(cfg.floors.perf, (mad ?? 0.2) * 1.4826);
   for (const x of P) { x.z.perf = (x.y - pred(x)) / state.sigma.perf; x.zw = huber(x.z.perf, cfg.huberK); }
-  // Whether a report is flagged is judged against its own group on its build (owner's flag fix, 2026-12-01):
-  // with ray tracing on, by GPU brand (a card's raster rank says little there: AMD and older NVIDIA cards lose
-  // far more), and cards that ran out of video memory apart from the rest (they run far below their rank).
-  // Before this, about a third of reports that reached the game world were flagged. Each group's offset is the
-  // weighted median of its residuals, shrunk towards 0 until it has several reports. It only decides flags
-  // (zFlag): z, the Huber weights and reliability, and so the scores, stay as they were. Feeding it into them
-  // too lowered every build's frame rate by 7-13% in a test, since slow groups then counted in full.
-  const groupOf = (x) => `${x.build}|${x.build.endsWith('~rt') ? x.vendor || '' : ''}|${x.vramFull ? 'full' : ''}`;
-  const groups = new Map();
-  for (const x of P) {
-    const g = groups.get(groupOf(x)) || [];
-    g.push([x.y - pred(x), weight(x)]);
-    groups.set(groupOf(x), g);
-  }
-  const offsets = new Map([...groups].map(([k, g]) => [k, (weightedMedian(g) ?? 0) * (g.length / (g.length + cfg.flag.groupStrength))]));
-  for (const x of P) {
-    const expected = pred(x) + (offsets.get(groupOf(x)) || 0);
-    x.expFps = Math.exp(expected);
-    x.zFlag = (x.y - expected) / state.sigma.perf;
-  }
-}
-
-// Why a report doesn't hold up, or null (a report the scoring run flags earns no points and is left out of the
-// public stats; it still counts in the score, for less). Only frame rate and picture are judged: video memory
-// and RAM readings grow with how much the PC has, so they aren't comparable between testers. Never in a mode
-// with fewer than cfg.flag.minTesters testers (a median of a handful of reports isn't "what others see"), and
-// never a report staff cleared (!unflag) or checked (evidence 3). Each run judges every report afresh, so a
-// flag that no longer applies is lifted and its points come back (the API's admin/apply).
-function flagWhy(x, build, state, cfg) {
-  if (x.ev >= 3 || x.r.cleared || build.testers < cfg.flag.minTesters) return null;
-  const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
-  const why = [];
-  if (Math.abs(x.zFlag ?? 0) > cfg.flag.z) why.push({ k: 'fps', v: r1(Math.exp(x.y)), e: r1(x.expFps), card: x.card });
-  if (Math.abs(x.z.render ?? 0) > cfg.flag.z) why.push({ k: 'picture', v: r2(x.render), e: r2(state.med.render.get(x.build)) });
-  return why.length ? why : null;
 }
 
 // Weighted median per build for one value (fidelity, video memory, RAM), and each report's distance from it.
@@ -570,16 +531,17 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
     };
   }
 
-  // Per tester: `checked`, every report this run judged; `flagged`, those that don't hold up, each with why.
+  // Per tester: reliability, and the reports that landed close to everyone else's (+POINTS.accurate). No
+  // report loses its points for standing out (owner, 2026-12-01: "I don't want people who submit genuine tests
+  // to get them removed"): until then the run flagged reports far from the rest and took their points, and
+  // about a third of reports that reached the game world were flagged, most of them honest (AMD cards with RT
+  // on, 8 GB cards out of video memory). A wild report just counts for less in the score (steps 5 and 6 above).
   const outUsers = {};
   for (const x of rows) {
-    const u = outUsers[x.user] || (outUsers[x.user] = { reliability: Math.round(state.rel(x.user) * 1000) / 1000, reports: 0, checked: [], accurate: [], flagged: [] });
+    const u = outUsers[x.user] || (outUsers[x.user] = { reliability: Math.round(state.rel(x.user) * 1000) / 1000, reports: 0, accurate: [] });
     u.reports += 1;
-    u.checked.push(x.r.id);
     const zs = Object.values(x.z);
     if (builds[x.build].testers >= 8 && zs.length && zs.every((z) => Math.abs(z) < 1.5)) u.accurate.push(x.r.id);
-    const why = flagWhy(x, builds[x.build], state, cfg);
-    if (why) u.flagged.push({ id: x.r.id, why });
   }
 
   // Each build's published result is its better mode (by score; RT on wins a tie), labelled with which one

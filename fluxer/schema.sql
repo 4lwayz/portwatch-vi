@@ -53,13 +53,12 @@ CREATE TABLE IF NOT EXISTS reports (
   rt TEXT NOT NULL DEFAULT 'off' CHECK (rt IN ('on', 'off')), -- ray tracing: on and off are separate modes
   version TEXT,                        -- commit or release the tester ran
   at INTEGER NOT NULL,
-  data TEXT NOT NULL,                  -- the report as JSON, with a copy of the rig at the time; the API adds
-                                       -- flagWhy (why the scoring run flagged it) and cleared (staff !unflag)
+  data TEXT NOT NULL,                  -- the report as JSON, with a copy of the rig at the time
   evidence INTEGER NOT NULL DEFAULT 0, -- 0 none, 1 screenshot checked by the API, 2 frame-time log, 3 checked by staff
   points INTEGER NOT NULL DEFAULT 0,
   bonus INTEGER NOT NULL DEFAULT 0,    -- accuracy bonus, paid once by the aggregation run
-  flagged INTEGER NOT NULL DEFAULT 0,  -- the latest scoring run found it doesn't hold up: its points stay here but
-                                       -- are off the tester's total until a run or staff lifts the flag
+  flagged INTEGER NOT NULL DEFAULT 0,  -- unused since 2026-12-01 (reports no longer lose points for standing out);
+                                       -- the scoring run's first write-back lifts any still set, points and all
   UNIQUE (user_id, build_id, rig_id, rt) -- a new report from the same PC and RT mode replaces the old one
 );
 CREATE INDEX IF NOT EXISTS reports_build ON reports (build_id, at);
