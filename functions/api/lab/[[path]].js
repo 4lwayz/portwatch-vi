@@ -134,11 +134,15 @@ async function relevel(env, userId, ctx) {
   if (!user) return null;
   const stats = await statsFor(env, user);
   const earned = levelFor(stats).level;
+  // Reliability can't take a level away (owner, 2026-12-01). It still has to be met to go up, but a tester keeps
+  // the level they hold while everything else it needs (specs, builds, points...) still holds. It is judged
+  // against the median every hour, so testers were losing Trusted Tester for reports a little apart from the rest.
+  const kept = Math.min(user.level || 0, levelFor({ ...stats, reliability: Infinity }).level);
   // Floors that the stats can't take away: staff are Trusted Testers at least, and a level staff granted by
   // hand (!grant, or the 2026-11-30 restore for testers who had Trusted before it needed evidence) stays.
   await ensureGrants(env);
   const granted = (await env.LAB_DB.prepare('SELECT level FROM grants WHERE user_id = ?').bind(userId).first())?.level || 0;
-  const level = user.untrusted ? Math.min(1, earned) : Math.max(earned, user.staff ? 2 : 0, granted);
+  const level = user.untrusted ? Math.min(1, earned) : Math.max(earned, kept, user.staff ? 2 : 0, granted);
   if (level !== user.level) {
     await env.LAB_DB.batch([
       env.LAB_DB.prepare('UPDATE users SET level = ?, updated_at = ? WHERE id = ?').bind(level, Date.now(), userId),
@@ -636,6 +640,15 @@ function summariseMode(list) {
   const width = [1, 2, 5, 10, 20, 50].find((w) => Math.floor(top / w) + 1 <= 16) || 50;
   const bins = Array(Math.floor(top / width) + 1).fill(0);
   for (const r of fpsRows) bins[Math.floor(r.fps / width)] += 1;
+  // The same frame rates in groups that start at the slowest report instead of 0, as narrow as fits 16 bars
+  // (2026-12-01: 25 testers between 15 and 30 fps plus one at 55 had made four 5-fps bars from 0). A new
+  // field, so a browser still running the old chart keeps reading `hist` with its 0-based labels.
+  const low = fpsRows.length ? Math.min(...fpsRows.map((r) => r.fps)) : 0;
+  const span = (w) => Math.floor(top / w) - Math.floor(low / w) + 1;
+  const binWidth = [1, 2, 5, 10, 20, 50].find((w) => span(w) <= 16) || 50;
+  const first = Math.floor(low / binWidth);
+  const groups = Array(span(binWidth)).fill(0);
+  for (const r of fpsRows) groups[Math.floor(r.fps / binWidth) - first] += 1;
   const played = list.filter((x) => finite(x.d.minutes) > 0);
   const hours = played.reduce((s, x) => s + finite(x.d.minutes) / 60, 0);
   const crashes = played.reduce((s, x) => s + (finite(x.d.crashes) || 0), 0);
@@ -661,6 +674,7 @@ function summariseMode(list) {
       ...spread(fpsRows.map((r) => r.fps)),
       low: spread(world.map((x) => lowOf(x.d))).median,
       hist: { width, counts: bins },
+      groups: { width: binWidth, start: first * binWidth, counts: groups },
       byCard: [...groupBy(fpsRows, (r) => r.x.d.rig?.gpu || null).entries()]
         .map(([card, rs]) => ({ card, n: rs.length, median: spread(rs.map((r) => r.fps)).median }))
         .sort((a, b) => b.n - a.n || b.median - a.median).slice(0, 12),

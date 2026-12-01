@@ -479,6 +479,8 @@ fieldset:disabled .step { opacity: .55; }
 .ls-hit:focus-visible .ls-col { stroke: var(--ink); stroke-width: 2; }
 .ls-mark { stroke: var(--ink-2); stroke-width: 1; }
 .ls-mark-label { fill: var(--ink-2); font: 600 11px var(--body); }
+/* A frame-rate bar's count, above it. */
+.ls-col-n { fill: var(--ink-2); font: 700 11px var(--body); font-variant-numeric: tabular-nums; pointer-events: none; }
 .ls-line { fill: none; stroke: var(--viz-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .ls-dot { fill: var(--viz-1); stroke: var(--bg); stroke-width: 2; outline: none; }
 .ls-dot.is-on, .ls-dot:focus { r: 6px; }
