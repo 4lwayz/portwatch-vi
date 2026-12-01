@@ -192,11 +192,20 @@ function renderBuilds() {
         <span class="ladder-name">${esc(stepName(reached))}</span>${r.worksShare ? `<span class="muted small">${pct(r.worksShare)} of PCs</span>` : ''}
       </div>` : '';
     const short = isShort(b);
-    const have = modeTesters(entry, '');
-    const needMeter = short ? `<div class="need-meter" title="${esc(`Needs ${LAB_MIN_TESTERS} testers in one RT mode to go on the site's bar`)}">
-        <span class="need-track"><i style="width:${Math.min(100, (have / LAB_MIN_TESTERS) * 100)}%"></i></span>
-        <span><b>${have}</b>/${LAB_MIN_TESTERS} testers to rank</span>
-      </div>` : '';
+    // One meter per RT mode; the one nearest LAB_MIN_TESTERS (and not about a known issue) is outlined with what
+    // it still needs, so testers who can choose go where a report ranks the build soonest (as on the homepage).
+    const count = (m) => modeTesters(entry, m);
+    const noted = labNotice(b.id)?.mode;
+    const next = ['on', 'off'].filter((m) => m !== noted && count(m) > 0).sort((x, y) => count(y) - count(x))[0];
+    const needMeter = short ? `<div class="need-meters">${['on', 'off'].map((m) => {
+        const n = count(m);
+        const left = Math.max(0, LAB_MIN_TESTERS - n);
+        return `<div class="need-meter${m === next ? ' is-next' : ''}" title="${esc(`RT ${m}: ${n} of ${LAB_MIN_TESTERS} testers. ${left} more and the build goes on the site's bar.`)}">
+          <span class="need-mode">RT ${m}</span>
+          <span class="need-track"><i style="width:${Math.min(100, (n / LAB_MIN_TESTERS) * 100)}%"></i></span>
+          <span><b>${n}</b>/${LAB_MIN_TESTERS}</span>${m === next ? `<span class="need-next">${left} to go</span>` : ''}
+        </div>`;
+      }).join('')}</div>` : '';
     const pts = pointsFor(b.id);
     const shown = paid.get(b.id);
     const ptsTip = short ? needTip : `A report now earns ${pts.off} points with RT off and ${pts.on} with RT on, plus ${POINTS.screenshot} with a 4K screenshot. ${CURVE}`;

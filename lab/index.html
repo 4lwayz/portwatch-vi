@@ -121,6 +121,9 @@
               <label>Video memory used <span class="unit" data-unit="GB"><input name="vramUsed" type="number" step="0.1" min="0" max="48" inputmode="decimal"></span></label>
               <label>RAM used by the game <span class="unit" data-unit="GB"><input name="ramUsed" type="number" step="0.5" min="0" max="256" inputmode="decimal"></span></label>
             </div>
+            <!-- Most testers had been typing the whole PC's RAM in use (it grew with the RAM installed: about 14 GB
+                 on 16 GB PCs, 25 on 32, 30+ on 64), while the game itself uses about 10 to 12 GB (2026-12-01). -->
+            <p class="hint">RAM: the game's own process, not the whole PC. On Windows, Task Manager → Details → the game's .exe, Memory column (or CapFrameX's game memory). On Linux, MangoHud's procmem or htop's RES.</p>
             <div class="choices cols">
               <label><input type="checkbox" name="vramOut"> <span>Ran out of video memory <small>Heavy stutter, missing textures, a warning</small></span></label>
               <label><input type="checkbox" name="ramOut"> <span>RAM was full <small>The PC slowed down and paged to disk</small></span></label>

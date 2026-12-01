@@ -156,6 +156,13 @@ header.lab-top nav a.login { background: var(--btn-grad); color: #fff; border-co
 .need-meter > span:last-child { white-space: nowrap; }
 .need-track { position: relative; flex: 1 1 80px; max-width: 220px; height: 8px; border-radius: 999px; background: color-mix(in srgb, #2f8cff 14%, var(--soft)); overflow: hidden; }
 .need-track i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #2f8cff 60%, #6366f1); }
+/* One meter per RT mode; the closest to the minimum is outlined with what it still needs. */
+.need-meters { display: grid; gap: 6px; margin-top: 12px; }
+.need-meters .need-meter { margin-top: 0; }
+.need-mode { width: 52px; flex: none; font-size: 12px; font-weight: 700; color: var(--muted); }
+.need-meter.is-next .need-mode { color: var(--need-ink); }
+.need-meter.is-next .need-track { box-shadow: 0 0 0 1.5px color-mix(in srgb, #2f8cff 70%, transparent); }
+.need-next { padding: 1px 8px; border-radius: 999px; border: 1.5px solid var(--need-ink); color: var(--need-ink); font-size: 12px; font-weight: 800; white-space: nowrap; }
 /* The three tracks: name, bar, figure. */
 .tracks, .lvl-bars { display: grid; gap: 8px; margin-top: 14px; }
 .trk { display: grid; grid-template-columns: 128px minmax(60px, 1fr) minmax(92px, auto); gap: 12px; align-items: center; font-size: 13.5px; }

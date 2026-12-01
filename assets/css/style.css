@@ -550,6 +550,14 @@ html:not([lang="en"]) .nav-links a { padding-inline: 9px; }
 .lab-need { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lab-need-bar { width: 84px; height: 6px; border-radius: 999px; background: var(--soft-2); overflow: hidden; }
 .lab-need-bar i { display: block; height: 100%; border-radius: inherit; background: var(--lab-grad); }
+/* One meter per RT mode; the mode closest to the minimum (labModeMeters) is outlined in blue with what it still
+   needs. The blue mixes towards the text colour, so it stays readable in both themes. */
+.lab-modes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.lab-need-mode { font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+.lab-modes .lab-need-bar { width: 64px; }
+.lab-need.is-next .lab-need-mode { color: color-mix(in srgb, #2f8cff 80%, var(--ink)); }
+.lab-need.is-next .lab-need-bar { box-shadow: 0 0 0 1.5px color-mix(in srgb, #2f8cff 70%, transparent); }
+.lab-need-next { padding: 1px 8px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, #2f8cff 80%, var(--ink)); color: color-mix(in srgb, #2f8cff 80%, var(--ink)); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .chip:focus-visible { outline: 2px solid var(--lab-ink); outline-offset: 1px; }
 @media (max-width: 760px) { .tracks.is-lab { grid-template-columns: minmax(0, 1fr); } }
 

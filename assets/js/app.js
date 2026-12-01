@@ -625,22 +625,43 @@ function labTracks(b) {
   </div>`;
 }
 
+// A waiting build's testers in each RT mode (only the chips' mode when one is picked), as small meters. The mode
+// nearest LAB_MIN_TESTERS is highlighted with how many it still needs, unless a known issue is about that mode,
+// so testers who can choose go where a report brings the build onto the bar soonest. Testers split between the
+// modes had left vesper at 20 + 22 and VIctory-xmem at 18 + 14, neither ranked (2026-12-01).
+function labModeMeters(b) {
+  const modes = b.rt ? [b.rt] : LAB_MODES;
+  const count = (m) => b.modes?.[m]?.testers || 0;
+  const noted = labNotice(b.id)?.mode;
+  const next = modes.length > 1 ? modes.filter((m) => m !== noted && count(m) > 0).sort((x, y) => count(y) - count(x))[0] : null;
+  return `<span class="lab-modes">${modes.map((m) => {
+    const n = count(m);
+    const left = Math.max(0, LAB_MIN_TESTERS - n);
+    const mode = labRt({ rt: m });
+    return `<span class="lab-need${m === next ? ' is-next' : ''}" title="${esc(t('labWaiting.modeTip', { mode, n, min: LAB_MIN_TESTERS, left }))}">
+      <span class="lab-need-mode">${esc(mode)}</span>
+      <span class="lab-need-bar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, n / LAB_MIN_TESTERS) * 100)}%"></i></span>
+      <span>${esc(t('labWaiting.modeCount', { n, min: LAB_MIN_TESTERS }))}</span>
+      ${m === next ? `<span class="lab-need-next">${esc(t('labWaiting.toGo', { n: left }))}</span>` : ''}
+    </span>`;
+  }).join('')}</span>`;
+}
+
 // Open for testing, but short of LAB_MIN_TESTERS in any one mode (or in the mode the chips pick): no score or
-// rank yet, only how close each is, and the points a report on it earns (the API pays the most while the build
-// is short in the mode tested: testerPoints).
+// rank yet, only how close each mode is, and the points a report on it earns (the API pays the most while the
+// build is short in the mode tested: testerPoints).
 function labWaiting(list) {
   const earn = POINTS.newBuild;
   const tip = t('labWaiting.pointsTip', { ...labCurve(), n: earn });
   return `<li class="lab-pending">
     <p class="lab-pending-title">${esc(t('labWaiting.title'))}</p>
-    <p class="lab-pending-sub">${esc(t('labWaiting.sub', { n: LAB_MIN_TESTERS }))} ${esc(t('labWaiting.subPoints', { n: earn }))}</p>
+    <p class="lab-pending-sub">${esc(t('labWaiting.sub', { n: LAB_MIN_TESTERS }))} ${esc(t('labWaiting.subPoints', { n: earn }))} ${esc(t('labWaiting.subNext'))}</p>
     <ul>${list.map((b) => {
       const url = labUrl(b);
       return `<li id="lab-${esc(b.id)}">
         <b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener nofollow">${esc(b.name)}</a>` : esc(b.name)}</b>
         ${labPlatformTag(b)}
-        ${b.rt ? `<span class="tag tag-rt">${esc(labRt(b))}</span>` : ''}
-        <span class="lab-need"><span class="lab-need-bar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, b.testers / LAB_MIN_TESTERS) * 100)}%"></i></span>${esc(t('labWaiting.count', { n: b.testers, min: LAB_MIN_TESTERS }))}</span>
+        ${labModeMeters(b)}
         <span class="lab-bonus" title="${esc(tip)}">${esc(t('labWaiting.bonus', { n: earn }))}</span>
         <a class="lab-btn is-primary" href="lab/#report/${esc(labHash(b))}">${esc(t('labCard.report'))}</a>
         ${labNoticeHtml(b)}
