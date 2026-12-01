@@ -18,20 +18,20 @@ const REF = 'gamer-053645e'; // affiliate code (?igr=)
 // Instant Gaming's store for each site language. It redirects the English product slugs and keeps ?igr=.
 const STORE = { en: 'en', 'pt-BR': 'br', es: 'es' };
 
-const PRICES_CHECKED = Date.parse('2026-11-30T17:05:00Z');
+const PRICES_CHECKED = Date.parse('2026-12-01T20:44:00Z');
 const PRICE_TTL_MS = 24 * 3600e3;
 const CDN = 'https://gaming-cdn.com/images/products';
 
 const PRODUCTS = {
-  xbox: { path: '15505-buy-grand-theft-auto-vi-xbox-series-x-s-microsoft-store/', name: 'Grand Theft Auto VI', plat: 'Xbox Series X|S', short: 'Xbox Series X|S', price: 60.99, off: 24,
+  xbox: { path: '15505-buy-grand-theft-auto-vi-xbox-series-x-s-microsoft-store/', name: 'Grand Theft Auto VI', plat: 'Xbox Series X|S', short: 'Xbox Series X|S', price: 64.99, off: 19,
     img: `${CDN}/15505/380x218/grand-theft-auto-vi-xbox-series-x-s-microsoft-store-cover.jpg` },
-  ps5: { path: '15506-buy-grand-theft-auto-vi-playstation-5-playstation-store/', name: 'Grand Theft Auto VI', plat: 'PlayStation 5', short: 'PS5', price: 67.99, off: 15,
+  ps5: { path: '15506-buy-grand-theft-auto-vi-playstation-5-playstation-store/', name: 'Grand Theft Auto VI', plat: 'PlayStation 5', short: 'PS5', price: 68.99, off: 14,
     img: `${CDN}/15506/380x218/grand-theft-auto-vi-playstation-5-playstation-store-cover.jpg` },
-  ultimate: { path: '23073-buy-grand-theft-auto-vi-ultimate-edition-xbox-series-x-s-microsoft-store/', name: 'GTA VI Ultimate Edition', plat: 'Xbox Series X|S', price: 75.99, off: 24,
+  ultimate: { path: '23073-buy-grand-theft-auto-vi-ultimate-edition-xbox-series-x-s-microsoft-store/', name: 'GTA VI Ultimate Edition', plat: 'Xbox Series X|S', price: 78.99, off: 21,
     img: `${CDN}/23073/380x218/grand-theft-auto-vi-ultimate-edition-xbox-series-x-s-microsoft-store-cover.jpg` },
-  gtav: { path: '4211-buy-grand-theft-auto-v-enhanced-pc-rockstar/', name: 'GTA V Enhanced', plat: 'PC · Rockstar', price: 8.99, off: 70,
+  gtav: { path: '4211-buy-grand-theft-auto-v-enhanced-pc-rockstar/', name: 'GTA V Enhanced', plat: 'PC · Rockstar', price: 9.79, off: 67,
     img: `${CDN}/4211/380x218/grand-theft-auto-v-enhanced-pc-rockstar-cover.jpg` },
-  rdr2: { path: '5653-buy-red-dead-redemption-2-ultimate-edition-ultimate-edition-pc-game-rockstar/', name: 'RDR2 Ultimate Edition', plat: 'PC · Rockstar', price: 16.09, off: 84,
+  rdr2: { path: '5653-buy-red-dead-redemption-2-ultimate-edition-ultimate-edition-pc-game-rockstar/', name: 'RDR2 Ultimate Edition', plat: 'PC · Rockstar', price: 17.39, off: 83,
     img: `${CDN}/5653/380x218/red-dead-redemption-2-ultimate-edition-ultimate-edition-pc-game-rockstar-cover.jpg` },
 };
 
@@ -81,7 +81,7 @@ export function renderSponsor(fns) {
         '<div class="ig-sun" aria-hidden="true"></div>' +
         '<div class="ig-banner-head">' +
           '<div>' +
-            `<p class="ig-head">${brand}${adTag()}${fresh ? `<span class="ig-bf">${esc(t('ig.blackFriday'))}</span>` : ''}</p>` +
+            `<p class="ig-head">${brand}${adTag()}</p>` +
             `<h2 class="ig-title">${esc(t('ig.bannerTitle'))}</h2>` +
             `<p class="ig-sub">${esc(t('ig.bannerText'))}</p>` +
           '</div>' +
