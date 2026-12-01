@@ -2,9 +2,10 @@
 //  1. Downloads the last 30 days of reports from the Lab API (functions/api/lab, admin token).
 //  2. Runs the engine (assets/js/lab-engine.js) over all of them.
 //  3. Writes data/community.json, which the site reads (the main bar, the race and the Lab page).
-//  4. Sends each tester's new reliability and accuracy bonuses back to the API, which updates points and
-//     levels and queues their Fluxer roles. Reports are no longer flagged (owner, 2026-12-01); the first call
-//     asks the API to lift any flag still standing, with its points.
+//  4. Sends each tester's new reliability back to the API (it weights their reports in the next run; since
+//     2026-12-01 it pays no bonus and gates no level), which updates levels and queues their Fluxer roles.
+//     Reports are no longer flagged (owner, 2026-12-01); the first call asks the API to lift any flag still
+//     standing, with its points.
 //  5. Posts score changes to #results and anything odd (a burst of new accounts, a big jump) to #owner-desk.
 // Steps 1-3 take seconds; step 4 takes about 15 minutes (it relevels every tester, ~1,300 on 2026-12-01). Run
 // in one go, the scores waited for it before they could be committed, so the workflow runs two parts
@@ -43,7 +44,7 @@ async function post(url, content) {
   }
 }
 
-// 4. Reliability and bonuses back to the Lab, 40 testers per call, then drain the Fluxer role queue.
+// 4. Reliability and levels back to the Lab, 40 testers per call, then drain the Fluxer role queue.
 async function sendLevels(users) {
   const entries = Object.entries(users);
   if (DRY) { console.log(`Would send levels for ${entries.length} testers.`); return; }

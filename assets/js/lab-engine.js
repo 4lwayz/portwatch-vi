@@ -29,12 +29,17 @@
 //  6. Truth discovery: testers whose reports keep landing far from what others see lose weight, which
 //     moves the averages, which updates the weights again. Six rounds settle it. Hidden frame generation or a
 //     lower upscaling preset shows up here: it makes a card look 1.5 to 3 times faster than every other card like it.
+//     This weight is all it does. Since 2026-12-01 landing close to the rest earns no points and no level: the
+//     public Stats view shows every build's median, so paying for agreement paid for copying it (a tester's
+//     point, the owner agreed). Points come from testing, and a frame-time log, checked by the Lab API from its
+//     frames, is what earns more.
 //  7. "How far it gets" is the furthest ladder step several independent testers confirm, with evidence
 //     needed from "In the world" on.
 //  8. A number is published only once enough independent weight is behind it.
 //
-// The method is public (the repo is), so none of this relies on secrecy: it relies on evidence, on trust
-// that has to be earned with reports that hold up, and on statistics that a minority can't move.
+// The method is public (the repo is), and so are each build's medians (the Stats view), so none of this relies on
+// secrecy, and nothing pays for landing near them: it relies on evidence the Lab checks itself, and on statistics
+// that a minority can't move.
 
 import { GPUS, CPUS, findGpu, findCpu } from './lab-hardware.js';
 import { scoreEffort } from './scoring.js';
@@ -539,17 +544,16 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
     };
   }
 
-  // Per tester: reliability, and the reports that landed close to everyone else's (+POINTS.accurate). No
-  // report loses its points for standing out (owner, 2026-12-01: "I don't want people who submit genuine tests
-  // to get them removed"): until then the run flagged reports far from the rest and took their points, and
-  // about a third of reports that reached the game world were flagged, most of them honest (AMD cards with RT
-  // on, 8 GB cards out of video memory). A wild report just counts for less in the score (steps 5 and 6 above).
+  // Per tester: reliability, which only weights their reports in the next run's scores. No report loses its
+  // points for standing out (owner, 2026-12-01: "I don't want people who submit genuine tests to get them
+  // removed"): until then the run flagged reports far from the rest and took their points, and about a third of
+  // reports that reached the game world were flagged, most of them honest (AMD cards with RT on, 8 GB cards out of
+  // video memory). And none gains points for fitting in: until later that day, reports close to the rest earned
+  // +POINTS.accurate, which rewarded copying the public medians (step 6). A wild report just counts for less.
   const outUsers = {};
   for (const x of rows) {
-    const u = outUsers[x.user] || (outUsers[x.user] = { reliability: Math.round(state.rel(x.user) * 1000) / 1000, reports: 0, accurate: [] });
+    const u = outUsers[x.user] || (outUsers[x.user] = { reliability: Math.round(state.rel(x.user) * 1000) / 1000, reports: 0 });
     u.reports += 1;
-    const zs = Object.values(x.z);
-    if (builds[x.build].testers >= 8 && zs.length && zs.every((z) => Math.abs(z) < 1.5)) u.accurate.push(x.r.id);
   }
 
   // Each build's published result is its better mode (by score; RT on wins a tie), labelled with which one
@@ -586,8 +590,10 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
 
 // A plain report's points depend on how many testers the build already has in the ray-tracing mode tested
 // (owner, 2026-12-01: the most for new builds, progressively less for builds tested enough). See testerPoints.
-// Evidence and accuracy bonuses are the same on every build. `report` and `needsTesters` are the pre-2026-12-01
-// pair, kept adding up to newBuild for pages cached from before (app.js and lab-app.js used to add them up).
+// Evidence bonuses are the same on every build. `report` and `needsTesters` are the pre-2026-12-01 pair, kept
+// adding up to newBuild for pages cached from before (app.js and lab-app.js used to add them up). `accurate` was the
+// bonus for a report close to everyone else's, no longer paid since 2026-12-01 (step 6 at the top); bonuses already
+// paid were kept.
 export const POINTS = { newBuild: 20, floor: 2, screenshot: 10, log: 25, accurate: 10, report: 10, needsTesters: 10 };
 
 // Testers in one ray-tracing mode at which a build counts as tested enough. A 2026-12-01 simulation of this
@@ -766,9 +772,10 @@ export function modeToGo(entry, mode) {
   if (mode !== 'on' && mode !== 'off') return Math.min(modeToGo(entry, 'on'), modeToGo(entry, 'off'));
   return Math.max(0, LAB_MIN_TESTERS - modeTesters(entry, mode), ...modeMissing(entry, mode).map((x) => x.need || 1));
 }
-// What each Fluxer role needs. Levels need reliability as well as points, so a pile of made-up reports
-// earns points but never the perks. A level is lost again if reliability drops below its bar. The API compares
-// reliability with the typical active tester's (statsFor in functions/api/lab), so 1.0 is typical.
+// What each Fluxer role needs. Until 2026-12-01 levels also needed reliability (how close a tester's reports
+// landed to everyone else's), meant to keep a pile of made-up reports from earning the perks. But the Stats view
+// publishes every build's median, so it was easiest met by copying the median, and honest testers whose PCs or
+// results differ missed it. Evidence is what the higher levels need instead.
 export const LEVELS = [
   { level: 0, key: 'visitor', name: 'Visitor', needs: {} },
   { level: 1, key: 'tester', name: 'Tester', needs: { specs: true } },
@@ -776,10 +783,10 @@ export const LEVELS = [
   // nominated joke builds. Requiring 2 reports with evidence stopped almost everyone (most testers can't take
   // 4K screenshots), so the owner made evidence optional but worth more. Since 2026-12-01 a plain report earns
   // 2 to 20 (testerPoints), so 50 points means 3 reports on builds that need testers, or more on busy ones, or
-  // reports with screenshots or that hold up against everyone else's (+10 each).
-  { level: 2, key: 'trusted', name: 'Trusted Tester', needs: { specs: true, builds: 3, points: 50, reliability: 0.6 } },
-  { level: 3, key: 'veteran', name: 'Veteran Tester', needs: { specs: true, builds: 8, reports: 15, evidence: 3, reliability: 0.75, points: 300 } },
-  { level: 4, key: 'lead', name: 'Lab Lead', needs: { specs: true, builds: 15, reports: 50, evidence: 10, reliability: 0.85, points: 1000 } },
+  // reports with a screenshot (+10) or a frame-time log (+25).
+  { level: 2, key: 'trusted', name: 'Trusted Tester', needs: { specs: true, builds: 3, points: 50 } },
+  { level: 3, key: 'veteran', name: 'Veteran Tester', needs: { specs: true, builds: 8, reports: 15, evidence: 3, points: 300 } },
+  { level: 4, key: 'lead', name: 'Lab Lead', needs: { specs: true, builds: 15, reports: 50, evidence: 10, points: 1000 } },
 ];
 
 export const evidencePoints = (evidence = 0) => (evidence >= 2 ? POINTS.log : evidence >= 1 ? POINTS.screenshot : 0);
@@ -817,6 +824,5 @@ export function nextLevelGap(stats, atLeast = 0) {
   const pointsBefore = gap.length;
   more(stats.points, n.points || 0, 'point', 'points');
   if (gap.length > pointsBefore) gap[gap.length - 1] += ` (a report earns ${POINTS.newBuild} on a build that needs testers, down to ${POINTS.floor} on one with hundreds; +${POINTS.screenshot} with a screenshot, +${POINTS.log} with a frame-time log)`;
-  if ((stats.reliability ?? 1) < (n.reliability || 0)) gap.push('reports closer to what others with similar PCs see');
   return { next, gap };
 }
