@@ -260,7 +260,7 @@ async function me(req, env) {
   const user = await currentUser(req, env);
   if (!user) return json({ signedIn: false });
   const rigs = await env.LAB_DB.prepare('SELECT id, label, gpu, gpu_vram, cpu, ram, os FROM rigs WHERE user_id = ? ORDER BY id').bind(user.id).all();
-  const reports = await env.LAB_DB.prepare(`SELECT r.id, r.build_id, b.name AS build_name, r.at, r.evidence, r.points, r.bonus, r.flagged FROM reports r JOIN builds b ON b.id = r.build_id
+  const reports = await env.LAB_DB.prepare(`SELECT r.id, r.build_id, b.name AS build_name, r.at, r.evidence, r.points, r.bonus, r.flagged, json_extract(r.data, '$.flagWhy') AS flag_why FROM reports r JOIN builds b ON b.id = r.build_id
     WHERE r.user_id = ? ORDER BY r.at DESC LIMIT 50`).bind(user.id).all();
   const stats = await statsFor(env, user);
   // What they've endorsed and flagged, so the builds list shows "Take back" and "Flagged" on those.
@@ -397,7 +397,8 @@ async function submitReport(req, env, user, ctx) {
   // report after the build got busy mustn't cost points, and re-sending never earned more.
   const old = await env.LAB_DB.prepare('SELECT id, points, bonus, at, evidence, flagged FROM reports WHERE user_id = ? AND build_id = ? AND rig_id = ? AND rt = ?').bind(user.id, build.id, rig.id, report.rt).first();
   let base;
-  if (old && !old.flagged) base = Math.max(0, (old.points || 0) - evidencePoints(old.evidence));
+  // A flagged report keeps its points on its row (flags since 2026-12-01; earlier ones were zeroed: those take the curve).
+  if (old && old.points > 0) base = Math.max(POINTS.floor, old.points - evidencePoints(old.evidence));
   else {
     const community = await env.ASSETS.fetch(new Request(new URL('/data/community.json', req.url))).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     let testers;
@@ -410,8 +411,9 @@ async function submitReport(req, env, user, ctx) {
     env.LAB_DB.prepare(`INSERT INTO reports (user_id, build_id, rig_id, rt, version, at, data, evidence, points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id, build_id, rig_id, rt) DO UPDATE SET version = excluded.version, at = excluded.at, data = excluded.data, evidence = excluded.evidence, points = excluded.points, bonus = 0, flagged = 0`)
       .bind(user.id, build.id, rig.id, report.rt, report.version, report.at, JSON.stringify(report), evidence, points),
-    // A replaced report gives back its old points first, so resubmitting doesn't farm points.
-    env.LAB_DB.prepare('UPDATE users SET points = points - ? + ?, updated_at = ? WHERE id = ?').bind(old ? old.points + old.bonus : 0, points, Date.now(), user.id),
+    // A replaced report gives back its old points first, so resubmitting doesn't farm points (a flagged one's are
+    // already off the total). The new one starts unflagged: the next scoring run judges it afresh.
+    env.LAB_DB.prepare('UPDATE users SET points = points - ? + ?, updated_at = ? WHERE id = ?').bind(old && !old.flagged ? old.points + old.bonus : 0, points, Date.now(), user.id),
   ];
   if (shot?.ok) stmts.push(env.LAB_DB.prepare('INSERT OR REPLACE INTO evidence_used (message_id, report_key) VALUES (?, ?)').bind(shot.messageId, `${user.id}|${build.id}|${report.rt}`));
   await env.LAB_DB.batch(stmts);
@@ -800,15 +802,46 @@ async function adminEvidence(env) {
   return json({ messages, shotResults: refused.results || [] });
 }
 
+// A flagged report keeps its points on its row but they're off the tester's total (since 2026-12-01: before,
+// flagging zeroed them). RESTORE is what lifting a flag gives back: the row's own points, or, for a report
+// flagged before then, the plain-report points of that time (POINTS.report) plus its evidence bonus.
+const RESTORE = 'CASE WHEN points > 0 THEN points ELSE ? + CASE WHEN evidence >= 2 THEN ? WHEN evidence >= 1 THEN ? ELSE 0 END END';
+const restoreBinds = () => [POINTS.report, POINTS.log, POINTS.screenshot];
+// Statements that lift the flags on `ids`, reports of tester `userId` (D1 takes at most 100 bound values a query).
+function liftFlags(env, userId, ids) {
+  ids = ids.slice(0, 90);
+  const qs = ids.map(() => '?').join(', ');
+  return [
+    env.LAB_DB.prepare(`UPDATE users SET points = points + COALESCE((SELECT SUM((${RESTORE}) + bonus) FROM reports WHERE user_id = ? AND flagged = 1 AND id IN (${qs})), 0), updated_at = ? WHERE id = ?`)
+      .bind(...restoreBinds(), userId, ...ids, Date.now(), userId),
+    env.LAB_DB.prepare(`UPDATE reports SET flagged = 0, points = ${RESTORE}, data = json_remove(data, '$.flagWhy') WHERE user_id = ? AND flagged = 1 AND id IN (${qs})`)
+      .bind(...restoreBinds(), userId, ...ids),
+  ];
+}
+
 // Takes one chunk of the aggregation run's results (at most 40 testers, to stay inside D1's per-request query limit).
+// Each tester's `checked` is every report the run judged and `flagged` those that don't hold up, each with why
+// ({ id, why: [{ k: 'fps' | 'picture', v, e, card }] }; a bare id from a scoring run older than 2026-12-01).
+// Flags follow the latest run: a judged report not flagged this time has its flag lifted and its points back.
 async function adminApply(req, env) {
   const b = await req.json().catch(() => ({}));
   const entries = Object.entries(b.users || {}).slice(0, 40);
   const stmts = [];
   for (const [id, u] of entries) {
     stmts.push(env.LAB_DB.prepare('UPDATE users SET reliability = ?, updated_at = ? WHERE id = ?').bind(Math.max(0.05, Math.min(1.5, Number(u.reliability) || 1)), Date.now(), id));
+    const flags = (u.flagged || []).slice(0, 50).map((f) => (f && typeof f === 'object' ? { id: Number(f.id), why: Array.isArray(f.why) ? f.why.slice(0, 4) : [] } : { id: Number(f), why: [] }))
+      .filter((f) => Number.isFinite(f.id));
+    const flaggedIds = new Set(flags.map((f) => f.id));
+    const lift = (u.checked || []).map(Number).filter((rid) => Number.isFinite(rid) && !flaggedIds.has(rid));
+    if (lift.length) stmts.push(...liftFlags(env, id, lift));
+    for (const f of flags) {
+      // Newly flagged: its points come off the tester's total; the report keeps them for if the flag is lifted.
+      stmts.push(
+        env.LAB_DB.prepare('UPDATE users SET points = points - (SELECT points + bonus FROM reports WHERE id = ? AND user_id = ? AND flagged = 0) WHERE id = ? AND EXISTS (SELECT 1 FROM reports WHERE id = ? AND user_id = ? AND flagged = 0)').bind(f.id, id, id, f.id, id),
+        env.LAB_DB.prepare("UPDATE reports SET flagged = 1, data = json_set(data, '$.flagWhy', json(?)) WHERE id = ? AND user_id = ?").bind(JSON.stringify(f.why), f.id, id),
+      );
+    }
     for (const rid of (u.accurate || []).slice(0, 50)) stmts.push(env.LAB_DB.prepare('UPDATE users SET points = points + ? WHERE id = ? AND EXISTS (SELECT 1 FROM reports WHERE id = ? AND user_id = ? AND bonus = 0 AND flagged = 0)').bind(POINTS.accurate, id, rid, id), env.LAB_DB.prepare('UPDATE reports SET bonus = ? WHERE id = ? AND user_id = ? AND bonus = 0 AND flagged = 0').bind(POINTS.accurate, rid, id));
-    for (const rid of (u.flagged || []).slice(0, 50)) stmts.push(env.LAB_DB.prepare('UPDATE users SET points = points - (SELECT points + bonus FROM reports WHERE id = ? AND user_id = ? AND flagged = 0) WHERE id = ? AND EXISTS (SELECT 1 FROM reports WHERE id = ? AND user_id = ? AND flagged = 0)').bind(rid, id, id, rid, id), env.LAB_DB.prepare('UPDATE reports SET flagged = 1, points = 0, bonus = 0 WHERE id = ? AND user_id = ?').bind(rid, id));
   }
   for (let i = 0; i < stmts.length; i += 90) await env.LAB_DB.batch(stmts.slice(i, i + 90));
   for (const [id] of entries) await relevel(env, id);
@@ -816,7 +849,7 @@ async function adminApply(req, env) {
 }
 
 // The owner's switches: open, hold, reject or retire a build, add one by hand, mark a tester untrusted
-// or staff (Trusted Tester at least, full weight from day one), or mark a report as checked by staff (evidence 3).
+// or staff (Trusted Tester at least, full weight from day one), mark a report as checked by staff (evidence 3), or clear a flagged one (unflag).
 async function adminAction(req, env) {
   const b = await req.json().catch(() => ({}));
   const now = Date.now();
@@ -920,9 +953,21 @@ async function adminAction(req, env) {
     const list = await env.LAB_DB.prepare('SELECT reason, by, at FROM warnings WHERE user_id = ? AND at >= ? ORDER BY at DESC LIMIT 50').bind(uid, since).all();
     return json({ ok: true, count: (list.results || []).length, days: WARN_DAYS, warnings: list.results || [] });
   }
-  if (b.action === 'verify') {
-    await env.LAB_DB.prepare('UPDATE reports SET evidence = 3 WHERE id = ?').bind(Number(b.report)).run();
-    return json({ ok: true });
+  // verify: staff checked the report's evidence (evidence 3). unflag: staff cleared a report the scoring run
+  // flagged (a tester's appeal, e.g. a screen recording). Both lift its flag, give its points back and keep the
+  // scoring run from flagging it again (`cleared` in its data; evidence 3 does the same). Sending the report
+  // again starts it afresh.
+  if (b.action === 'verify' || b.action === 'unflag') {
+    const r = await env.LAB_DB.prepare('SELECT id, user_id, flagged FROM reports WHERE id = ?').bind(Number(b.report)).first();
+    if (!r) return fail(404, 'No such report.');
+    await env.LAB_DB.batch([
+      ...(r.flagged ? liftFlags(env, r.user_id, [r.id]) : []),
+      b.action === 'verify'
+        ? env.LAB_DB.prepare('UPDATE reports SET evidence = 3 WHERE id = ?').bind(r.id)
+        : env.LAB_DB.prepare("UPDATE reports SET data = json_set(data, '$.cleared', json('true')) WHERE id = ?").bind(r.id),
+    ]);
+    await relevel(env, r.user_id);
+    return json({ ok: true, wasFlagged: Boolean(r.flagged) });
   }
   return fail(400, 'Unknown action');
 }

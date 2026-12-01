@@ -3,8 +3,9 @@
 //  2. Runs the engine (assets/js/lab-engine.js) over all of them.
 //  3. Writes data/community.json, which the Lab pages read. TRIAL ONLY: nothing here touches
 //     data/tracker.json or the site's progress bar (owner's call, 2026-11-29).
-//  4. Sends each tester's new reliability, accuracy bonuses and flags back to the API, which updates
-//     points and levels and queues their Fluxer roles.
+//  4. Sends each tester's new reliability, accuracy bonuses and verdicts (every report judged, and which don't
+//     hold up and why) back to the API, which flags and lifts flags, updates points and levels and queues
+//     their Fluxer roles.
 //  5. Posts score changes to #results and anything odd (a burst of new accounts, a big jump) to #owner-desk.
 // Usage: LAB_ADMIN_TOKEN=… node scripts/lab-aggregate.mjs [--dry-run]
 import { readFile, writeFile } from 'node:fs/promises';
@@ -85,8 +86,11 @@ const same = JSON.stringify({ ...out, updated: null }) === JSON.stringify({ ...p
 if (same) console.log('Scores unchanged: community.json left as it is.');
 else await writeFile(OUT, `${JSON.stringify(out, null, 2)}\n`);
 
-// 4. Reliability, bonuses and flags back to the Lab, 40 testers per call.
+// 4. Reliability, bonuses and verdicts back to the Lab, 40 testers per call.
 const entries = Object.entries(result.users);
+const judged = entries.reduce((s, [, u]) => s + u.checked.length, 0);
+const flaggedNow = entries.reduce((s, [, u]) => s + u.flagged.length, 0);
+console.log(`Verdicts: ${flaggedNow} of ${judged} reports judged don't hold up (${judged ? Math.round((flaggedNow / judged) * 1000) / 10 : 0}%).`);
 for (let i = 0; i < entries.length; i += 40) await lab('/admin/apply', { method: 'POST', body: JSON.stringify({ users: Object.fromEntries(entries.slice(i, i + 40)) }) });
 for (let i = 0; i < 20; i++) { const r = await lab('/admin/roles', { method: 'POST', body: '{}' }); if (!r.done || r.waiting) break; }
 
