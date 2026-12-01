@@ -68,7 +68,7 @@ async function main() {
   // The pinned message is optional: it loads alongside and never holds up or breaks the page.
   const pinned = fetch(`data/pinned.json?ts=${Math.floor(Date.now() / 6e4)}`, { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  // PortWatch Lab's scores (data/community.json, rewritten every hour by the Lab's scoring run) drive the main
+  // PortWatch Lab's scores (data/community.json, rewritten about every 15 minutes by the Lab's scoring run) drive the main
   // bar and the race. If the file can't be read, both show "collecting data" and the rest of the page carries on.
   const community = fetch(`data/community.json?ts=${Math.floor(Date.now() / 6e4)}`, { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -196,7 +196,7 @@ function startCountdown(exe) {
 
 /* ---------- PortWatch Lab: the scores behind the main bar and the race ----------
    Since 2026-11-30 (owner's call: the Lab's trial is over) the headline and the race come from PortWatch Lab:
-   data/community.json, rewritten every hour by the Lab's scoring run from testers' reports at 1440p upscaled to
+   data/community.json, rewritten about every 15 minutes by the Lab's scoring run from testers' reports at 1440p upscaled to
    4K with no frame generation. The Lab squeezes the site's ladder into 0-30% (Playable at LADDER_SHARE), then
    frame rate, graphical fidelity and memory use fill the rest. tracker.json's hand-set scores still drive the
    private builds and the watchlist. */

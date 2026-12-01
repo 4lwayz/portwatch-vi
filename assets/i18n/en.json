@@ -85,7 +85,7 @@
   "ov.byOwner": "by {owner}.",
   "ov.stillGroundwork": "Still groundwork. Nothing has run GTA VI yet.",
   "ov.reached": "Has reached “{label}”.",
-  "ov.labFoot": "Worked out every hour from {n} reports",
+  "ov.labFoot": "Updated about every 15 minutes from {n} reports",
   "lab.rt": "RT {mode}",
   "lab.rtOn": "on",
   "lab.rtOff": "off",

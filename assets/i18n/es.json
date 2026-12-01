@@ -85,7 +85,7 @@
   "ov.byOwner": "de {owner}.",
   "ov.stillGroundwork": "Todavía en preparación. Nada ha ejecutado GTA VI aún.",
   "ov.reached": "Ha llegado a “{label}”.",
-  "ov.labFoot": "Calculado cada hora a partir de {n} informes",
+  "ov.labFoot": "Actualizado cada 15 minutos aprox. a partir de {n} informes",
   "lab.rt": "RT {mode}",
   "lab.rtOn": "activado",
   "lab.rtOff": "desactivado",

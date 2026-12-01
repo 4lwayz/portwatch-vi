@@ -208,7 +208,7 @@ function renderBuilds() {
     ].join('') : `<span class="chip" title="Testers so far">${ICON.users}${b.testers || 0}</span>`;
     const score = r?.lab
       ? `<div class="b-score" title="${esc(`Lab score ${r.lab.score}%${r.rt ? `, from RT ${r.rt} reports` : ''}`)}"><b>${r.lab.score}<small>%</small></b>${r.rt ? `<span class="rt-tag${r.rt === 'on' ? ' on' : ''}">RT ${r.rt}</span>` : ''}</div>`
-      : '<div class="b-score none" title="No score yet: scores are worked out every hour"><b>–</b></div>';
+      : '<div class="b-score none" title="No score yet: scores are worked out about every 15 minutes"><b>–</b></div>';
     return `<article class="card bcard${short ? ' need' : ''}">
       <div class="b-top">
         <div class="b-id">
@@ -250,11 +250,11 @@ function renderBuilds() {
         : `<button class="btn primary" type="button" data-endorse="${esc(b.id)}">Endorse</button>`}${flagButton(b)}</div>` : ''}
     </article></div>`;
   };
-  // The cards' numbers come from the last scoring run (about hourly; GitHub sometimes skips one), the Stats
+  // The cards' numbers come from the last scoring run (about every 15 minutes; GitHub skips some), the Stats
   // views are live: the chip by the heading says how old the cards are, its tooltip why Stats can differ
   // (2026-12-01: "35 testers on the card, 25 in the stats").
   const scored = state.community?.updated ? Date.parse(state.community.updated) : null;
-  $('#scored-at').innerHTML = scored ? `<span class="chip" title="${esc(`Cards are from the last scoring run (${new Date(scored).toLocaleString()}, ${state.community.totals?.reports ?? 0} reports). It runs about every hour; each build's Stats are live, so new reports show there first.`)}">${ICON.clock}${esc(ago(Date.now() - scored))}</span>` : '';
+  $('#scored-at').innerHTML = scored ? `<span class="chip" title="${esc(`Cards are from the last scoring run (${new Date(scored).toLocaleString()}, ${state.community.totals?.reports ?? 0} reports). It runs about every 15 minutes; each build's Stats are live, so new reports show there first.`)}">${ICON.clock}${esc(ago(Date.now() - scored))}</span>` : '';
   $('#builds-list').innerHTML = (testing.length ? testing.map(card).join('') : '<p class="muted">Nothing is open for testing yet.</p>')
     + (waiting.length ? `<h2 class="nom-h">Waiting for endorsements</h2><div class="nom-grid">${waiting.map(waitCard).join('')}</div>` : '');
   // The Nominate page's "how it opens" strip: a bar of the same squares, part filled.
