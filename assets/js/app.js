@@ -93,7 +93,6 @@ async function main() {
   renderChanges(data.changes || []);
   renderRace();
   renderNews(data.news || []);
-  showLabIntro(data.news || []);
   renderWatchlist(data);
   renderTools(data.tools || []);
   renderMethod();
@@ -387,58 +386,6 @@ const partValue = (part) => Math.max(0, Math.min(1, hasTarget(part) ? (+part.cur
 function teamScore(parts) {
   const total = parts.reduce((s, p) => s + weightOf(p), 0);
   return total ? (parts.reduce((s, p) => s + partValue(p) * weightOf(p), 0) / total) * 100 : 0;
-}
-
-/* ---------- PortWatch Lab intro ---------- */
-const FLASK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6.1L5 18.2A1.9 1.9 0 0 0 6.6 21h10.8a1.9 1.9 0 0 0 1.6-2.8L13.5 9.1V3"/><path d="M7.6 14.5h8.8"/><circle cx="10.4" cy="17.4" r=".9"/><circle cx="13.8" cy="16.6" r=".6"/></svg>';
-
-// A one-time card introducing the PortWatch Lab (owner's request, 2026-11-29). It slides in at the bottom
-// right, once per browser: closing it, pressing Escape or following either link stores LAB_INTRO_KEY in
-// localStorage and it never shows again. Without localStorage it would show on every visit, so it doesn't
-// show at all. "Read the announcement" opens the launch article in the page's reader when it's listed.
-const LAB_INTRO_KEY = 'pw-lab-intro';
-const LAB_INTRO_ARTICLE = '2026-11-29-portwatch-lab';
-function showLabIntro(news) {
-  try { if (localStorage.getItem(LAB_INTRO_KEY)) return; } catch { return; }
-  const seen = () => { try { localStorage.setItem(LAB_INTRO_KEY, '1'); } catch { /* shown once more at worst */ } };
-  const article = news.find((n) => n.id === LAB_INTRO_ARTICLE);
-  const page = article ? articlePath(article) : null;
-  const box = document.createElement('aside');
-  box.className = 'lab-intro';
-  box.setAttribute('aria-labelledby', 'lab-intro-title');
-  box.innerHTML = `
-    <button type="button" class="lab-intro-close" aria-label="${esc(t('labIntro.close'))}" title="${esc(t('labIntro.close'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="lab-intro-head">
-      <span class="lab-icon">${FLASK}</span>
-      <p class="lab-intro-kicker"><span class="lab-intro-new">${esc(t('labIntro.new'))}</span>${esc(t('labIntro.kicker'))}</p>
-    </div>
-    <h2 id="lab-intro-title">${esc(t('labIntro.title'))}</h2>
-    <p class="lab-intro-text">${esc(t('labIntro.text'))}</p>
-    <div class="lab-intro-actions">
-      <a class="lab-intro-try" href="lab/">${esc(t('labIntro.try'))} <span aria-hidden="true">→</span></a>
-      ${page ? `<a class="lab-intro-read" href="${esc(page)}">${esc(t('labIntro.read'))}</a>` : ''}
-    </div>`;
-  const onKey = (ev) => { if (ev.key === 'Escape') close(); };
-  const close = () => {
-    seen();
-    document.removeEventListener('keydown', onKey);
-    box.classList.remove('is-in');
-    setTimeout(() => box.remove(), 400);
-  };
-  box.querySelector('.lab-intro-close').addEventListener('click', close);
-  box.querySelector('.lab-intro-try').addEventListener('click', seen);
-  box.querySelector('.lab-intro-read')?.addEventListener('click', (ev) => {
-    const story = document.querySelector(`#news-list [data-story="${LAB_INTRO_ARTICLE}"]`);
-    if (!story || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) { seen(); return; } // new tab: let the link work
-    ev.preventDefault();
-    close();
-    story.click();
-  });
-  setTimeout(() => {
-    document.body.append(box);
-    document.addEventListener('keydown', onKey);
-    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in')));
-  }, 1500);
 }
 
 function renderTeamBars(teams) {
