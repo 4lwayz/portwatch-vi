@@ -17,6 +17,167 @@
   "teamBars": [],
   "news": [
     {
+      "id": "2026-12-01-take-two-dmca-victory",
+      "date": "2026-12-01",
+      "publishedAt": "2026-12-01T19:25:30Z",
+      "category": "Takedown",
+      "title": "Take-Two takes down VIctory and its forks in 11 new DMCA notices",
+      "dek": "GitHub disabled VIctory, VIctory-NVIDIA, hyphennn's victory-fork and their fork networks on Tuesday evening, about 7,900 repositories in all.",
+      "body": [
+        "Take-Two has taken VIctory off GitHub. Its IP enforcement team filed 11 DMCA notices, which GitHub acted on between 18:43 and 19:00 UTC on Tuesday and posted to its public DMCA log as it went. One names Marvisak/VIctory, the code many builds on our board started from. Three more name projects that grew out of it: VIctory-NVIDIA, hyphennn's victory-fork and a version for Apple Silicon Macs.",
+        "As with Leonida a week ago, Take-Two asked for every fork to go, and GitHub applied each notice to the project's whole fork network. VIctory-NVIDIA's network was the biggest of the day at 3.4k repositories, VIctory's was 2.7k and victory-fork's 1k, and those two notices list 49 more copies by name. By GitHub's own rounded counts the wave covers about 7,900 repositories, and nine in ten of them belong to VIctory's family. When we checked at 19:15 UTC, every port repository the notices name returned GitHub's 451 \"Unavailable For Legal Reasons\" error.",
+        "Five builds on our board are gone: VIctory, VIctory-NVIDIA, hyphennn, AnyXboxX from the watchlist, and DexNom, which sat inside VIctory's fork network and fell with it. Kelvaroq and XCL aren't GitHub forks of any named repository, and both still load. Two other VIctory-based builds we rated, Belobug and AvatarManz, were already gone: GitHub removed them on Nov 27 for a Terms of Service violation, and these notices don't name them.",
+        "The new notices go further than the one against Leonida. Take-Two now says leaked Xbox and PlayStation 5 builds of GTA VI have been circulating since about Nov 20, and that decompiling and recompiling them into a PC version is unauthorized copying that creates infringing derivative works. Six of the notices point to the same commit message, \"Run Grand Theft Auto VI from first boot into the world\". Take-Two again calls the projects' \"bring your own files\" line misleading, and adds that its investigation is ongoing.",
+        "GitHub didn't accept all of it. On nine of the notices it added a note saying it found too little to support Take-Two's anti-circumvention claim, but that the notices contain other valid copyright claims, so the repositories came down anyway.",
+        "The other port projects named are Vice-Tay, AnyXboxX, klbf-lab, VI-BR-PORT, vilocity and ScarlettPort. The eleventh notice isn't about a port: it targets a fan remake of Street Trash 3 Dezombifier, an arcade game featured in GTA VI.",
+        "Developers can file a counter-notice. Unless Take-Two then shows GitHub a lawsuit filed in court within 10 to 14 days, GitHub puts the code back. Don't go looking for copies of the blocked builds: re-uploads can be taken down too, and unofficial downloads often carry malware."
+      ],
+      "notices": {
+        "highlight": "VIctory family",
+        "other": "Other projects",
+        "items": [
+          {
+            "repo": "trustno1-coder/VIctory-NVIDIA",
+            "repos": 3400,
+            "approx": true,
+            "hi": true,
+            "board": [
+              "VIctory-NVIDIA"
+            ],
+            "at": "2026-12-01T18:46:46Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-2.md"
+          },
+          {
+            "repo": "Marvisak/VIctory",
+            "repos": 2700,
+            "approx": true,
+            "hi": true,
+            "extra": 37,
+            "board": [
+              "VIctory",
+              "DexNom"
+            ],
+            "at": "2026-12-01T18:53:40Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-6.md"
+          },
+          {
+            "repo": "fxceless/victory-fork",
+            "repos": 1000,
+            "approx": true,
+            "hi": true,
+            "extra": 12,
+            "board": [
+              "hyphennn"
+            ],
+            "at": "2026-12-01T18:56:14Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-8.md"
+          },
+          {
+            "repo": "ZigZagBoi1/ScarlettPort",
+            "repos": 282,
+            "at": "2026-12-01T18:57:36Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-9.md"
+          },
+          {
+            "repo": "TaynanGT/Vice-Tay",
+            "repos": 156,
+            "at": "2026-12-01T18:43:44Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two.md"
+          },
+          {
+            "repo": "LooperSalty/AnyXboxX",
+            "repos": 113,
+            "board": [
+              "AnyXboxX"
+            ],
+            "at": "2026-12-01T18:48:34Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-3.md"
+          },
+          {
+            "repo": "PastiiJay/klbf-lab",
+            "repos": 85,
+            "at": "2026-12-01T18:50:01Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-4.md"
+          },
+          {
+            "repo": "edsuuu/VI-BR-PORT",
+            "repos": 54,
+            "at": "2026-12-01T18:51:58Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-5.md"
+          },
+          {
+            "repo": "halfwave50/VIctory-macOS-halfwave50",
+            "repos": 50,
+            "hi": true,
+            "at": "2026-12-01T18:59:22Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-10.md"
+          },
+          {
+            "repo": "voidopcode/vilocity",
+            "repos": 15,
+            "at": "2026-12-01T18:55:06Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-7.md"
+          },
+          {
+            "repo": "Twarga/Street-Trash-III-Dezombifie-Clone-",
+            "repos": 2,
+            "note": "Arcade remake, not a port",
+            "at": "2026-12-01T19:00:13Z",
+            "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-11.md"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "outlet": "GitHub DMCA log",
+          "title": "Take-Two notice naming Marvisak/VIctory, 2026-12-01",
+          "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-6.md"
+        },
+        {
+          "outlet": "GitHub DMCA log",
+          "title": "Take-Two notice naming trustno1-coder/VIctory-NVIDIA, 2026-12-01",
+          "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-2.md"
+        },
+        {
+          "outlet": "GitHub DMCA log",
+          "title": "Take-Two notice naming fxceless/victory-fork, 2026-12-01",
+          "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-8.md"
+        },
+        {
+          "outlet": "GitHub DMCA log",
+          "title": "Take-Two notice naming halfwave50/VIctory-macOS-halfwave50, 2026-12-01",
+          "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-10.md"
+        },
+        {
+          "outlet": "GitHub DMCA log",
+          "title": "All notices from December 2026",
+          "url": "https://github.com/github/dmca/tree/master/2026/12"
+        },
+        {
+          "outlet": "GitHub",
+          "title": "Marvisak/VIctory, now unavailable for legal reasons",
+          "url": "https://github.com/Marvisak/VIctory"
+        },
+        {
+          "outlet": "GitHub DMCA log",
+          "title": "Take-Two notice naming ItsNotRexed/Leonida, 2026-11-24",
+          "url": "https://github.com/github/dmca/blob/master/2026/11/2026-11-24-take-two.md"
+        },
+        {
+          "outlet": "GitHub Docs",
+          "title": "DMCA Takedown Policy (counter-notices)",
+          "url": "https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy"
+        },
+        {
+          "outlet": "PortWatch",
+          "title": "GitHub removes Belobug's GTA VI build over its Terms of Service",
+          "url": "https://portwatch-vi.xyz/news/2026-11-27-belobug-dmca"
+        }
+      ],
+      "image": null,
+      "by": "claude"
+    },
+    {
       "id": "2026-11-29-portwatch-lab",
       "date": "2026-11-29",
       "publishedAt": "2026-11-29T22:14:22Z",
