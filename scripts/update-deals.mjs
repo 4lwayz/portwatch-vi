@@ -16,6 +16,11 @@ const SPONSOR = new URL('assets/js/sponsor.js', ROOT);
 const STORE = 'https://www.instant-gaming.com/en/';
 const REWRITE_AFTER_MS = 12 * 3600e3; // well inside sponsor.js's 24-hour window
 const UA = 'Mozilla/5.0 (compatible; price-check/1.0)';
+// Instant Gaming picks the visitor's country and currency from their IP address. GitHub's runners are in the US,
+// where the prices are in dollars and the EU PlayStation key doesn't exist (404). The site's own region cookie and
+// currency parameter ask for the European store and euros, whatever the runner's address.
+const REGION = 'FR';
+const CURRENCY = 'EUR';
 // In GitHub Actions, warnings and errors become annotations, which show on the run's page without signing in.
 const say = (level, msg) => (process.env.GITHUB_ACTIONS ? console.log(`::${level}::${msg}`) : console[level === 'error' ? 'error' : 'warn'](msg));
 
@@ -48,7 +53,10 @@ const read = {};
 for (const path of paths) {
   const id = path.split('-')[0];
   try {
-    const res = await fetch(STORE + path, { headers: { 'user-agent': UA, 'accept-language': 'en' }, signal: AbortSignal.timeout(30_000) });
+    const res = await fetch(`${STORE}${path}?currency=${CURRENCY}`, {
+      headers: { 'user-agent': UA, 'accept-language': 'en', cookie: `user_region=${REGION}` },
+      signal: AbortSignal.timeout(30_000),
+    });
     const block = res.headers.get('cf-mitigated'); // set when Cloudflare answers with a challenge instead of the page
     const got = !res.ok ? `HTTP ${res.status}${block ? ` (cf-mitigated: ${block})` : ''}`
       : !new URL(res.url).pathname.includes(`/${id}-`) ? `redirected to ${res.url}`
