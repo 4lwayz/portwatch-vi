@@ -16,6 +16,8 @@ const SPONSOR = new URL('assets/js/sponsor.js', ROOT);
 const STORE = 'https://www.instant-gaming.com/en/';
 const REWRITE_AFTER_MS = 12 * 3600e3; // well inside sponsor.js's 24-hour window
 const UA = 'Mozilla/5.0 (compatible; price-check/1.0)';
+// In GitHub Actions, warnings and errors become annotations, which show on the run's page without signing in.
+const say = (level, msg) => (process.env.GITHUB_ACTIONS ? console.log(`::${level}::${msg}`) : console[level === 'error' ? 'error' : 'warn'](msg));
 
 const src = await readFile(SPONSOR, 'utf8');
 const paths = [...new Set([...src.matchAll(/path: '(\d+-buy-[^']+)'/g)].map((m) => m[1]))];
@@ -47,17 +49,18 @@ for (const path of paths) {
   const id = path.split('-')[0];
   try {
     const res = await fetch(STORE + path, { headers: { 'user-agent': UA, 'accept-language': 'en' }, signal: AbortSignal.timeout(30_000) });
-    const got = !res.ok ? `HTTP ${res.status}`
+    const block = res.headers.get('cf-mitigated'); // set when Cloudflare answers with a challenge instead of the page
+    const got = !res.ok ? `HTTP ${res.status}${block ? ` (cf-mitigated: ${block})` : ''}`
       : !new URL(res.url).pathname.includes(`/${id}-`) ? `redirected to ${res.url}`
       : readPage(await res.text());
-    if (typeof got === 'string') console.warn(`${id}: skipped, ${got}`);
+    if (typeof got === 'string') say('warning', `${id}: skipped, ${got}`);
     else { read[id] = got; console.log(`${id}: €${got.price} -${got.off}%`); }
   } catch (err) {
-    console.warn(`${id}: skipped, ${err.message}`);
+    say('warning', `${id}: skipped, ${err.cause?.code || err.message}`);
   }
 }
 if (!Object.keys(read).length) {
-  console.error('No product could be read, so data/deals.json is left as it was.');
+  say('error', 'No product could be read, so data/deals.json is left as it was.');
   process.exit(1);
 }
 
