@@ -31,7 +31,7 @@ dlg.className = 'lab-stats';
 dlg.setAttribute('aria-labelledby', 'ls-title');
 dlg.innerHTML = `
   <header class="ls-head">
-    <div><p class="ls-kicker">Stats · last 30 days · reports under the 4K rule</p><h2 id="ls-title">Stats</h2></div>
+    <div><p class="ls-kicker">Last 30 days</p><h2 id="ls-title">Stats</h2></div>
     <button type="button" class="ls-close" aria-label="Close">×</button>
   </header>
   <div class="ls-body" id="ls-body"></div>
@@ -88,21 +88,21 @@ function render() {
   const d = current.data;
   const { off, on } = d.modes;
   const hours = (off.hours || 0) + (on.hours || 0);
+  // What these numbers are, and why they can differ from the card's, is in the "Live" chip's tooltip.
+  const why = `What testers reported, as they typed it, before the Lab's own checks: the score on the build's card is the number to quote. Live, updated every 5 minutes${current.scoredAt ? `; the card is from the last scoring run, ${ago(d.at - current.scoredAt)}, so reports sent since show here first` : ''}.`;
   body.innerHTML = `
-    <p class="small muted ls-intro">What testers reported, as they typed it, before the Lab's own checks. The score on the build's card is the number to quote. These numbers are live (updated every 5 minutes; last at ${esc(hhmm(d.at))})${current.scoredAt ? `, while the card's are from the last scoring run, ${esc(ago(d.at - current.scoredAt))} (it runs about hourly), so reports sent since show here first` : ''}.</p>
     <div class="ls-tiles">
-      <div class="ls-tile"><b>${fmt(d.totals.testers, 0)}</b><span>${d.totals.testers === 1 ? 'tester' : 'testers'}, RT on and off</span></div>
-      <div class="ls-tile"><b>${fmt(d.totals.reports, 0)}</b><span>${d.totals.reports === 1 ? 'report' : 'reports'}: ${fmt(off.reports, 0)} RT off, ${fmt(on.reports, 0)} RT on</span></div>
+      <div class="ls-tile"><b>${fmt(d.totals.testers, 0)}</b><span>${d.totals.testers === 1 ? 'tester' : 'testers'}</span></div>
+      <div class="ls-tile" title="${fmt(off.reports, 0)} RT off, ${fmt(on.reports, 0)} RT on"><b>${fmt(d.totals.reports, 0)}</b><span>${d.totals.reports === 1 ? 'report' : 'reports'}</span></div>
       <div class="ls-tile"><b>${fmt(hours)}</b><span>hours played</span></div>
     </div>
     ${d.totals.reports ? `<div class="ls-filter" role="radiogroup" aria-label="Ray tracing">
-      <span class="small muted">Ray tracing</span>
-      ${['off', 'on'].map((m) => `<button type="button" role="radio" data-mode="${m}" aria-checked="${current.mode === m}">RT ${m} <small>${fmt(d.modes[m].reports, 0)}</small></button>`).join('')}
-      <span class="small muted">The two modes are never mixed, as in the scores.</span>
+      ${['off', 'on'].map((m) => `<button type="button" role="radio" data-mode="${m}" aria-checked="${current.mode === m}" title="RT on and off are never mixed, as in the scores">RT ${m} <small>${fmt(d.modes[m].reports, 0)}</small></button>`).join('')}
+      <span class="chip ls-live" title="${esc(why)}"><i class="ls-pulse" aria-hidden="true"></i>Live ${esc(hhmm(d.at))}</span>
     </div>
     <div id="ls-mode"></div>
     <section class="ls-section ls-recent">
-      <h3>Latest reports <span class="muted small">both modes, no names</span></h3>
+      <h3>Latest reports</h3>
       ${recentTable(d.recent)}
     </section>` : '<p class="muted">No reports in the last 30 days yet. Be the first: <a href="#report/' + esc(d.build.id) + '">report a test</a>.</p>'}`;
   body.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
@@ -129,17 +129,17 @@ function renderMode() {
     ${noteHtml}
     ${s.reports < 5 ? `<p class="notice small">Only ${plural(s.reports, 'report')} with ${name} so far: early numbers move a lot.</p>` : ''}
     <div class="ls-grid">
-      ${section('How far it gets', `${plural(s.testers, 'tester')}, by the furthest step each reached`, ladderList(s))}
+      ${section('How far it gets', plural(s.testers, 'tester'), ladderList(s))}
       ${section('Frame rate in the world', fpsCaption(s, name), s.fps.n ? '<div class="ls-chart" data-chart="hist"></div>' : empty('No frame rates yet: they come from reports that got into the world.'))}
-      ${same.length ? section('RT off and on, same graphics cards', 'Each mode is tested on different PCs, so its median above isn\'t a like-for-like comparison. These cards were tested both ways.', sameCardsTable(same)) : ''}
-      ${section('Median frame rate by graphics card', 'Up to 12 cards with the most reports', s.fps.byCard.length ? cardBars(s.fps.byCard) : empty('No frame rates yet.'))}
-      ${section('Median frame rate by day', 'As builds update, by the day each report was sent', s.fps.daily.length ? '<div class="ls-chart" data-chart="daily"></div>' : empty('No frame rates yet.'))}
-      ${section('Crashes', `Over ${plural(s.crashes.sessions, 'session')} and ${fmt(s.hours)} hours`, crashTiles(s.crashes))}
-      ${section('Video memory and RAM', 'Used at 1440p upscaled to 4K, and how many ran out', memory(s))}
+      ${same.length ? section('RT off and on, same cards', '<span title="Each mode is tested on different PCs, so the medians above aren\'t like for like. These cards were tested both ways.">Median fps on cards tested both ways</span>', sameCardsTable(same)) : ''}
+      ${section('Frame rate by graphics card', 'Median fps, then reports', s.fps.byCard.length ? cardBars(s.fps.byCard) : empty('No frame rates yet.'))}
+      ${section('Frame rate by day', 'Median fps', s.fps.daily.length ? '<div class="ls-chart" data-chart="daily"></div>' : empty('No frame rates yet.'))}
+      ${section('Crashes', `${plural(s.crashes.sessions, 'session')}, ${fmt(s.hours)} hours`, crashTiles(s.crashes))}
+      ${section('Video memory and RAM', '', memory(s))}
       ${section('Picture compared with the Series X', `${plural(s.picture.reduce((a, b) => a + b, 0), 'rating')}`, pictureList(s.picture))}
-      ${section('What works', 'Each part of the picture, as testers rated it', features(s.features))}
-      ${section('Evidence', 'What backs each report up', meterList(EVIDENCE.map((label, i) => ({ label, n: s.evidence[i] })), s.reports, 'reports'))}
-      ${section('Versions tested', 'Commits or releases testers named', versions(s.versions))}
+      ${section('What works', '', features(s.features))}
+      ${section('Evidence', '', meterList(EVIDENCE.map((label, i) => ({ label, n: s.evidence[i] })), s.reports, 'reports'))}
+      ${section('Versions tested', '', versions(s.versions))}
     </div>`;
   // The two SVG charts are drawn once their column exists, at its exact width.
   box.querySelectorAll('[data-chart]').forEach((el) => {
@@ -196,8 +196,7 @@ function cardBars(cards) {
       <span class="ls-name">${esc(r.card)}</span>
       <span class="ls-track"><i style="width:${(r.median / max) * 100}%"></i></span>
       <span class="ls-val">${fmt(r.median)} <small>${fmt(r.n, 0)}</small></span>
-    </div>`).join('')}</div>
-    <p class="ls-note">Figures: median fps, then the number of reports. Not adjusted for the rest of each PC.</p>`;
+    </div>`).join('')}</div>`;
 }
 
 // ---------- table: the same cards in both RT modes ----------
@@ -206,7 +205,7 @@ function sameCardsTable(rows) {
   const cell = (x) => `${fmt(x.median)} <small class="muted">${plural(x.n, 'report')}</small>`;
   return `<div class="ls-scroll"><table><thead><tr><th>Graphics card</th><th class="num">RT off</th><th class="num">RT on</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td>${esc(r.card)}</td><td class="num">${cell(r.off)}</td><td class="num">${cell(r.on)}</td></tr>`).join('')}
-  </tbody></table></div><p class="ls-note">Median fps. Testers with cheaper cards often leave ray tracing off, which can pull RT off's overall median down.</p>`;
+  </tbody></table></div>`;
 }
 
 // ---------- axis helpers ----------
@@ -229,9 +228,9 @@ const colPath = (x, y, w, h, r = 4) => {
 // most can't start (GTA6-Engine, 2026-12-01: 1 of 16 with RT off) the chart is thin: the caption says why.
 function fpsCaption(s, name) {
   const inWorld = s.ladder.slice(LADDER.indexOf('world')).reduce((a, b) => a + b, 0);
-  const why = inWorld < s.testers ? ` Only testers who got into the game world give a frame rate: ${fmt(inWorld, 0)} of ${plural(s.testers, 'tester')} with ${name}.` : '';
-  if (!s.fps.n) return why.trim();
-  return `Median <b>${fmt(s.fps.median)} fps</b>, middle half ${fmt(s.fps.p25)}–${fmt(s.fps.p75)}${s.fps.low != null ? `, median low ${fmt(s.fps.low)}` : ''} · ${plural(s.fps.n, 'report')}.${why}`;
+  const why = inWorld < s.testers ? `<span title="Only testers who got into the game world give a frame rate">${fmt(inWorld, 0)} of ${fmt(s.testers, 0)} ${name} testers reached it</span>` : '';
+  if (!s.fps.n) return why;
+  return `<span title="${esc(`Middle half ${fmt(s.fps.p25)}–${fmt(s.fps.p75)} fps${s.fps.low != null ? `, median low ${fmt(s.fps.low)}` : ''}, from ${plural(s.fps.n, 'report')}`)}">Median <b>${fmt(s.fps.median)} fps</b>, middle half ${fmt(s.fps.p25)}–${fmt(s.fps.p75)}</span>${why ? `<br>${why}` : ''}`;
 }
 
 function histogram(f, width) {
@@ -257,8 +256,7 @@ function histogram(f, width) {
   const mx = xOf(f.median);
   const median = `<line class="ls-mark" x1="${mx}" x2="${mx}" y1="${T - 4}" y2="${T + ph}"/><text class="ls-mark-label" x="${Math.min(Math.max(mx, L + 40), W - R - 40)}" y="${T - 8}" text-anchor="middle">median ${fmt(f.median)}</text>`;
   const svg = `<svg class="ls-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Frame rate distribution: median ${fmt(f.median)} fps from ${plural(f.n, 'report')}">
-    ${grid}<line class="ls-base" x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}"/>${cols}${median}${xlabels}</svg>
-    <p class="ls-axisnote">Average fps per report, in steps of ${fmt(bw, 0)}. Bars: number of reports.</p>`;
+    ${grid}<line class="ls-base" x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}"/>${cols}${median}${xlabels}</svg>`;
   return svg + tableView(['Average fps', 'Reports'], counts.map((n, i) => [`${i * bw}–${(i + 1) * bw}`, fmt(n, 0)]));
 }
 
@@ -322,13 +320,17 @@ function crashTiles(c) {
 function memory(s) {
   const v = s.vram, r = s.ram;
   if (!v.answered && !r.answered) return empty('No memory readings yet: they come from reports that got into the world.');
-  const line = (m, what) => (m.answered ? `<p class="ls-memline"><b>${m.median != null ? `${fmt(m.median)} GB` : '–'}</b> ${what} used${m.n > 1 ? ` <span class="muted">(middle half ${fmt(m.p25)}–${fmt(m.p75)} GB)</span>` : ''}. Ran out: <b>${fmt(m.out, 0)}</b> of ${fmt(m.answered, 0)}.</p>` : '');
-  const caps = v.byCap.length ? `<div class="ls-meters">${v.byCap.map((c) => `
+  // Two tiles a line: what was used (middle half in the tooltip), and how many ran out.
+  const line = (m, what) => (m.answered ? `<div class="ls-minis ls-mem">
+    <div${m.n > 1 ? ` title="Middle half ${fmt(m.p25)}–${fmt(m.p75)} GB"` : ''}><b>${m.median != null ? `${fmt(m.median)} GB` : '–'}</b><span>${what} used</span></div>
+    <div><b>${fmt(m.out, 0)}<small>/${fmt(m.answered, 0)}</small></b><span>ran out</span></div>
+  </div>` : '');
+  const caps = v.byCap.length ? `<p class="ls-sub">Ran out, by the card's video memory</p><div class="ls-meters">${v.byCap.map((c) => `
     <div class="ls-meter" ${tipAttrs(`ran out on ${fmt(c.out, 0)} of ${fmt(c.reports, 0)}`, `${fmt(c.gb)} GB cards${c.median != null ? `, the rest used ${fmt(c.median)} GB` : ''}`)}>
       <span class="ls-name">${fmt(c.gb)} GB cards</span>
       <span class="ls-track"><i style="width:${(c.out / c.reports) * 100}%"></i></span>
       <span class="ls-val">${pct(c.out, c.reports)} <small>${fmt(c.out, 0)}/${fmt(c.reports, 0)}</small></span>
-    </div>`).join('')}</div><p class="ls-note">Bars: the share of reports, by the card's video memory, that ran out.</p>` : '';
+    </div>`).join('')}</div>` : '';
   return line(v, 'video memory') + caps + line(r, 'RAM');
 }
 
@@ -350,14 +352,14 @@ function versions(v) {
   if (!v.shown.length) return empty(v.other ? `${plural(v.other, 'report')} without a recognisable version.` : 'No versions named yet.');
   return `<div class="ls-scroll"><table><thead><tr><th>Version</th><th class="num">Reports</th><th class="num">Testers</th><th class="num">Last</th></tr></thead><tbody>
     ${v.shown.map((x) => `<tr><td><code>${esc(x.v)}</code></td><td class="num">${fmt(x.reports, 0)}</td><td class="num">${fmt(x.testers, 0)}</td><td class="num">${esc(new Date(x.last).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}</td></tr>`).join('')}
-  </tbody></table></div>${v.other ? `<p class="ls-note">Plus ${plural(v.other, 'report')} with no version, or one only a single tester typed.</p>` : ''}`;
+  </tbody></table></div>${v.other ? `<p class="ls-note" title="Reports with no version, or one only a single tester typed">+${plural(v.other, 'other report')}</p>` : ''}`;
 }
 
 function recentTable(rows) {
   if (!rows.length) return empty('None yet.');
-  return `<div class="ls-scroll"><table><thead><tr><th>When</th><th>Graphics card</th><th>Processor</th><th class="num">Avg fps</th><th class="num" title="1% low from a frame-time log, or the lowest fps the tester saw">Low fps</th><th>RT</th><th>Got to</th></tr></thead><tbody>
+  return `<div class="ls-scroll"><table><thead><tr><th title="Rounded down to the hour">When</th><th>Graphics card</th><th>Processor</th><th class="num">Avg fps</th><th class="num" title="1% low from a frame-time log, or the lowest fps the tester saw">Low fps</th><th>RT</th><th>Got to</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td>${esc(hourLabel(r.at))}</td><td>${esc(r.gpu || '–')}</td><td>${esc(r.cpu || '–')}</td><td class="num">${fmt(r.fps)}</td><td class="num">${fmt(r.low)}</td><td>${r.rt === 'on' ? 'On' : 'Off'}</td><td>${esc(STEP_LABEL[r.reached] || r.reached)}</td></tr>`).join('')}
-  </tbody></table></div><p class="ls-note">Times are rounded down to the hour. Low fps is the 1% low from a frame-time log, or the lowest fps the tester saw.</p>`;
+  </tbody></table></div>`;
 }
 
 // ---------- the tooltip: one for the whole view, on hover and on keyboard focus ----------
