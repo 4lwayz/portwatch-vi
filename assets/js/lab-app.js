@@ -1,6 +1,6 @@
 // PortWatch Lab page (lab/index.html): builds being tested, the report form, specs, nominations, profile.
 // Talks to functions/api/lab (same site) and reads the scores from data/community.json (the main bar and the race on the homepage since 2026-11-30).
-import { GPUS, CPUS, parseDxDiag, parseFrameLog } from './lab-hardware.js';
+import { GPUS, CPUS, parseDxDiag, parseFrameLog, parseBenchmarkSummary, LOG_RULE } from './lab-hardware.js';
 import { LADDER, LADDER_LABELS, PICTURE_STEPS, FEATURES, SETTINGS_RULE, UPSCALERS, LAB_TRACKS, RT_CHOICES, FIDELITY_FULL_FPS, POINTS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, modeTesters, modeMissing, modeCounts, modeToGo, LAB_PART_MARKS, testerPoints, labNotice, labGpus, labSystems, labSystemMark, checkReport } from './lab-engine.js';
 import { openStats, statsOpenFor, closeStats, ago } from './lab-stats.js';
 
@@ -406,7 +406,7 @@ function renderReportForm() {
   $('#shot-earn').textContent = `+${POINTS.screenshot}`;
   $('#shot-earn').title = `A checked 4K screenshot adds ${POINTS.screenshot} points`;
   $('#log-earn').textContent = `+${POINTS.log}`;
-  $('#log-earn').title = `A frame-time log adds ${POINTS.log} points and counts for more in the score`;
+  $('#log-earn').title = `A frame-time log adds ${POINTS.log} points and counts for more in the score. Our server checks its frames, and one recording backs one report.`;
   $('#picture').innerHTML = PICTURE_STEPS.map((s) => `<label><input type="radio" name="picture" value="${s.v}"> ${esc(s.label)}</label>`).join('');
   $('#features').innerHTML = FEATURES.map((ft) => `<span>${esc(ft.label)}</span><span class="seg">${[['1', 'Yes'], ['0.5', 'Partly'], ['0', 'No'], ['', 'Not sure']].map(([v, l]) => `<label><input type="radio" name="f_${ft.key}" value="${v}" ${v === '' ? 'checked' : ''}>${l}</label>`).join('')}</span>`).join('');
   // What this report will earn, once the build and RT mode are picked (the API pays the same: testerPoints),
@@ -430,16 +430,30 @@ function renderReportForm() {
   const syncWorld = () => { const k = f.reached.value; $('#world-only').classList.toggle('hidden', LADDER.indexOf(k) < LADDER.indexOf('world')); };
   $$('input[name=reached]', f).forEach((r) => r.addEventListener('change', syncWorld));
   syncWorld();
+  // Empty frame-rate and time boxes are filled in from a log or a benchmark summary; what the tester typed stays.
+  const fill = (el, v) => { if (!el.value && v != null && Number.isFinite(+v)) el.value = v; };
   f.log.onchange = async () => {
     state.log = null;
     const file = f.log.files[0];
     if (!file) { $('#log-out').textContent = ''; return; }
     try {
-      const log = parseFrameLog(await file.text(), file.name);
-      state.log = log;
-      $('#log-out').innerHTML = `Read ${log.frames.toLocaleString()} frames over ${log.seconds} s from <b>${esc(log.app)}</b>: average <b>${log.avg} fps</b>, 1% low ${log.low1} fps.${log.generated > 0.01 ? ' <b class="bad">It shows generated frames: frame generation was on, so this can\'t be used.</b>' : ''}`;
-      if (!f.fpsAvg.value) f.fpsAvg.value = log.avg;
-      if (!f.fpsLow.value) f.fpsLow.value = log.low1;
+      const text = await file.text();
+      // MSI Afterburner's Benchmark.txt (a tester sent one on 2026-12-01 after a 10-minute run and only got "no
+      // frame-time column"): it has the run's totals but not its frames, so it fills the boxes and says why it
+      // isn't a log.
+      const sum = parseBenchmarkSummary(text);
+      if (sum) {
+        fill(f.fpsAvg, sum.avg); fill(f.fpsLow, sum.low1 ?? sum.min); fill(f.fpsMax, sum.max);
+        fill(f.minutes, Math.max(1, Math.round(sum.seconds / 60)));
+        $('#log-out').innerHTML = `This is ${esc(sum.source)}'s benchmark summary: ${sum.frames.toLocaleString()} frames over ${Math.round(sum.seconds / 60)} min from <b>${esc(sum.app)}</b>, average <b>${sum.avg} fps</b>${sum.low1 != null ? `, 1% low ${sum.low1} fps` : ''}. Its numbers are in the frame-rate boxes. <span class="bad">It only has totals, not each frame's time, so it can't count as a frame-time log (+${POINTS.log}).</span> For that, record the same run with CapFrameX or PresentMon (both free) and pick their file here.`;
+        f.log.value = '';
+        return;
+      }
+      const log = parseFrameLog(text, file.name);
+      const short = log.seconds < LOG_RULE.minSeconds;
+      if (!short) state.log = log;
+      $('#log-out').innerHTML = `Read ${log.frames.toLocaleString()} frames over ${log.seconds} s from <b>${esc(log.app)}</b>: average <b>${log.avg} fps</b>, 1% low ${log.low1} fps.${log.generated > 0.01 ? ' <b class="bad">It shows generated frames: frame generation was on, so this can\'t be used.</b>' : ''}${short ? ` <span class="bad">That's under ${LOG_RULE.minSeconds} seconds of play, so it can't count as a log. Capture a minute or more.</span>` : ' Our server checks every frame when you send the report.'}`;
+      fill(f.fpsAvg, log.avg); fill(f.fpsLow, log.low1);
     } catch (e) { $('#log-out').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
   };
   const routeBuild = location.hash.match(/^#report\/([a-z0-9-]+)/)?.[1];
@@ -456,11 +470,13 @@ function renderReportForm() {
       vramUsed: num(f.vramUsed), vramOut: f.vramOut.checked, ramUsed: num(f.ramUsed), ramOut: f.ramOut.checked,
       picture: f.picture.value === '' ? null : Number(f.picture.value),
       features: Object.fromEntries(FEATURES.map((ft) => [ft.key, f[`f_${ft.key}`].value === '' ? null : Number(f[`f_${ft.key}`].value)]).filter(([, v]) => v != null)),
-      screenshot: f.screenshot.value.trim() || null, note: f.note.value, log: state.log,
+      screenshot: f.screenshot.value.trim() || null, note: f.note.value,
+      // The frames themselves: the API works the log's numbers out again and doesn't take ours (2026-12-01).
+      log: state.log ? { app: state.log.app, times: state.log.times, kinds: state.log.kinds } : null,
     };
     // Same checks as the server, before sending, so mistakes show at once.
     const rig = (state.me?.rigs || []).find((r) => r.id === body.rig);
-    const pre = checkReport({ ...body, rig: rig ? { gpu: rig.gpu, gpuVram: rig.gpu_vram, cpu: rig.cpu, ram: rig.ram } : {} });
+    const pre = checkReport({ ...body, log: state.log, rig: rig ? { gpu: rig.gpu, gpuVram: rig.gpu_vram, cpu: rig.cpu, ram: rig.ram } : {} });
     if (!body.build) pre.issues.unshift({ t: 'Pick the build you tested.', hard: true });
     $('#report-issues').innerHTML = pre.issues.map((i) => `<li class="${i.hard ? 'hard' : ''}">${esc(i.t)}</li>`).join('');
     if (!body.build || !pre.ok) return;
@@ -525,7 +541,6 @@ function renderMe() {
     if (needs.reports) bar('Reports', s.reports, needs.reports);
     if (needs.evidence) bar('With evidence', s.evidence, needs.evidence);
     if (needs.points) bar('Points', s.points ?? m.user.points, needs.points);
-    if (needs.reliability) rows.push({ label: 'Accuracy', ok: !m.next.gap.some((g) => /closer/.test(g)), tip: 'Your reports land close to what testers with similar PCs see' });
     next = `<h2>Next: ${esc(m.next.next.name)}</h2><div class="lvl-bars">${rows.map((r) => (r.need
       ? `<div class="trk${r.have >= r.need ? ' done' : ''}"><span>${esc(r.label)}</span><span class="bar"><i style="width:${(r.have / r.need) * 100}%"></i></span><span class="val"><span><b>${r.have}</b>/${r.need}</span></span></div>`
       : `<div class="trk${r.ok ? ' done' : ''}"${r.tip ? ` title="${esc(r.tip)}"` : ''}><span>${esc(r.label)}</span><span class="mark">${r.ok ? ICON.check : ICON.cross}</span><span class="val"></span></div>`)).join('')}</div>`;
@@ -545,11 +560,10 @@ function renderMe() {
       <div class="stat"><b>${s.evidence ?? 0}</b><span>with evidence</span></div>
     </div>
     ${next}
-    <div class="earn-legend" title="${esc(`${CURVE} A corrected report keeps what it first earned. Levels also need your reports to hold up against everyone else's.`)}">
+    <div class="earn-legend" title="${esc(`${CURVE} A corrected report keeps what it first earned. Matching other testers' numbers earns nothing: report what your own PC did.`)}">
       <span class="chip">Report <b>${POINTS.newBuild}→${POINTS.floor}</b></span>
       <span class="chip">${ICON.camera}Screenshot <b>+${POINTS.screenshot}</b></span>
       <span class="chip">${ICON.log}Frame-time log <b>+${POINTS.log}</b></span>
-      <span class="chip">${ICON.check}Close to similar PCs <b>+${POINTS.accurate}</b></span>
     </div>
     <h2>Your reports</h2>
     ${m.reports.length ? `<table class="my-reports"><thead><tr><th>#</th><th>Build</th><th>When</th><th class="num">Points</th><th class="num">Evidence</th></tr></thead><tbody>${m.reports.map((r) => `<tr><td class="muted">${r.id}</td><td>${esc(r.build_name)}</td><td>${esc(when(r.at))}</td><td class="num">${r.points + r.bonus || `<span class="muted" title="Back with the next scoring run">${ICON.clock}</span>`}</td><td class="num ev" title="${ev[r.evidence]?.title || ''}">${ev[r.evidence]?.html || ''}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None yet.</p>'}

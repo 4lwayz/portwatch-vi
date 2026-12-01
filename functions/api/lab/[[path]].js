@@ -17,7 +17,7 @@
 //   optional: FLUXER_API (default https://fluxer.com/api/v1), FLUXER_AUTHORIZE_URL, LAB_INVITE_URL,
 //             LAB_WEBHOOK_NOMINATIONS, LAB_WEBHOOK_TESTING, LAB_WEBHOOK_STAFF (webhook URLs for those channels)
 import { checkReport, reportPoints, evidencePoints, testerPoints, modeTesters, levelFor, nextLevelGap, evidenceSizeOk, LEVELS, POINTS, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
-import { findGpu, findCpu } from '../../../assets/js/lab-hardware.js';
+import { findGpu, findCpu, frameStats, framePrints, LOG_RULE } from '../../../assets/js/lab-hardware.js';
 
 const DAY = 864e5;
 const ENDORSEMENTS_NEEDED = 5; // Trusted Testers count 1, Veterans and Lab Leads 2
@@ -95,7 +95,9 @@ const isAdmin = (req, env) => Boolean(env.LAB_ADMIN_TOKEN) && sameText(req.heade
 
 // ---------- users, stats and roles ----------
 
-// Levels judge reliability against the typical active tester (owner's call, 2026-11-30). The scoring run's
+// Levels no longer need reliability (2026-12-01, see LEVELS in lab-engine.js); this divisor is kept for the
+// dashboard's Lab tab (admin/stats), which shows reliability next to it. From 2026-11-30 to then:
+// Levels judged reliability against the typical active tester (owner's call, 2026-11-30). The scoring run's
 // reliability is about 1 ÷ a tester's mean squared distance from everyone else, and real reports spread more than
 // the model assumes (fidelity is a judgement call; fps depends on more than the card), so the typical regular sat
 // at 0.42: 62% of testers with 3+ reports failed Trusted Tester's 0.6 and lost the role on the next hourly run.
@@ -121,10 +123,9 @@ async function statsFor(env, user) {
   const r = await env.LAB_DB.prepare(`SELECT COUNT(*) AS reports, COUNT(DISTINCT build_id) AS builds, SUM(CASE WHEN evidence >= 1 THEN 1 ELSE 0 END) AS evidence
     FROM reports WHERE user_id = ? AND flagged = 0`).bind(user.id).first();
   const rigs = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM rigs WHERE user_id = ?').bind(user.id).first();
-  const ref = await reliabilityReference(env);
   return {
     specs: (rigs?.n || 0) > 0, builds: r?.builds || 0, reports: r?.reports || 0, evidence: r?.evidence || 0,
-    days: user.joined_at ? (Date.now() - user.joined_at) / DAY : 0, reliability: (user.reliability ?? 1) / ref, points: user.points || 0,
+    days: user.joined_at ? (Date.now() - user.joined_at) / DAY : 0, points: user.points || 0,
   };
 }
 
@@ -133,16 +134,14 @@ async function relevel(env, userId, ctx) {
   const user = await env.LAB_DB.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first();
   if (!user) return null;
   const stats = await statsFor(env, user);
+  // Levels come from the stats alone since reliability left them (2026-12-01). Before, reliability couldn't take
+  // a level away (owner, same day) but had to be met to go up.
   const earned = levelFor(stats).level;
-  // Reliability can't take a level away (owner, 2026-12-01). It still has to be met to go up, but a tester keeps
-  // the level they hold while everything else it needs (specs, builds, points...) still holds. It is judged
-  // against the median every hour, so testers were losing Trusted Tester for reports a little apart from the rest.
-  const kept = Math.min(user.level || 0, levelFor({ ...stats, reliability: Infinity }).level);
   // Floors that the stats can't take away: staff are Trusted Testers at least, and a level staff granted by
   // hand (!grant, or the 2026-11-30 restore for testers who had Trusted before it needed evidence) stays.
   await ensureGrants(env);
   const granted = (await env.LAB_DB.prepare('SELECT level FROM grants WHERE user_id = ?').bind(userId).first())?.level || 0;
-  const level = user.untrusted ? Math.min(1, earned) : Math.max(earned, kept, user.staff ? 2 : 0, granted);
+  const level = user.untrusted ? Math.min(1, earned) : Math.max(earned, user.staff ? 2 : 0, granted);
   if (level !== user.level) {
     await env.LAB_DB.batch([
       env.LAB_DB.prepare('UPDATE users SET level = ?, updated_at = ? WHERE id = ?').bind(level, Date.now(), userId),
@@ -278,7 +277,7 @@ async function me(req, env) {
     banned: await banReason(env, user.id), // null, or the reason ('' if none): the page says they can't send
     endorsed: (endorsed.results || []).map((r) => r.build_id), flagged: (flagged.results || []).map((r) => r.build_id),
     user: { id: user.id, name: user.name, points: user.points, level: LEVELS[user.level], joinedAt: user.joined_at },
-    next: nextLevelGap(stats, user.level), stats: { ...stats, reliability: undefined },
+    next: nextLevelGap(stats, user.level), stats,
     rigs: rigs.results || [], reports: reports.results || [], rule: SETTINGS_RULE,
   });
 }
@@ -357,6 +356,42 @@ async function checkScreenshot(env, link, user, build, key) {
   return { ok: true, size, messageId };
 }
 
+// Frame-time logs are checked here, from their frames (owner's call, 2026-12-01, after a tester pointed out that
+// the Lab paid for matching the public stats). The page sends each frame's time; this works the average, 1% low,
+// length and generated-frame share out again (frameStats) and keeps fingerprints of the frames (framePrints, table
+// log_prints), so one recording backs one report: not a second build, PC or RT mode, and not another account's.
+// Until then the page sent its own summary and this took it on trust. Returns { log, times } for a log that
+// counts, or { log: null, why } for one that doesn't (the report is still saved, with its typed numbers).
+function readLog(raw, build) {
+  if (!raw || typeof raw !== 'object') return { log: null };
+  if (!Array.isArray(raw.times)) return { log: null, why: 'this page is from before logs were checked on our server, so the frames weren\'t sent. Reload the page (Ctrl+F5) and send the report again with the log.' };
+  const kindsIn = typeof raw.kinds === 'string' ? raw.kinds : '';
+  const times = [];
+  let kinds = '';
+  for (let i = 0; i < raw.times.length && times.length < LOG_RULE.maxFrames; i++) {
+    const v = Number(raw.times[i]);
+    if (Number.isFinite(v) && v > 0 && v < 5000) { times.push(Math.round(v * 100) / 100); kinds += /^[ag]$/.test(kindsIn[i] || '') ? kindsIn[i] : '?'; }
+  }
+  const st = frameStats(times, kinds);
+  if (!st || st.frames < LOG_RULE.minFrames || st.seconds < LOG_RULE.minSeconds) {
+    return { log: null, why: `it has ${(st?.frames || 0).toLocaleString('en')} frames over ${st?.seconds || 0} seconds, and a log needs ${LOG_RULE.minFrames} frames and ${LOG_RULE.minSeconds} seconds of play.` };
+  }
+  const app = String(raw.app || '').slice(0, 80);
+  if (build.exe_name && !app.toLowerCase().includes(String(build.exe_name).toLowerCase())) {
+    return { log: null, why: `it was recorded from "${app || 'an unnamed program'}", not from this build's game process (${build.exe_name}).` };
+  }
+  return { log: { ...st, app, checked: true }, times };
+}
+let printsReady = null;
+function ensureLogPrints(env) {
+  printsReady ||= env.LAB_DB.prepare('CREATE TABLE IF NOT EXISTS log_prints (print TEXT PRIMARY KEY, report_key TEXT NOT NULL, at INTEGER NOT NULL)').run()
+    .then(() => env.LAB_DB.prepare('CREATE INDEX IF NOT EXISTS log_prints_report ON log_prints (report_key)').run())
+    .catch((e) => { printsReady = null; throw e; });
+  return printsReady;
+}
+// A report's key in log_prints: one per tester, build, PC and RT mode, like the reports table's own.
+const logKey = (userId, buildId, rigId, rt) => `${userId}|${buildId}|${rigId}|${rt}`;
+
 async function submitReport(req, env, user, ctx) {
   const b = await req.json().catch(() => null);
   if (!b) return fail(400, 'Could not read the report.');
@@ -366,6 +401,7 @@ async function submitReport(req, env, user, ctx) {
   if (!rig) return fail(400, 'Pick one of your PCs, or add your specs first.');
   if (await limited(env, 'reportTry', user.id)) return fail(429, `That's ${LIMITS.reportTry[0]} tries at sending a report in a day. Wait a while and try again.`);
   const n = (v) => (v === '' || v == null ? null : Number(v));
+  const sentLog = readLog(b.log, build);
   const report = {
     user: user.id, build: build.id, at: Date.now(), buildCreatedAt: build.created_at, exeName: build.exe_name,
     // `os` since 2026-12-01, for the Windows / Linux labels (labSystems in lab-engine.js).
@@ -376,19 +412,32 @@ async function submitReport(req, env, user, ctx) {
     vramUsed: n(b.vramUsed), vramOut: b.vramOut === true, ramUsed: n(b.ramUsed), ramOut: b.ramOut === true,
     picture: n(b.picture), features: Object.fromEntries(Object.entries(b.features || {}).filter(([, v]) => [0, 0.5, 1].includes(v)).slice(0, 20)),
     version: String(b.version || '').slice(0, 60), note: String(b.note || '').slice(0, 500),
-    log: b.log && typeof b.log === 'object' ? { avg: n(b.log.avg), low1: n(b.log.low1), frames: n(b.log.frames), seconds: n(b.log.seconds), cov: n(b.log.cov), generated: n(b.log.generated), app: String(b.log.app || '').slice(0, 80) } : null,
+    log: sentLog.log,
   };
-  const check = checkReport(report);
+  let check = checkReport(report);
   if (!check.ok) return fail(400, 'This report can\'t be accepted.', { issues: check.issues });
+  // A recording that already backs another report (anyone's) doesn't count again: the report keeps its typed numbers.
+  await ensureLogPrints(env);
+  const key = logKey(user.id, build.id, rig.id, report.rt);
+  let prints = [], logWhy = sentLog.why || null;
+  if (report.log) {
+    prints = await framePrints(sentLog.times);
+    const other = prints.length && await env.LAB_DB.prepare(`SELECT report_key FROM log_prints WHERE print IN (${prints.map(() => '?').join(',')}) AND report_key != ? LIMIT 1`).bind(...prints, key).first();
+    if (other) logWhy = 'that recording, or part of it, already backs another report. One log backs one report: record a new one for this build, PC and RT mode.';
+    else if (!prints.length) logWhy = 'its frame times barely change, so it can\'t be told apart from a made-up log.';
+    if (logWhy) { report.log = null; prints = []; check = checkReport(report); }
+  }
+  if (logWhy) report.logRefused = logWhy;
   // The daily limit counts saved reports: the tester's reports sent in the last 24 hours, leaving out the one this
   // send would replace (same build, PC and RT mode), so correcting a report never uses up another.
   const [maxReports, reportWindow] = LIMITS.report;
   const recent = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE user_id = ? AND at > ? AND NOT (build_id = ? AND rig_id = ? AND rt = ?)')
     .bind(user.id, Date.now() - reportWindow, build.id, rig.id, report.rt).first();
   if ((recent?.n || 0) >= maxReports) return fail(429, `That's ${maxReports} reports in the last 24 hours. Come back tomorrow; you can still correct one you've sent.`);
-  // Evidence: a frame-time log (read in the browser) and/or a screenshot in #evidence the API checks itself.
-  let evidence = 0, shot = null, warnings = check.issues.filter((i) => !i.hard).map((i) => i.t);
-  if (report.log && report.log.frames >= 300 && report.log.seconds >= 60) evidence = 2;
+  // Evidence: a frame-time log checked above and/or a screenshot in #evidence the API checks itself.
+  let evidence = report.log ? 2 : 0, shot = null;
+  const warnings = check.issues.filter((i) => !i.hard).map((i) => i.t);
+  if (logWhy) warnings.push(`Frame-time log not counted: ${logWhy}`);
   if (b.screenshot) {
     shot = await checkScreenshot(env, b.screenshot, user, build, `${user.id}|${build.id}|${report.rt}`);
     if (shot.ok) evidence = Math.max(evidence, 1); else warnings.push(`Screenshot not counted: ${shot.why}`);
@@ -421,6 +470,9 @@ async function submitReport(req, env, user, ctx) {
     env.LAB_DB.prepare('UPDATE users SET points = points - ? + ?, updated_at = ? WHERE id = ?').bind(old && !old.flagged ? old.points + old.bonus : 0, points, Date.now(), user.id),
   ];
   if (shot?.ok) stmts.push(env.LAB_DB.prepare('INSERT OR REPLACE INTO evidence_used (message_id, report_key) VALUES (?, ?)').bind(shot.messageId, `${user.id}|${build.id}|${report.rt}`));
+  // The report's fingerprints are replaced: a resend without the log frees the recording again.
+  stmts.push(env.LAB_DB.prepare('DELETE FROM log_prints WHERE report_key = ?').bind(key));
+  for (const p of prints) stmts.push(env.LAB_DB.prepare('INSERT OR IGNORE INTO log_prints (print, report_key, at) VALUES (?, ?, ?)').bind(p, key, report.at));
   await env.LAB_DB.batch(stmts);
   const lv = await relevel(env, user.id, ctx);
   return json({ ok: true, points, evidence, warnings, level: LEVELS[lv?.level ?? 0], replaced: Boolean(old) });
@@ -853,7 +905,9 @@ async function liftAllFlags(env) {
 }
 
 // Takes one chunk of the aggregation run's results (at most 40 testers, to stay inside D1's per-request query limit):
-// reliability and accuracy bonuses. liftAll (the run's first call) lifts any flag still standing (liftAllFlags).
+// reliability, then each tester's level. liftAll (the run's first call) lifts any flag still standing (liftAllFlags).
+// The accuracy bonus (+POINTS.accurate for a report close to everyone else's) is no longer paid since 2026-12-01,
+// even if a run from an older copy of the engine still sends `accurate`; bonuses already paid stay.
 async function adminApply(req, env) {
   const b = await req.json().catch(() => ({}));
   const entries = Object.entries(b.users || {}).slice(0, 40);
@@ -861,7 +915,6 @@ async function adminApply(req, env) {
   const stmts = [];
   for (const [id, u] of entries) {
     stmts.push(env.LAB_DB.prepare('UPDATE users SET reliability = ?, updated_at = ? WHERE id = ?').bind(Math.max(0.05, Math.min(1.5, Number(u.reliability) || 1)), Date.now(), id));
-    for (const rid of (u.accurate || []).slice(0, 50)) stmts.push(env.LAB_DB.prepare('UPDATE users SET points = points + ? WHERE id = ? AND EXISTS (SELECT 1 FROM reports WHERE id = ? AND user_id = ? AND bonus = 0 AND flagged = 0)').bind(POINTS.accurate, id, rid, id), env.LAB_DB.prepare('UPDATE reports SET bonus = ? WHERE id = ? AND user_id = ? AND bonus = 0 AND flagged = 0').bind(POINTS.accurate, rid, id));
   }
   for (let i = 0; i < stmts.length; i += 90) await env.LAB_DB.batch(stmts.slice(i, i + 90));
   for (const [id] of entries) await relevel(env, id);
@@ -926,12 +979,14 @@ async function adminAction(req, env) {
   // Removing a report (a tester filed it under the wrong build, say): its points go back, its screenshot is
   // free to back another report, and the tester's level is worked out again.
   if (b.action === 'deletereport') {
-    const r = await env.LAB_DB.prepare('SELECT id, user_id, build_id, rt, points, bonus, flagged FROM reports WHERE id = ?').bind(Number(b.report)).first();
+    const r = await env.LAB_DB.prepare('SELECT id, user_id, build_id, rig_id, rt, points, bonus, flagged FROM reports WHERE id = ?').bind(Number(b.report)).first();
     if (!r) return fail(404, 'No report with that number.');
     const back = r.flagged ? 0 : (r.points || 0) + (r.bonus || 0);
+    await ensureLogPrints(env);
     await env.LAB_DB.batch([
       env.LAB_DB.prepare('DELETE FROM reports WHERE id = ?').bind(r.id),
       env.LAB_DB.prepare('DELETE FROM evidence_used WHERE report_key = ?').bind(`${r.user_id}|${r.build_id}|${r.rt}`),
+      env.LAB_DB.prepare('DELETE FROM log_prints WHERE report_key = ?').bind(logKey(r.user_id, r.build_id, r.rig_id, r.rt)),
       env.LAB_DB.prepare('UPDATE users SET points = MAX(0, points - ?), updated_at = ? WHERE id = ?').bind(back, now, r.user_id),
     ]);
     return json({ ok: true, report: r.id, build: r.build_id, user: r.user_id, pointsRemoved: back, level: (await relevel(env, r.user_id))?.level });
@@ -948,7 +1003,9 @@ async function adminAction(req, env) {
     const clash = await env.LAB_DB.prepare('SELECT id FROM reports WHERE user_id = ? AND build_id = ? AND rig_id = ? AND rt = ?').bind(r.user_id, to.id, r.rig_id, r.rt).first();
     if (clash) return fail(409, `That tester already has report ${clash.id} for ${to.id} from the same PC and RT mode.`);
     const oldKey = `${r.user_id}|${r.build_id}|${r.rt}`;
+    await ensureLogPrints(env);
     await env.LAB_DB.batch([
+      env.LAB_DB.prepare('UPDATE log_prints SET report_key = ? WHERE report_key = ?').bind(logKey(r.user_id, to.id, r.rig_id, r.rt), logKey(r.user_id, r.build_id, r.rig_id, r.rt)),
       env.LAB_DB.prepare("UPDATE reports SET build_id = ?, data = json_set(data, '$.build', ?) WHERE id = ?").bind(to.id, to.id, r.id),
       // Screenshot keys have no PC in them, so one still backing another report on the old build stays put.
       env.LAB_DB.prepare('UPDATE evidence_used SET report_key = ? WHERE report_key = ? AND NOT EXISTS (SELECT 1 FROM reports WHERE user_id = ? AND build_id = ? AND rt = ?)')
@@ -1022,7 +1079,7 @@ async function adminStats(req, env) {
   relRef.at = 0; // read it fresh for the dashboard
   return {
     at: now,
-    reliabilityReference: await reliabilityReference(env), // what levels divide reliability by (statsFor)
+    reliabilityReference: await reliabilityReference(env), // the typical active tester's reliability (levels used it until 2026-12-01)
     levels: LEVELS.map((L) => L.name),
     testers: {
       total: t.users || 0, reporters: t.reporters || 0, byLevel: byLevel.map((r) => r.n || 0),

@@ -371,7 +371,7 @@ async function onMemberAdd(m) {
     `1. Log in with Fluxer at ${SITE}/lab/ and add your PC's specs. That gives you the **Tester** role.`,
     '2. Pick a build in #now-testing, play it, and send a report from the Lab page.',
     `3. ${RULE}`,
-    'Reports earn points; levels unlock images, private channels and more, but only if your reports hold up against everyone else\'s on similar PCs. Type `!help` in the server for commands.',
+    'Reports earn points, a 4K screenshot or a frame-time log earns more, and levels unlock images, private channels and more. Report what your own PC did: matching other testers\' numbers earns nothing. Type `!help` in the server for commands.',
   ].join('\n'));
 }
 
@@ -488,7 +488,7 @@ function boardEmbed(lb, { title = BOARD_TITLE, footer = 'Your points: !me in #bo
     author: { name: 'PortWatch Lab', url: `${SITE}/lab/`, icon_url: `${SITE}/assets/img/lab-icon.png` },
     title,
     url: `${SITE}/lab/`,
-    description: 'Points for every report, more with a 4K screenshot or a frame-time log, and more again when your numbers hold up against everyone else\'s. Builds that still need testers pay bonus points.',
+    description: 'Points for every report, more with a 4K screenshot or a frame-time log. Builds that still need testers pay the most.',
     fields: [
       ...(testers.length ? podium : [{ name: 'No one yet', value: 'Test a build and take first place.' }]),
       ...ranks,
