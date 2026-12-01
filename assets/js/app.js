@@ -242,7 +242,9 @@ function modeView(b, mode) {
 }
 const byLabScore = (a, b) => b.lab.score - a.lab.score || b.testers - a.testers;
 // The race in one mode ('' = each build in its better mode that counts, modeCounts): ranked builds, and the
-// rest waiting, closest to counting first (fewest reports to go, then most testers).
+// rest waiting, in the Lab page's order: the most points a report earns first, then the best score so far
+// (owner, 2026-12-01: the most promising untested builds get testers first), then closest to counting (fewest
+// reports to go, then most testers).
 function labViews(mode = '') {
   const ranked = [], waiting = [];
   for (const b of state.lab) {
@@ -250,9 +252,14 @@ function labViews(mode = '') {
     const best = views.filter((v) => modeCounts(b, v.rt)).sort(byLabScore)[0];
     if (best) ranked.push(best);
     // `entry`: the build as community.json has it, for the per-mode counts (rt and testers are this list's own here).
-    else waiting.push({ ...b, rt: mode || null, testers: Math.max(0, ...views.map((v) => v.testers)), toGo: modeToGo(b, mode), entry: b });
+    // `topScore`: its best score in the modes shown, -1 with none yet.
+    else waiting.push({ ...b, rt: mode || null, testers: Math.max(0, ...views.map((v) => v.testers)), toGo: modeToGo(b, mode), topScore: Math.max(-1, ...views.map((v) => v.lab.score)), entry: b });
   }
-  return { ranked: ranked.sort(byLabScore), waiting: waiting.sort((a, b) => a.toGo - b.toGo || b.testers - a.testers || a.name.localeCompare(b.name)) };
+  const earn = new Map(waiting.map((w) => [w.id, labWaitingEarn(w).n]));
+  return {
+    ranked: ranked.sort(byLabScore),
+    waiting: waiting.sort((a, b) => earn.get(b.id) - earn.get(a.id) || b.topScore - a.topScore || a.toGo - b.toGo || b.testers - a.testers || a.name.localeCompare(b.name)),
+  };
 }
 const labUrl = (b) => (REPO_RE.test(b.repo || '') ? `https://github.com/${b.repo}` : '');
 const labAvatar = (b) => (b.effort ? effortAvatar(b.effort) : avatar(b.repo));

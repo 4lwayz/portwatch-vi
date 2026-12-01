@@ -140,8 +140,9 @@ const shownPoints = (id) => {
 function renderBuilds() {
   const c = state.community?.builds || {};
   // Open builds by the points a report earns, most first (owner, 2026-12-01), so the builds that need testers
-  // lead. Among equal points, those not on the bar yet first, closest to it first (fewest reports to go, then
-  // most testers), then by best score. Nominations: closest to opening first. Newest first breaks ties (the API's own order).
+  // lead. Among equal points, the best score so far first (owner, 2026-12-01: the most promising untested builds
+  // get testers first), then those not on the bar yet, closest to it first (fewest reports to go, then most
+  // testers). Nominations: closest to opening first. Newest first breaks ties (the API's own order).
   const scoreOf = (b) => c[b.id]?.lab?.score ?? -1;
   const trusted = Boolean(state.me?.signedIn && state.me.user.level.level >= 2);
   const flagButton = (b) => ((state.me?.flagged || []).includes(b.id)
@@ -149,9 +150,9 @@ function renderBuilds() {
     : `<button class="btn icon" type="button" data-flag="${esc(b.id)}" data-name="${esc(b.name)}" title="Flag this build" aria-label="Flag ${esc(b.name)}">${ICON.flag}</button>`);
   const paid = new Map(state.builds.map((b) => [b.id, shownPoints(b.id)]));
   const testing = state.builds.filter((b) => b.status === 'testing')
-    .sort((a, b) => paid.get(b.id) - paid.get(a.id) || isShort(b) - isShort(a)
-      || (isShort(a) ? modeToGo(c[a.id], '') - modeToGo(c[b.id], '') || modeTesters(c[b.id], '') - modeTesters(c[a.id], '') : scoreOf(b) - scoreOf(a))
-      || scoreOf(b) - scoreOf(a) || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
+    .sort((a, b) => paid.get(b.id) - paid.get(a.id) || scoreOf(b) - scoreOf(a) || isShort(b) - isShort(a)
+      || (isShort(a) ? modeToGo(c[a.id], '') - modeToGo(c[b.id], '') || modeTesters(c[b.id], '') - modeTesters(c[a.id], '') : 0)
+      || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
   // Endorsement points, as the API counts them to open a build (an older cached answer has only the head count).
   const pointsOf = (b) => b.endorse_points ?? b.endorsements ?? 0;
   const waiting = state.builds.filter((b) => b.status === 'nominated')
