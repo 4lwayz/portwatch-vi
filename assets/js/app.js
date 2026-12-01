@@ -1,7 +1,7 @@
 import { MILESTONES, GROUNDWORK, TRACKS, scoreEffort, byStars } from './scoring.js';
 import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, LAB_ENOUGH_TESTERS, POINTS, testerPoints, modeTesters, modeMissing, modeCounts, modeToGo, LAB_PART_MARKS, labNotice, labGpus, labSystems, labSystemMark, labRunsOn, LAB_GPU_MIN_REPORTS } from './lab-engine.js';
 import { getLiveViewers, trackView } from './backend.js';
-import { coverHtml, articlePath, newsTime, byNewest } from './news-shared.js';
+import { coverHtml, articlePath, newsTime, byNewest, noticesHtml } from './news-shared.js';
 import { fillPinned } from './pinned.js';
 import { initI18n, t, tr, tn, locale, getLang } from './i18n.js';
 
@@ -804,7 +804,7 @@ function renderNews(news) {
         <p class="meta">${esc(catLabel(n.category))} · ${whenTag(n)}</p>
         <h2 id="reader-title">${esc(n.title)}</h2>
         <p class="dek">${esc(n.dek)}</p>
-        <div class="article">${(n.body || []).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+        <div class="article">${(n.body || []).map((p, i) => `<p>${esc(p)}</p>${i === 0 ? noticesHtml(n) : ''}`).join('')}</div>
         <div class="sources">
           <h4>${esc(t(n.by === 'announcement' ? 'news.links' : 'news.sources'))}</h4>
           <ul>${(n.sources || []).map((s) => `<li><a href="${esc(safeLink(s.url))}" ${s.url?.startsWith('#') ? '' : 'target="_blank" rel="noopener"'}>${esc(s.outlet)}: ${esc(s.title)}</a></li>`).join('')}</ul>
