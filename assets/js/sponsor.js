@@ -15,7 +15,7 @@ import * as i18n from './i18n.js';
 let { t, getLang, locale } = i18n;
 
 const IG = 'https://www.instant-gaming.com';
-const REF = 'gamer-053645e'; // affiliate code (?igr=)
+const REF = 'm0rpeth-482448e'; // affiliate code (?igr=)
 // Instant Gaming's store for each site language. It redirects the English product slugs and keeps ?igr=.
 const STORE = { en: 'en', 'pt-BR': 'br', es: 'es' };
 
