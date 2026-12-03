@@ -3519,6 +3519,16 @@
   ],
   "tools": [
     {
+      "repo": "Two-Play/openRAGE",
+      "name": "openRAGE",
+      "kind": "Archive explorer",
+      "desc": "Cross-platform explorer and modding toolkit for GTA VI, GTA V Enhanced and RDR2: archive browsing, extraction, 3D maps, models, textures, audio and video.",
+      "stats": {
+        "stars": 37,
+        "pushedAt": "2026-12-03T02:27:17Z"
+      }
+    },
+    {
       "repo": "lynxnathan/rage-tools-vi",
       "name": "Rage Tools VI",
       "kind": "Archive toolkit",
