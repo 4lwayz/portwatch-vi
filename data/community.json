@@ -5260,7 +5260,7 @@
     },
     "darner": {
       "name": "Darner",
-      "repo": "git.gtahub.st/github/codefloe.com--TrustNo1--Darner/releases",
+      "repo": null,
       "effortId": null,
       "status": "testing",
       "siteScore": null,
