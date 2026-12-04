@@ -3763,6 +3763,16 @@
         "stars": 67,
         "pushedAt": "2026-12-04T01:21:17Z"
       }
+    },
+    {
+      "repo": "BoxC4T/xbox-game-verifier",
+      "name": "File Hash Verifier",
+      "kind": "File tools",
+      "desc": "Script to verify game file hashes match the expected hashes.",
+      "stats": {
+        "stars": 0,
+        "pushedAt": "2026-11-25T20:06:00Z"
+      }
     }
   ],
   "candidates": [
