@@ -3540,6 +3540,56 @@
       "claims": [],
       "readmeSha": "606a7825ed39f0f9bc4443d316cc86eb625a4752eb940e39c636467f8768e241",
       "readmeChangedAt": "2026-11-28"
+    },
+    {
+      "id": "cyb-vi",
+      "name": "CYB VI",
+      "repo": null,
+      "basedOn": [
+        "victory-nvidia"
+      ],
+      "evidence": "Self-reported; CYB STUDIO public docs and Discord-gated beta launcher",
+      "byline": "Private beta via Discord-gated launcher; based on VIctory",
+      "proof": {
+        "label": "Public documentation",
+        "url": "https://github.com/cyb-studio/CYB-VI"
+      },
+      "tier": "watchlist",
+      "gpu": [
+        "NVIDIA"
+      ],
+      "approach": "Compatibility layer with a signed launcher that delivers and verifies the engine",
+      "target": "GTA VI only",
+      "summary": "CYB VI by CYB STUDIO, a private beta distributed through a Discord-gated launcher. Self-reported world rendering at about 19 fps on the Phase 08 build in active windows and 5.4 fps on a 324 s Phase 15 session under memory pressure. Not playable. Based on VIctory with its own launcher, service and at-rest engine encryption.",
+      "highlights": [
+        "Platform: NVIDIA RTX 5060 Ti 8 GB, Ryzen 5 7600, 32 GB RAM, Windows 11",
+        "Launcher 0.7.2 with signed releases, device-bound permits, two devices per account, engine executable encrypted at rest",
+        "Discord-gated beta with a self-service role button; engine delivered by a signed release on a beta channel",
+        "Offline shader library: 25,702 of 25,985 console shader containers translated, 0 mismatches against a fresh translation",
+        "Sparse Memory Mirror holds address-window memory at 7.40 to 1.31 GiB in one 324 s session"
+      ],
+      "blockers": [
+        "Not playable: no sustained session beyond about 5 minutes; no story progress claimed",
+        "Code not public; the launcher installer is behind a Discord beta role",
+        "Tested on one NVIDIA PC; AMD and Intel not tested with CYB engineering"
+      ],
+      "provenOn": null,
+      "gta": {
+        "loads": 1,
+        "boots": 1,
+        "menu": 1,
+        "world": 1,
+        "playable": 0,
+        "story": 0,
+        "render": 0,
+        "fps": 5.4,
+        "stability": "rarely"
+      },
+      "verification": "self-reported",
+      "stats": {},
+      "assessedAt": "2026-12-04",
+      "assessedBy": "manual",
+      "claims": []
     }
   ],
   "tools": [
