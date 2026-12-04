@@ -47,7 +47,10 @@ function ago(iso) {
   const m = s / 60;
   if (m < 60) return t('time.minutes', { n: Math.round(m) });
   const h = m / 60;
-  if (h < 24) return t('time.hours', { n: Math.round(h) });
+  if (h < 24) {
+    const hours = Math.round(h);
+    return getLang() === 'ar' ? tn('time.hours', hours) : t('time.hours', { n: hours });
+  }
   const d = h / 24;
   if (d < 30) return t('time.days', { n: Math.round(d) });
   return new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
@@ -164,12 +167,14 @@ const SPONSOR_CSS = `
 .__btn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 32px rgba(255, 84, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .3); }
 .__btn:active { transform: none; }
 .__btn:focus-visible, .__tile:focus-visible, .__all:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.__btnText { display: grid; min-width: 0; margin-right: auto; line-height: 1.15; }
+.__btnText { display: grid; min-width: 0; margin-inline-end: auto; line-height: 1.15; }
 .__btnText small { overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; opacity: .92; }
 .__btnText b { font-family: var(--display); font-size: 20px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .__go { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
 .__go svg, .__all svg, .__cta svg { width: 16px; height: 16px; transition: transform .15s; }
 .__btn:hover .__go svg, .__all:hover svg, .__tile:hover .__cta svg { transform: translateX(2px); }
+[dir="rtl"] .__go svg, [dir="rtl"] .__all svg, [dir="rtl"] .__cta svg { transform: scaleX(-1); }
+[dir="rtl"] .__btn:hover .__go svg, [dir="rtl"] .__all:hover svg, [dir="rtl"] .__tile:hover .__cta svg { transform: translateX(-2px) scaleX(-1); }
 @media (max-width: 520px) {
   .__deal { margin-top: 20px; padding: 13px 12px 12px 14px; border-radius: 20px; }
   .__pitch { font-size: 14.5px; }
@@ -363,8 +368,12 @@ function renderMeta(data) {
   $('#nav-updated').textContent = t('nav.updated', { ago: ago(data.updated) });
   $('#nav-updated').title = new Date(data.updated).toLocaleString(locale());
   const sc = data.scout || {};
+  const summaryMatch = sc.lastSummary?.match(/^([\d,]+) refreshed, ([\d,]+) READMEs changed, ([\d,]+) new candidates, ([\d,]+) flagged\.?$/i);
+  const scoutSummary = summaryMatch
+    ? tr('footer.scoutSummary', sc.lastSummary, { refreshed: summaryMatch[1], readmes: summaryMatch[2], candidates: summaryMatch[3], flagged: summaryMatch[4] })
+    : sc.lastSummary;
   $('#scout-status').textContent = sc.lastRun
-    ? `${t('footer.scoutRun', { ago: ago(sc.lastRun) })}${sc.lastSummary ? `: ${sc.lastSummary}` : ''}`
+    ? `${t('footer.scoutRun', { ago: ago(sc.lastRun) })}${scoutSummary ? `: ${scoutSummary}` : ''}`
     : t('inbox.every');
   window.addEventListener('scroll', () => $('#nav').classList.toggle('is-scrolled', window.scrollY > 8), { passive: true });
 }
@@ -549,7 +558,7 @@ function renderOverall(c) {
     const src = labAvatar(top);
     const reached = top.lab.reached === 'groundwork' ? t('ov.stillGroundwork') : t('ov.reached', { label: msLabel(top.lab.reached) });
     $('#ov-leader').innerHTML = `<span class="ov-lead-k">${UI.crown}${esc(t('ov.leaderLabel'))}</span>
-      <a class="ov-lead-build" href="#lab-${esc(labHash(top))}"${labUrl(top) ? ` title="${esc(t('ov.byOwner', { owner: owner(top.repo) }))}"` : ''}>${src ? `<img src="${esc(src)}" alt="" loading="lazy" data-hide-on-error>` : ''}<b>${esc(top.name)}</b></a>
+      <a class="ov-lead-build" href="#lab-${esc(labHash(top))}"${labUrl(top) ? ` title="${esc(t('ov.byOwner', { owner: owner(top.repo) }))}"` : ''}>${src ? `<img src="${esc(src)}" alt="" loading="lazy" data-hide-on-error>` : ''}<b><bdi dir="auto">${esc(top.name)}</bdi></b></a>
       ${rtPill(top.rt)}
       ${top.lab.reached && top.lab.reached !== 'groundwork' ? `<span class="step-chip" title="${esc(reached)}">${UI.check}${esc(msLabel(top.lab.reached))}</span>` : ''}`;
   } else $('#ov-leader').textContent = t('lab.empty');
@@ -570,7 +579,7 @@ function renderOverall(c) {
   $('#mega-labels').innerHTML = steps.map((m) => {
     const i = MILESTONES.indexOf(m);
     const cls = i <= furthestIdx ? 'is-reached' : i === furthestIdx + 1 ? 'is-next' : '';
-    return `<div class="mega-label ${cls}" style="left:${labAt(m)}%" data-tip="${esc(msDesc(m))}" data-tip-title="${esc(msLabel(m.key))}"><b>${labAt(m)}%</b><span class="dot"></span>${esc(msLabel(m.key))}</div>`;
+    return `<div class="mega-label ${cls}" style="left:${labAt(m)}%" data-tip="${esc(msDesc(m))}" data-tip-title="${esc(msLabel(m.key))}"><b>${labAt(m)}%</b><span class="mega-label-name"><span class="dot"></span><span>${esc(msLabel(m.key))}</span></span></div>`;
   }).join('') +
     // Between Playable and Complete there's no single next step: the three tracks fill it side by side.
     `<p class="mega-zone" data-tip="${esc(t('labTrack.zoneTip'))}" data-tip-title="${esc(t('labTrack.zoneTitle'))}">${LAB_TRACK_KEYS.map((k) => `<span>${PART_ICON[k]}${esc(t(`labTrack.${k}`))}</span>`).join(SEP)}</p>`;
@@ -843,13 +852,14 @@ function labNuked(list) {
 const labEntry = (b) => b.entry || state.lab.find((x) => x.id === b.id) || b;
 function labRunsTags(b) {
   const entry = labEntry(b);
+  const isolate = (value) => getLang() === 'ar' ? `\u2068${value}\u2069` : value;
   const chip = (c, few, keys, cls, mark = '') => {
-    const note = few.map((v) => t(keys.few, { v })).join(' ');
-    const mode = c.mode ? labRt({ rt: c.mode }) : '';
+    const note = few.map((v) => t(keys.few, { v: isolate(v) })).join(' ');
+    const mode = c.mode ? (getLang() === 'ar' ? t(c.mode === 'on' ? 'lab.rtOnPhrase' : 'lab.rtOffPhrase') : labRt({ rt: c.mode })) : '';
     const tip = c.only ? t('labCard.platformOnly', { name: c.name })
-      : c.assumed ? t('labOs.assumed', { v: c.name, n: LAB_GPU_MIN_REPORTS })
-      : c.works ? t(keys.works, { v: c.name, fps: c.fps, mode, n: c.reports })
-      : t(keys.poor, { v: c.name, fps: c.fps, mode, n: c.reports, best: c.best.fps, bestV: c.best.name });
+      : c.assumed ? t('labOs.assumed', { v: isolate(c.name), n: isolate(LAB_GPU_MIN_REPORTS) })
+      : c.works ? t(keys.works, { v: isolate(c.name), fps: isolate(c.fps), mode: isolate(mode), n: isolate(c.reports) })
+      : t(keys.poor, { v: isolate(c.name), fps: isolate(c.fps), mode: isolate(mode), n: isolate(c.reports), best: isolate(c.best.fps), bestV: isolate(c.best.name) });
     return `<span class="tag ${cls}${c.works ? '' : ' is-poor'}" title="${esc(note ? `${tip}. ${note}` : `${tip}.`)}">${mark}${mark ? `<span>${esc(c.name)}</span>` : esc(c.name)}</span>`;
   };
   const os = labSystems(entry, b.id), gpu = labGpus(entry);
