@@ -167,6 +167,8 @@
   "labCard.pointsOther": "Con RT {mode} son {n}: menos gente lo ha probado así.",
 
   "changes.title": "Qué cambió",
+  "changes.showAll": "Mostrar todas las {n} actualizaciones",
+  "changes.collapse": "Contraer",
 
   "race.kicker": "Clasificación",
   "race.title": "La carrera",
