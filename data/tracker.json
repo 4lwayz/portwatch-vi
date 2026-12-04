@@ -1011,6 +1011,25 @@
   ],
   "efforts": [
     {
+      "id": "shooting-star",
+      "name": "Shooting Star",
+      "repo": null,
+      "tier": "watchlist",
+      "approach": "Native PC port",
+      "target": "GTA VI only",
+      "summary": "Private project replacing console emulation with native PC code. Its goal is 60 FPS without frame generation; performance and progress have not been independently verified.",
+      "highlights": [
+        "Aims to replace console emulation with native PC code",
+        "Targets 60 FPS without frame generation"
+      ],
+      "blockers": [
+        "Private project; source and progress are not publicly verifiable",
+        "Performance target has not been verified"
+      ],
+      "gta": {},
+      "verification": "self-reported"
+    },
+    {
       "id": "kelvaroq",
       "name": "Kelvaroq",
       "repo": "stellarr-studio/kelvaroq",
