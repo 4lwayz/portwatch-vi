@@ -747,8 +747,11 @@ function summariseMode(list) {
       hist: { width, counts: bins },
       groups: { width: binWidth, start: first * binWidth, counts: groups, openTop },
       byCard: [...groupBy(fpsRows, (r) => r.x.d.rig?.gpu || null).entries()]
-        .map(([card, rs]) => ({ card, n: rs.length, median: spread(rs.map((r) => r.fps)).median }))
-        .sort((a, b) => b.n - a.n || b.median - a.median).slice(0, 12),
+        .map(([card, rs]) => ({ card, n: rs.length, ...spread(rs.map((r) => r.fps)) }))
+        .sort((a, b) => b.n - a.n || b.median - a.median).slice(0, 60),
+      byCpu: [...groupBy(fpsRows, (r) => r.x.d.rig?.cpu || null).entries()]
+        .map(([cpu, rs]) => ({ cpu, n: rs.length, ...spread(rs.map((r) => r.fps)) }))
+        .sort((a, b) => b.n - a.n || b.median - a.median).slice(0, 60),
       daily: [...groupBy(fpsRows, (r) => new Date(r.x.at).toISOString().slice(0, 10)).entries()]
         .map(([day, rs]) => ({ day, n: rs.length, median: spread(rs.map((r) => r.fps)).median }))
         .sort((a, b) => (a.day < b.day ? -1 : 1)),
@@ -789,9 +792,14 @@ function summariseBuild(build, rows, at) {
     modes: { off: summariseMode(list.filter((x) => x.rt !== 'on')), on: summariseMode(list.filter((x) => x.rt === 'on')) },
     sameCards: sameCards(list),
     // The latest reports, without who sent them; times are rounded down to the hour.
-    recent: list.slice(0, 15).map((x) => ({
-      at: Math.floor(x.at / 36e5) * 36e5, gpu: x.d.rig?.gpu || null, cpu: x.d.rig?.cpu || null, rt: x.rt,
-      reached: x.d.reached, fps: inWorld(x) ? round1(fpsOf(x.d)) : null, low: inWorld(x) ? round1(lowOf(x.d)) : null,
+    recent: list.slice(0, 80).map((x) => ({
+      at: Math.floor(x.at / 36e5) * 36e5,
+      gpu: x.d.rig?.gpu || null, gpuVram: finite(x.d.rig?.gpuVram),
+      cpu: x.d.rig?.cpu || null, ram: finite(x.d.rig?.ram), os: x.d.rig?.os || null,
+      rt: x.rt, upscaler: x.d.upscaler || null, reached: x.d.reached,
+      minutes: finite(x.d.minutes), crashes: finite(x.d.crashes),
+      fps: inWorld(x) ? round1(fpsOf(x.d)) : null, low: inWorld(x) ? round1(lowOf(x.d)) : null,
+      vramUsed: finite(x.d.vramUsed), ramUsed: finite(x.d.ramUsed), evidence: x.evidence,
     })),
   };
 }
@@ -839,6 +847,60 @@ async function buildStats(req, env, ctx, id) {
 }
 
 // ---------- admin (the GitHub Action, the bot and the owner) ----------
+
+async function hardwareReports(req, env) {
+  const url = new URL(req.url);
+  const gpuQ = String(url.searchParams.get('gpu') || '').trim().slice(0, 80);
+  const cpuQ = String(url.searchParams.get('cpu') || '').trim().slice(0, 80);
+  if (!gpuQ && !cpuQ) return json({ at: Date.now(), gpuReports: [], cpuReports: [] });
+  const at = Date.now();
+  const since = at - STATS_DAYS * DAY;
+  const gpuNorm = findGpu(gpuQ)?.name || gpuQ;
+  const cpuNorm = findCpu(cpuQ)?.name || cpuQ;
+  const mapRows = (rows) => (rows || []).map((r) => {
+    let d = {};
+    try { d = JSON.parse(r.data) || {}; } catch {}
+    return { buildId: r.build_id, buildName: r.build_name, rt: r.rt, at: r.at, evidence: r.evidence, d };
+  }).filter((x) => x.d.reached && checkReport({ ...x.d, at: x.at, evidence: x.evidence }, at).ok).map((x) => ({
+    buildId: x.buildId,
+    buildName: x.buildName,
+    at: Math.floor(x.at / 36e5) * 36e5,
+    rt: x.rt,
+    gpu: x.d.rig?.gpu || null,
+    gpuVram: finite(x.d.rig?.gpuVram),
+    cpu: x.d.rig?.cpu || null,
+    ram: finite(x.d.rig?.ram),
+    os: x.d.rig?.os || null,
+    upscaler: x.d.upscaler || null,
+    reached: x.d.reached,
+    minutes: finite(x.d.minutes),
+    crashes: finite(x.d.crashes),
+    fps: inWorld(x) ? round1(fpsOf(x.d)) : null,
+    low: inWorld(x) ? round1(lowOf(x.d)) : null,
+    vramUsed: finite(x.d.vramUsed),
+    ramUsed: finite(x.d.ramUsed),
+    evidence: x.evidence,
+  }));
+
+  const [gRes, cRes] = await Promise.all([
+    gpuNorm ? env.LAB_DB.prepare(`SELECT r.build_id, b.name AS build_name, r.rt, r.at, r.evidence, r.data
+      FROM reports r JOIN users u ON u.id = r.user_id JOIN builds b ON b.id = r.build_id
+      WHERE r.at >= ? AND u.untrusted = 0 AND b.status IN ('testing', 'held', 'retired')
+        AND json_extract(r.data, '$.rig.gpu') = ?
+      ORDER BY r.at DESC LIMIT 1000`).bind(since, gpuNorm).all() : { results: [] },
+    cpuNorm ? env.LAB_DB.prepare(`SELECT r.build_id, b.name AS build_name, r.rt, r.at, r.evidence, r.data
+      FROM reports r JOIN users u ON u.id = r.user_id JOIN builds b ON b.id = r.build_id
+      WHERE r.at >= ? AND u.untrusted = 0 AND b.status IN ('testing', 'held', 'retired')
+        AND json_extract(r.data, '$.rig.cpu') = ?
+      ORDER BY r.at DESC LIMIT 1000`).bind(since, cpuNorm).all() : { results: [] },
+  ]);
+
+  return json({
+    at,
+    gpuReports: mapRows(gRes.results),
+    cpuReports: mapRows(cRes.results),
+  }, 200, { 'Cache-Control': 'public, max-age=120' });
+}
 
 async function adminExport(req, env) {
   const url = new URL(req.url);
@@ -1169,6 +1231,7 @@ export async function onRequest(context) {
     if (path === 'builds' && method === 'GET') return builds(req, env);
     if (path.startsWith('user/') && method === 'GET') return publicUser(env, path.slice(5).replace(/\D/g, ''));
     if (path.startsWith('stats/') && method === 'GET') return buildStats(req, env, context, path.slice(6));
+    if (path === 'hardware' && method === 'GET') return hardwareReports(req, env);
     if (path === 'admin/stats') {
       // Cross-origin from the local dashboard, so every answer (errors too) carries its CORS headers.
       const cors = dashboardCors(req);
