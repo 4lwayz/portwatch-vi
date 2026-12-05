@@ -626,6 +626,7 @@ export const LAB_NOTICES = {
       en: 'Known issue: the Whiplash team says this build has problems with ray tracing off. Its RT-off numbers may not show how it really runs, so test with RT on if you can.',
       es: 'Problema conocido: el equipo de Whiplash dice que esta versión tiene fallos con el trazado de rayos desactivado. Sus cifras con RT desactivado pueden no reflejar cómo funciona de verdad; si puedes, pruébala con RT activado.',
       'pt-BR': 'Problema conhecido: a equipe do Whiplash diz que esta versão tem problemas com o ray tracing desligado. Os números com RT desligado podem não mostrar como ela roda de verdade; se puder, teste com RT ligado.',
+      ar: 'مشكلة معروفة: يقول فريق ⁨Whiplash⁩ إن هذا الإصدار فيه مشاكل عند إيقاف تتبّع الأشعة. قد لا تعكس أرقامه مع إيقاف ⁨RT⁩ أداءه الحقيقي، لذا اختبره مع تشغيل ⁨RT⁩ إن استطعت.',
     },
   },
   // Owner, 2026-12-05: CNF crashes constantly on some PCs and needs a manual fix (owner asked to leave out where it is).
@@ -636,6 +637,7 @@ export const LAB_NOTICES = {
       es: 'Problema conocido: CNF se cierra una y otra vez en algunos PC y necesita un arreglo manual. Aplícalo antes de probar.',
       'pt-BR': 'Problema conhecido: o CNF trava sem parar em alguns PCs e precisa de uma correção manual. Aplique-a antes de testar.',
       'zh-CN': '已知问题：CNF 在部分电脑上会反复崩溃，需要手动修复。测试前请先装上修复。',
+      ar: 'مشكلة معروفة: يتعطّل ⁨CNF⁩ باستمرار على بعض الأجهزة ويحتاج إلى إصلاح يدوي. طبّقه قبل أن تختبر.',
     },
   },
 };

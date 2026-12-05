@@ -9,6 +9,7 @@ export const LANGS = [
   { code: 'pt-BR', name: 'Português (Brasil)', short: 'PT' },
   { code: 'es', name: 'Español', short: 'ES' },
   { code: 'zh-CN', name: '简体中文', short: '中文' },
+  { code: 'ar', name: 'العربية', short: 'عربي' },
 ];
 const KEY = 'pw-lang';
 const CODES = LANGS.map((l) => l.code);
@@ -35,6 +36,7 @@ export function pickLang() {
     if (low.startsWith('es')) return 'es';
     // Every Chinese browser, Traditional (zh-TW, zh-HK) included: Simplified is the only Chinese the site has.
     if (low.startsWith('zh')) return 'zh-CN';
+    if (low.startsWith('ar')) return 'ar';
     if (low.startsWith('en')) return 'en';
   }
   return 'en';
@@ -57,6 +59,7 @@ export async function initI18n() {
   if (lang !== 'en' && !own) lang = 'en';
   dict = lang === 'en' ? en : own;
   document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   if (lang !== 'en') applyStatic();
   if (typeof window.pwSetThemeLabels === 'function') {
     window.pwSetThemeLabels({ system: t('theme.system'), light: t('theme.light'), dark: t('theme.dark') }, t('theme.label'));
@@ -78,7 +81,11 @@ export function tr(key, english, vars) {
 
 // Counted strings: key_one for exactly 1, key_other otherwise (right for en, pt-BR and es; zh-CN gives both forms the same text).
 export function tn(key, n, vars) {
-  return t(`${key}_${n === 1 ? 'one' : 'other'}`, { n, ...vars });
+  const form = lang === 'ar' && typeof Intl.PluralRules === 'function'
+    ? new Intl.PluralRules('ar').select(n)
+    : (n === 1 ? 'one' : 'other');
+  const keyForForm = `${key}_${form}`;
+  return t(typeof dict[keyForForm] === 'string' ? keyForForm : `${key}_${n === 1 ? 'one' : 'other'}`, { n, ...vars });
 }
 
 // Static markup: data-i18n="key" sets the text; data-i18n-attr="title:key;aria-label:key2" sets attributes.
