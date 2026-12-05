@@ -628,6 +628,16 @@ export const LAB_NOTICES = {
       'pt-BR': 'Problema conhecido: a equipe do Whiplash diz que esta versão tem problemas com o ray tracing desligado. Os números com RT desligado podem não mostrar como ela roda de verdade; se puder, teste com RT ligado.',
     },
   },
+  // Owner, 2026-12-05: CNF crashes constantly on some PCs; the manual fix is in the Fluxer server it's downloaded from.
+  cnf: {
+    mode: null,
+    text: {
+      en: 'Known issue: CNF keeps crashing on some PCs. A manual fix is posted in the same Fluxer server as the download; apply it before you test.',
+      es: 'Problema conocido: CNF se cierra una y otra vez en algunos PC. Hay un arreglo manual en el mismo servidor de Fluxer que la descarga; aplícalo antes de probar.',
+      'pt-BR': 'Problema conhecido: o CNF trava sem parar em alguns PCs. Há uma correção manual no mesmo servidor do Fluxer do download; aplique-a antes de testar.',
+      'zh-CN': '已知问题：CNF 在部分电脑上会反复崩溃。下载所在的同一个 Fluxer 服务器里有手动修复方法，测试前请先装上。',
+    },
+  },
 };
 export const labNotice = (id, lang = 'en') => {
   const n = LAB_NOTICES[id];
