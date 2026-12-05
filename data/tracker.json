@@ -1092,7 +1092,7 @@
         "DLSS upscaling and frame generation, 2x to 6x on RTX 50 cards, switched from an in-game F1 menu"
       ],
       "blockers": [
-        "No ray tracing by default; switching it on gives about 3 fps and a broken picture",
+        "Ray tracing off by default (when on: 3 fps, broken picture); RTX-only, AMD Radeon test: 1 fps as expected",
         "Stutters, worst on a first run while shaders compile; frame generation needs an RTX 40 or later",
         "Mostly foxhound's code; its release exe is unsigned and can't be checked against the source, so build it yourself"
       ],
