@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PortWatch Lab · Run It — Can your PC run GTA VI builds?</title>
+  <meta name="description" content="Estimate how GTA VI PC community builds run on your GPU, CPU, RAM and OS using real PortWatch Lab data at 1440p upscaled to 4K.">
+  <link rel="canonical" href="https://portwatch-vi.xyz/lab/runit.html">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#ffffff">
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/lab.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="lab-top nav-inner">
+    <a class="brand" href="../">PortWatch <b>Lab</b></a>
+    <nav>
+      <a href="./#builds" data-nav="builds" data-i18n="runit.navBuilds">Builds</a>
+      <a href="./#report" data-nav="report" data-i18n="runit.navReport">Report a test</a>
+      <a href="./#specs" data-nav="specs" data-i18n="runit.navSpecs">My PC</a>
+      <a href="runit.html" data-nav="runit" aria-current="page" data-i18n="runit.navRunIt">Run It</a>
+      <a href="./#nominate" data-nav="nominate" data-i18n="runit.navNominate">Nominate</a>
+    </nav>
+  </header>
+
+  <div id="flash" class="notice hidden" role="status"></div>
+
+  <!-- Screen 1: PC input -->
+  <section id="s-home" class="screen ri-hero-sec">
+    <div class="hero">
+      <p class="eyebrow" data-i18n="runit.eyebrow">Run It · performance calculator</p>
+      <h1 data-i18n="runit.title">Can your PC run it? Check with community data.</h1>
+      <p class="lede" id="ri-lede">Pick your graphics card and processor. Run It estimates frame rates for every build at 1440p → 4K without frame generation, using real reports from <b id="tot-testers">…</b> testers.</p>
+    </div>
+
+    <form class="card ri-form" id="pc-form">
+      <div class="ri-actions" style="justify-content:space-between;margin-bottom:12px">
+        <div class="ri-actions">
+          <h3 style="margin:0" data-i18n="runit.yourPc">Your PC</h3>
+          <select id="f-saved" class="hidden" aria-label="Use my saved PC" style="width:auto;margin-top:0;padding:6px 10px;font-size:13px"></select>
+        </div>
+        <div class="ri-actions">
+          <button class="btn" id="btn-detect" type="button" data-i18n="runit.detect">Detect GPU (WebGL)</button>
+          <label class="btn ri-file-btn" style="margin:0"><span data-i18n="runit.dxdiag">Read DxDiag</span><input id="f-dxdiag" type="file" accept=".txt"></label>
+        </div>
+      </div>
+
+      <div class="row">
+        <label><span data-i18n="runit.gpu">Graphics card</span>
+          <div class="ri-combo" id="combo-gpu">
+            <input id="f-gpu" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="list-gpu">
+            <div class="ri-combo-list hidden" id="list-gpu" role="listbox"></div>
+          </div>
+        </label>
+        <label><span data-i18n="runit.cpu">Processor</span>
+          <div class="ri-combo" id="combo-cpu">
+            <input id="f-cpu" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="list-cpu">
+            <div class="ri-combo-list hidden" id="list-cpu" role="listbox"></div>
+          </div>
+        </label>
+        <label><span data-i18n="runit.ram">RAM</span><select id="f-ram">
+          <option value="8">8 GB</option>
+          <option value="16">16 GB</option>
+          <option value="32" selected>32 GB</option>
+          <option value="64">64 GB</option>
+        </select></label>
+        <label><span data-i18n="runit.os">System</span><select id="f-os">
+          <option value="Windows 11">Windows 11</option>
+          <option value="Windows 10">Windows 10</option>
+          <option value="Linux">Linux</option>
+        </select></label>
+        <label id="vram-wrap" class="hidden"><span data-i18n="runit.vramEst">VRAM (estimated)</span><select id="f-vram">
+          <option value="" data-i18n="runit.vramAuto">Auto</option>
+          <option value="2">2 GB</option>
+          <option value="4">4 GB</option>
+          <option value="6">6 GB</option>
+          <option value="8">8 GB</option>
+          <option value="10">10 GB</option>
+          <option value="12">12 GB</option>
+          <option value="16">16 GB</option>
+          <option value="24">24 GB</option>
+          <option value="32">32 GB</option>
+        </select></label>
+      </div>
+      <p id="ri-db-count" class="small muted" style="margin:8px 0 0"></p>
+
+      <div class="ri-actions" style="justify-content:space-between;margin-top:16px">
+        <div class="ri-actions">
+          <span class="small muted" data-i18n="runit.rt">Ray tracing</span>
+          <div class="ri-seg" id="rt-seg" role="group" aria-label="Ray tracing">
+            <button type="button" data-mode="off" class="on" data-i18n="runit.rtOff">Off</button>
+            <button type="button" data-mode="on" data-i18n="runit.rtOn">On</button>
+          </div>
+        </div>
+        <button class="btn grad" type="submit" data-i18n="runit.go">Check performance ▸</button>
+      </div>
+      <div id="ri-detect-msg" class="flag hidden" role="status" style="margin-top:12px"></div>
+    </form>
+
+    <div class="how">
+      <div><b data-i18n="runit.how1Title">1 · Real data</b><span class="small muted" data-i18n="runit.how1Body">fps by build, card brand and OS from verified Lab reports.</span></div>
+      <div><b data-i18n="runit.how2Title">2 · Internal rank</b><span class="small muted" data-i18n="runit.how2Body">your card against all 110 in the catalog, build by build.</span></div>
+      <div><b data-i18n="runit.how3Title">3 · Honest</b><span class="small muted" data-i18n="runit.how3Body">error range, confidence level and no guessed numbers when a brand wasn't tested.</span></div>
+    </div>
+  </section>
+
+  <!-- Tested hardware summary banner -->
+  <section id="s-hw-summary" class="screen" style="margin-top:18px">
+    <div id="hw-summary"></div>
+  </section>
+
+  <!-- Screen 2: Headline best compatible build -->
+  <section id="s-best" class="screen">
+    <p class="eyebrow" data-i18n="runit.bestTitle">Most compatible with your PC</p>
+    <div id="best"></div>
+  </section>
+
+  <!-- Screen 3: Build verdict -->
+  <section id="s-result" class="screen">
+    <div class="ri-build-bar">
+      <p class="eyebrow" style="margin:0" data-i18n="runit.resultTitle">Build result</p>
+      <div class="ri-actions">
+        <label class="small muted" style="display:flex;align-items:center;gap:8px">
+          <span data-i18n="runit.pickBuild">Build</span>
+          <select id="f-build"></select>
+        </label>
+      </div>
+    </div>
+    <div class="card" id="verdict"></div>
+  </section>
+
+  <!-- Screen 4: Internal GPU rank -->
+  <section id="s-rank" class="screen">
+    <p class="eyebrow" data-i18n="runit.rankTitle">Build GPU ranking</p>
+    <div class="card" id="rankcard"></div>
+  </section>
+
+  <!-- Screen 5: All builds comparison -->
+  <section id="s-compare" class="screen">
+    <p class="eyebrow" data-i18n="runit.compareTitle">All builds on your PC</p>
+    <div class="card" id="cmp"></div>
+  </section>
+
+  <!-- Screen 6: Your card in every project -->
+  <section id="s-cards" class="screen">
+    <p class="eyebrow" data-i18n="runit.cardsTitle">Your card in each project</p>
+    <div class="card" id="mycard"></div>
+  </section>
+
+  <footer class="ri-foot">
+    <p id="ri-how"></p>
+    <p id="ri-updated" class="small muted"></p>
+  </footer>
+</div>
+<dialog id="hw-modal" class="lab-stats ri-modal" aria-labelledby="hwm-title"></dialog>
+<script type="module" src="../assets/js/runit-app.js"></script>
+</body>
+</html>
