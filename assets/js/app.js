@@ -890,6 +890,7 @@ function labCard(b, rank) {
       <div class="e-foot">
         <a class="lab-btn is-primary" href="lab/#report/${esc(labHash(b))}">${esc(t('labCard.report'))}</a>
         <button class="lab-btn stats-btn" type="button" data-stats aria-expanded="false" aria-controls="bs-${esc(b.id)}">${UI.chart}<span class="sb-show">${esc(t('labCard.stats'))}</span><span class="sb-hide">${esc(t('bs.hide'))}</span>${UI.chev}</button>
+        <a class="lab-btn fps-btn" href="fps/#build=${esc(labHash(b))}${b.rt === 'on' || b.rt === 'off' ? `&amp;rt=${b.rt}` : ''}" title="${esc(t('labCard.estimateTip'))}">${UI.gauge}<span>${esc(t('labCard.estimate'))}</span></a>
         <span class="spacer"></span>
         ${url ? `<a class="gh-link" href="${esc(url)}" target="_blank" rel="noopener nofollow">${repoHost(b.repo) === 'github.com' ? ICON.gh : ICON.code}${esc(hostName(repoHost(b.repo)))}</a>` : ''}
       </div>

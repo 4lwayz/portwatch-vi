@@ -157,6 +157,13 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -.02em; margin: 0;
 .nav-links .nav-lab circle { fill: currentColor; stroke: none; }
 .nav-links .nav-lab:hover { background: var(--lab-grad); filter: brightness(1.08) saturate(1.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
 .nav-links .nav-lab:focus-visible { outline: 2px solid var(--lab-ink); outline-offset: 2px; }
+/* The fps estimator tab (fps/): its own page, so outlined in the Lab's teal (--lab-ink), but quieter than the Lab tab. */
+.nav-links .nav-fps { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; padding: 5px 12px 5px 9px; color: var(--lab-ink); font-weight: 700; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lab-ink) 55%, transparent); }
+.nav-links .nav-fps:hover { background: color-mix(in srgb, var(--lab-ink) 9%, transparent); }
+.nav-links .nav-fps svg, .fps-link svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-links .nav-fps circle, .fps-link circle { fill: currentColor; stroke: none; }
+.fps-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 13px 6px 10px; border-radius: 999px; color: var(--lab-ink); font-weight: 700; font-size: 14px; text-decoration: none; background: color-mix(in srgb, var(--lab-ink) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lab-ink) 30%, transparent); }
+.fps-link:hover { background: color-mix(in srgb, var(--lab-ink) 14%, transparent); }
 .nav-updated { margin-left: auto; font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 /* Theme setting (built by assets/js/theme.js) */
 .theme-pick { position: relative; margin-left: auto; flex: none; }
@@ -1260,6 +1267,11 @@ a.story { text-decoration: none; }
 .stats-btn .sb-hide, .stats-btn[aria-expanded="true"] .sb-show { display: none; }
 .stats-btn[aria-expanded="true"] .sb-hide { display: inline; }
 .stats-btn[aria-expanded="true"] { background: var(--lab-accent) !important; border-color: var(--lab-accent) !important; color: #fff !important; }
+/* "Estimate my fps": the build on your PC, on the fps page. Teal like the nav tab, an outline so Report stays the main one. */
+.fps-btn { border-color: color-mix(in srgb, var(--lab-ink) 40%, var(--line)); background: color-mix(in srgb, var(--lab-ink) 6%, var(--surface)); color: var(--lab-ink); }
+.fps-btn:hover { background: color-mix(in srgb, var(--lab-ink) 13%, var(--surface)); color: var(--lab-ink); }
+.fps-btn .ic { width: 15px; height: 15px; }
+.fps-btn .ic circle { fill: currentColor; stroke: none; }
 
 /* The stats slide down under the card: the row grows from 0fr to 1fr, the content fades in. */
 .bs-wrap { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2, .8, .2, 1); }
