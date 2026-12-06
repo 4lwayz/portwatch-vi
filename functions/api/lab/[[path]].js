@@ -1249,6 +1249,8 @@ async function adminExport(req, env) {
 const PROXY_OK = [
   ['GET', /^\/gateway\/bot$/], ['GET', /^\/channels\/\d+\/messages\/\d+$/], ['POST', /^\/channels\/\d+\/messages$/],
   ['DELETE', /^\/channels\/\d+\/messages\/\d+$/], ['PUT', /^\/channels\/\d+\/messages\/\d+\/reactions\/[^/]+\/@me$/],
+  // Automod: wiping a spam bot's messages a channel at a time.
+  ['POST', /^\/channels\/\d+\/messages\/bulk-delete$/],
   ['POST', /^\/users\/@me\/channels$/], ['GET', /^\/guilds\/\d+\/members\/\d+$/], ['PATCH', /^\/guilds\/\d+\/members\/\d+$/],
   // The leaderboard in #results: find the channel and the bot's own last board, then edit or repost it. Roles: to find the helpers'.
   ['GET', /^\/users\/@me$/], ['GET', /^\/guilds\/\d+\/channels$/], ['GET', /^\/guilds\/\d+\/roles$/], ['GET', /^\/channels\/\d+\/messages\?limit=\d+$/], ['PATCH', /^\/channels\/\d+\/messages\/\d+$/],
@@ -1514,9 +1516,10 @@ async function adminAction(req, env) {
     ]);
     return json({ ok: true, report: r.id, from: r.build_id, to: to.id });
   }
-  // The bot's warnings: { action: warn, user, reason, by } → { count } in the last WARN_DAYS days;
-  // warnings → the list; clearwarns → removes them all.
-  if (b.action === 'warn' || b.action === 'warnings' || b.action === 'clearwarns') {
+  // The bot's warnings: { action: warn, user, reason, by } → { count } in the last WARN_DAYS days and the new warning's
+  // id; warnings → the list; clearwarns → removes them all; unwarn { id, user } → removes that one (an automod case
+  // undone by staff or overturned on appeal).
+  if (b.action === 'warn' || b.action === 'warnings' || b.action === 'clearwarns' || b.action === 'unwarn') {
     const uid = String(b.user || '').replace(/\D/g, '');
     if (!uid) return fail(400, 'Say who: a user id or mention.');
     await ensureWarnings(env);
@@ -1525,11 +1528,17 @@ async function adminAction(req, env) {
       const r = await env.LAB_DB.prepare('DELETE FROM warnings WHERE user_id = ?').bind(uid).run();
       return json({ ok: true, removed: r.meta?.changes || 0 });
     }
+    let id = null;
+    if (b.action === 'unwarn') {
+      const r = await env.LAB_DB.prepare('DELETE FROM warnings WHERE id = ? AND user_id = ?').bind(Number(b.id) || 0, uid).run();
+      if (!r.meta?.changes) return fail(404, 'No such warning.');
+    }
     if (b.action === 'warn') {
-      await env.LAB_DB.prepare('INSERT INTO warnings (user_id, reason, by, at) VALUES (?, ?, ?, ?)').bind(uid, String(b.reason || 'No reason given').slice(0, 300), String(b.by || 'automod').slice(0, 40), now).run();
+      const r = await env.LAB_DB.prepare('INSERT INTO warnings (user_id, reason, by, at) VALUES (?, ?, ?, ?)').bind(uid, String(b.reason || 'No reason given').slice(0, 300), String(b.by || 'automod').slice(0, 40), now).run();
+      id = r.meta?.last_row_id ?? null;
     }
     const list = await env.LAB_DB.prepare('SELECT reason, by, at FROM warnings WHERE user_id = ? AND at >= ? ORDER BY at DESC LIMIT 50').bind(uid, since).all();
-    return json({ ok: true, count: (list.results || []).length, days: WARN_DAYS, warnings: list.results || [] });
+    return json({ ok: true, id, count: (list.results || []).length, days: WARN_DAYS, warnings: list.results || [] });
   }
   // Banned words: { action: bannedwords } → the list; { action: banword, word, warn, by } adds or updates one;
   // { action: unbanword, word } removes it. Every answer carries the whole list, so the bot can use it at once.
