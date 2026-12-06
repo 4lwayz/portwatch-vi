@@ -596,9 +596,12 @@ function route() {
   const s = location.hash.match(/^#stats\/([a-z0-9-]+)/)?.[1];
   if (!s && statsOpenFor()) closeStats(); // Back, or a link inside the stats, left the stats route
   if (s && statsOpenFor() !== s) {
+    const entry = state.community?.builds?.[s];
+    const build = state.builds.find((x) => x.id === s);
+    const ownerName = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(build?.repo || '') ? build.repo.split('/')[0] : '';
     openStats(s, {
-      preferMode: state.community?.builds?.[s]?.rt,
-      scoredAt: state.community?.updated,
+      preferMode: entry?.rt,
+      card: { name: build?.name || entry?.name, score: entry?.lab?.score, avatar: ownerName ? `https://github.com/${encodeURIComponent(ownerName)}.png?size=88` : '' },
       onClose: () => { if (location.hash.startsWith('#stats/')) history.replaceState(null, '', `${location.pathname}${location.search}#builds`); },
     });
   }
