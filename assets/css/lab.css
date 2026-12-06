@@ -194,6 +194,8 @@ header.lab-top nav a.login { background: var(--btn-grad); color: #fff; border-co
 .b-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .b-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .btn .ic { width: 15px; height: 15px; }
+.btn.fps-pill { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line-2)); background: var(--accent-tint); }
+.btn.fps-pill:hover { border-color: var(--accent); }
 .btn.icon { width: 38px; justify-content: center; padding: 8px 0; color: var(--muted); }
 .btn.icon:hover { color: var(--red); }
 .btn.flagged { color: var(--red); cursor: default; }

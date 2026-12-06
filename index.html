@@ -55,6 +55,8 @@
         <a href="#news" data-i18n="nav.news">News</a>
         <a href="#method" data-i18n="nav.scoring">Scoring</a>
         <!-- The Lab is a page of its own, so its tab wears the Lab's colours. -->
+        <!-- The fps estimator (fps/) is a page of its own too: outlined in the Lab's teal, quieter than the Lab tab. -->
+        <a class="nav-fps" href="fps/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a8 8 0 1 1 15 0"/><path d="m12 13 3.5-4"/><circle cx="12" cy="13" r="1.3"/></svg><span data-i18n="nav.fps">FPS estimator</span></a>
         <a class="nav-lab" href="lab/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6.1L5 18.2A1.9 1.9 0 0 0 6.6 21h10.8a1.9 1.9 0 0 0 1.6-2.8L13.5 9.1V3"/><path d="M7.6 14.5h8.8"/><circle cx="10.4" cy="17.4" r=".9"/><circle cx="13.8" cy="16.6" r=".6"/></svg><span data-i18n="nav.lab">Lab</span></a>
       </nav>
       <span class="nav-updated" id="nav-updated" data-i18n="common.loading">Loading…</span>
@@ -236,6 +238,7 @@
           <p class="kicker" data-i18n="race.kicker">Leaderboard</p>
           <h2 id="race-title" data-i18n="race.title">The race</h2>
           <p class="sub" data-i18n="race.sub">The builds being tested in PortWatch Lab, ranked by their community-tested score. Testers run each one at 1440p upscaled to 4K with no frame generation and report how far it gets, how fast it runs, how it looks and how much memory it needs.</p>
+          <a class="fps-link" href="fps/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a8 8 0 1 1 15 0"/><path d="m12 13 3.5-4"/><circle cx="12" cy="13" r="1.3"/></svg><span data-i18n="race.fpsLink">How will they run on your PC? Estimate your fps</span><span aria-hidden="true">→</span></a>
         </div>
         <div class="controls">
           <!-- Ray tracing: each build in its better mode, or only RT on / RT off (renderRace in app.js). -->
