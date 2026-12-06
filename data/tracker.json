@@ -17,6 +17,34 @@
   "teamBars": [],
   "news": [
     {
+      "id": "2026-12-06-fps-estimator-stats-redesign",
+      "date": "2026-12-06",
+      "publishedAt": "2026-12-06T21:21:22Z",
+      "category": "Lab",
+      "title": "New on PortWatch: an fps estimator, redrawn stats and a main page for players",
+      "dek": "Find out how each GTA VI build should run on your own PC, open any build's stats right in its card, and read the race at a glance.",
+      "body": [
+        "Today brings the biggest update to PortWatch since the Lab opened. The main page has been rebuilt for players. Each build in the race now shows what matters when you pick one: how far it gets, its frame rate, how often it crashes and how many testers stand behind it, drawn as bars and chips instead of lines of text, with the detail in tooltips. Points, report checks and other Lab bookkeeping now stay in the Lab, and \"What changed\" has moved below the race.",
+        "Press Stats on any build and its card slides open. At the top, a card you can screenshot and share puts ray tracing off and on side by side: frame rate, memory use, crashes an hour and testers. A chart shows what ray tracing costs on the same graphics cards, and below it come the typical frame rate and its range, fps by graphics card, how far the build gets, how it looks and the latest reports. The Lab uses the same view.",
+        "The biggest addition is the fps estimator. Pick your graphics card, processor, RAM, system and ray-tracing mode, and every build gets an expected frame rate and a likely range, worked out from the Lab testers whose PCs are most like yours. Each estimate also says how close it has come for people like you: we hide each tester in turn and predict their result from everyone else. An \"Estimate my fps\" button on every build card opens it on that build. Your specs stay in your browser and are never sent to us.",
+        "Estimates are only as good as the reports behind them, so every test you send in the Lab makes them sharper for everyone with a PC like yours."
+      ],
+      "sources": [
+        {
+          "outlet": "PortWatch",
+          "title": "FPS estimator",
+          "url": "https://portwatch-vi.xyz/fps/"
+        },
+        {
+          "outlet": "PortWatch Lab",
+          "title": "Test a build",
+          "url": "https://portwatch-vi.xyz/lab/"
+        }
+      ],
+      "image": null,
+      "by": "announcement"
+    },
+    {
       "id": "2026-12-01-take-two-dmca-victory",
       "date": "2026-12-01",
       "publishedAt": "2026-12-01T19:25:30Z",
