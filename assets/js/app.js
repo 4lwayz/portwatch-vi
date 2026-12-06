@@ -46,7 +46,10 @@ function ago(iso) {
   const m = s / 60;
   if (m < 60) return t('time.minutes', { n: Math.round(m) });
   const h = m / 60;
-  if (h < 24) return t('time.hours', { n: Math.round(h) });
+  if (h < 24) {
+    const hours = Math.round(h);
+    return getLang() === 'ar' ? tn('time.hours', hours) : t('time.hours', { n: hours });
+  }
   const d = h / 24;
   if (d < 30) return t('time.days', { n: Math.round(d) });
   return new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
@@ -164,12 +167,14 @@ const SPONSOR_CSS = `
 .__btn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 32px rgba(255, 84, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .3); }
 .__btn:active { transform: none; }
 .__btn:focus-visible, .__tile:focus-visible, .__all:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.__btnText { display: grid; min-width: 0; margin-right: auto; line-height: 1.15; }
+.__btnText { display: grid; min-width: 0; margin-inline-end: auto; line-height: 1.15; }
 .__btnText small { overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; opacity: .92; }
 .__btnText b { font-family: var(--display); font-size: 20px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .__go { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
 .__go svg, .__all svg, .__cta svg { width: 16px; height: 16px; transition: transform .15s; }
 .__btn:hover .__go svg, .__all:hover svg, .__tile:hover .__cta svg { transform: translateX(2px); }
+[dir="rtl"] .__go svg, [dir="rtl"] .__all svg, [dir="rtl"] .__cta svg { transform: scaleX(-1); }
+[dir="rtl"] .__btn:hover .__go svg, [dir="rtl"] .__all:hover svg, [dir="rtl"] .__tile:hover .__cta svg { transform: translateX(-2px) scaleX(-1); }
 @media (max-width: 520px) {
   .__deal { margin-top: 20px; padding: 13px 12px 12px 14px; border-radius: 20px; }
   .__pitch { font-size: 14.5px; }
@@ -363,8 +368,12 @@ function renderMeta(data) {
   $('#nav-updated').textContent = t('nav.updated', { ago: ago(data.updated) });
   $('#nav-updated').title = new Date(data.updated).toLocaleString(locale());
   const sc = data.scout || {};
+  const summaryMatch = sc.lastSummary?.match(/^([\d,]+) refreshed, ([\d,]+) READMEs changed, ([\d,]+) new candidates, ([\d,]+) flagged\.?$/i);
+  const scoutSummary = summaryMatch
+    ? tr('footer.scoutSummary', sc.lastSummary, { refreshed: summaryMatch[1], readmes: summaryMatch[2], candidates: summaryMatch[3], flagged: summaryMatch[4] })
+    : sc.lastSummary;
   $('#scout-status').textContent = sc.lastRun
-    ? `${t('footer.scoutRun', { ago: ago(sc.lastRun) })}${sc.lastSummary ? `: ${sc.lastSummary}` : ''}`
+    ? `${t('footer.scoutRun', { ago: ago(sc.lastRun) })}${scoutSummary ? `: ${scoutSummary}` : ''}`
     : t('inbox.every');
   window.addEventListener('scroll', () => $('#nav').classList.toggle('is-scrolled', window.scrollY > 8), { passive: true });
 }
@@ -533,8 +542,17 @@ function renderOverall(c) {
   $('#overall').classList.toggle('is-empty', !top);
   if (top) animateNumber($('#ov-score'), score);
   else $('#ov-score').textContent = '–';
+  // Escapes the phrase and puts the value in <bdi> so a Latin name keeps its order inside Arabic text.
+  const isolated = (key, name, value) => {
+    const [before = '', after = ''] = t(key).split(`{${name}}`);
+    return `${esc(before)}<bdi dir="auto">${esc(value)}</bdi>${esc(after)}`;
+  };
+  const ownerText = top ? isolated('ov.byOwner', 'owner', owner(top.repo)) : '';
+  const reachedText = !top ? ''
+    : top.lab.reached === 'groundwork' ? esc(t('ov.stillGroundwork'))
+    : isolated('ov.reached', 'label', msLabel(top.lab.reached));
   $('#ov-leader').innerHTML = top
-    ? `${esc(t('ov.leader'))} <a href="#lab-${esc(labHash(top))}">${esc(top.name)}</a> ${labUrl(top) ? `${esc(t('ov.byOwner', { owner: owner(top.repo) }))} ` : ''}${top.rt ? `<span class="lab-rt">${esc(labRt(top))}</span> ` : ''}${esc(top.lab.reached === 'groundwork' ? t('ov.stillGroundwork') : t('ov.reached', { label: msLabel(top.lab.reached) }))}`
+    ? `${esc(t('ov.leader'))} <a href="#lab-${esc(labHash(top))}"><bdi dir="auto">${esc(top.name)}</bdi></a> ${labUrl(top) ? `${ownerText} ` : ''}${top.rt ? `<span class="lab-rt"><bdi dir="auto">${esc(labRt(top))}</bdi></span> ` : ''}${reachedText}`
     : esc(t('lab.empty'));
   const reachedIdx = (b) => Math.max(0, MILESTONES.findIndex((m) => m.key === b.lab.reached));
   const furthestIdx = ranked.length ? Math.max(...ranked.map(reachedIdx)) : -1;
@@ -555,7 +573,7 @@ function renderOverall(c) {
   $('#mega-labels').innerHTML = steps.map((m) => {
     const i = MILESTONES.indexOf(m);
     const cls = i <= furthestIdx ? 'is-reached' : i === furthestIdx + 1 ? 'is-next' : '';
-    return `<div class="mega-label ${cls}" style="left:${labAt(m)}%" data-tip="${esc(msDesc(m))}" data-tip-title="${esc(msLabel(m.key))}"><b>${labAt(m)}%</b><span class="dot"></span>${esc(msLabel(m.key))}</div>`;
+    return `<div class="mega-label ${cls}" style="left:${labAt(m)}%" data-tip="${esc(msDesc(m))}" data-tip-title="${esc(msLabel(m.key))}"><b>${labAt(m)}%</b><span class="mega-label-name"><span class="dot"></span><span>${esc(msLabel(m.key))}</span></span></div>`;
   }).join('') +
     // Between Playable and Complete there's no single next step: the three tracks fill it side by side.
     `<p class="mega-zone" data-tip="${esc(t('labTrack.zoneTip'))}" data-tip-title="${esc(t('labTrack.zoneTitle'))}">${LAB_TRACK_KEYS.map((k) => esc(t(`labTrack.${k}`))).join(' · ')}</p>`;
@@ -709,7 +727,7 @@ function renderChanges(changes) {
 // from its README's test machine or the owner's report. Left off when nobody has said.
 // "Mac" means it runs on a Mac (Apple's own graphics).
 const GPU_CLASS = { AMD: 'tag-amd', NVIDIA: 'tag-nvidia', Intel: 'tag-intel', Mac: 'tag-mac' };
-const gpuTitle = (v) => (v === 'Mac' ? t('effort.macTitle') : t('effort.gpuTitle', { v }));
+const gpuTitle = (v) => (v === 'Mac' ? t('effort.macTitle') : t('effort.gpuTitle', { v: getLang() === 'ar' ? `\u2068${v}\u2069` : v }));
 const gpuTags = (e) => (Array.isArray(e.gpu) ? e.gpu : []).filter((v) => GPU_CLASS[v])
   .map((v) => `<span class="tag ${GPU_CLASS[v]}" title="${esc(gpuTitle(v))}">${esc(v)}</span>`).join('');
 
@@ -791,13 +809,14 @@ function labNuked(list) {
 const labEntry = (b) => b.entry || state.lab.find((x) => x.id === b.id) || b;
 function labRunsTags(b) {
   const entry = labEntry(b);
+  const isolate = (value) => getLang() === 'ar' ? `\u2068${value}\u2069` : value;
   const chip = (c, few, keys, cls, mark = '') => {
-    const note = few.map((v) => t(keys.few, { v })).join(' ');
-    const mode = c.mode ? labRt({ rt: c.mode }) : '';
+    const note = few.map((v) => t(keys.few, { v: isolate(v) })).join(' ');
+    const mode = c.mode ? (getLang() === 'ar' ? t(c.mode === 'on' ? 'lab.rtOnPhrase' : 'lab.rtOffPhrase') : labRt({ rt: c.mode })) : '';
     const tip = c.only ? t('labCard.platformOnly', { name: c.name })
-      : c.assumed ? t('labOs.assumed', { v: c.name, n: LAB_GPU_MIN_REPORTS })
-      : c.works ? t(keys.works, { v: c.name, fps: c.fps, mode, n: c.reports })
-      : t(keys.poor, { v: c.name, fps: c.fps, mode, n: c.reports, best: c.best.fps, bestV: c.best.name });
+      : c.assumed ? t('labOs.assumed', { v: isolate(c.name), n: isolate(LAB_GPU_MIN_REPORTS) })
+      : c.works ? t(keys.works, { v: isolate(c.name), fps: isolate(c.fps), mode: isolate(mode), n: isolate(c.reports) })
+      : t(keys.poor, { v: isolate(c.name), fps: isolate(c.fps), mode: isolate(mode), n: isolate(c.reports), best: isolate(c.best.fps), bestV: isolate(c.best.name) });
     return `<span class="tag ${cls}${c.works ? '' : ' is-poor'}" title="${esc(note ? `${tip}. ${note}` : `${tip}.`)}">${mark}${mark ? `<span>${esc(c.name)}</span>` : esc(c.name)}</span>`;
   };
   const os = labSystems(entry, b.id), gpu = labGpus(entry);
@@ -943,7 +962,7 @@ function labModeMeters(b) {
     }
     const tip = missing.length
       ? t('labWaiting.modeTipParts', { mode, n, min: LAB_MIN_TESTERS, left, parts: missing.map(partName).join(', ') })
-      : t('labWaiting.modeTip', { mode, n, min: LAB_MIN_TESTERS, left });
+      : t('labWaiting.modeTip', { mode, n, min: LAB_MIN_TESTERS, left: getLang() === 'ar' ? tn('labWaiting.moreTesters', left) : left });
     return `<span class="lab-need${m === next ? ' is-next' : ''}" title="${esc(tip)}">
       <span class="lab-need-mode">${esc(mode)}</span>
       <span class="lab-need-bar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, n / LAB_MIN_TESTERS) * 100)}%"></i></span>
@@ -1119,11 +1138,12 @@ function renderMethod() {
   const gwShare = MILESTONES[1].at;
   const playAt = MILESTONES.find((m) => m.key === 'playable').at;
   const span = MILESTONES[MILESTONES.length - 1].at - playAt;
+  const stepArrow = getLang() === 'ar' ? ' ← ' : ' → ';
   $('#ladder-explain').innerHTML = MILESTONES.filter((m) => m.key !== 'complete').map((m, i) => `
     <li><span class="le-at">${i === 0 ? `0–${gwShare}` : m.at}</span><div><h4>${esc(msLabel(m.key))}</h4><p>${esc(msDesc(m))}</p></div></li>`).join('') +
     `<li class="le-tracks"><span class="le-at">${playAt}–100</span><div><h4>${esc(t('method.tracksTitle'))}</h4><p>${esc(t('method.tracksSub'))}</p>
       <ul>${TRACKS.map((tk) => `<li><b>${esc(trackLabel(tk))}<span>${esc(t('method.pts', { n: Math.round(tk.weight * span * 10) / 10 }))}</span></b>${esc(trackDesc(tk))}${
-        tk.steps ? `<small>${tk.steps.map((s) => esc(stepLabel(tk.key, s))).join(' → ')}</small>` : ''}</li>`).join('')}</ul></div></li>`;
+        tk.steps ? `<small>${tk.steps.map((s) => esc(stepLabel(tk.key, s))).join(stepArrow)}</small>` : ''}</li>`).join('')}</ul></div></li>`;
   $('#gw-explain').innerHTML = GROUNDWORK.map((g) => `<li><b>${esc(gwLabel(g))}<span>${esc(t('method.pts', { n: Math.round(g.weight * gwShare * 10) / 10 }))}</span></b>${esc(gwDesc(g))}</li>`).join('');
 }
 

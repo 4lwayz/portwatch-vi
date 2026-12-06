@@ -2,13 +2,16 @@
 
 The homepage and the board load their interface text from these files. `en.json` is the source and the
 fallback: any key missing from another language shows in English. The site has English, Brazilian
-Portuguese (`pt-BR`), Spanish (`es`) and Simplified Chinese (`zh-CN`, also given to Traditional Chinese browsers).
+Portuguese (`pt-BR`), Spanish (`es`), Simplified Chinese (`zh-CN`, also given to Traditional Chinese browsers)
+and Arabic (`ar`, shown right to left).
 
 - **Add a language:** copy `pt-BR.json`, translate the values (never the keys), save it as `<code>.json`
   (a BCP 47 code such as `fr` or `de`), then add it to `LANGS` and to `pickLang()` in `assets/js/i18n.js`.
+  For a right-to-left language, also set `dir` for it in `initI18n()`.
 - **Placeholders** such as `{n}`, `{ago}` or `{name}` are filled in by the page. Keep them as they are.
 - **`_one` / `_other`** keys are the singular and plural forms of a count. Chinese has no plural, so `zh-CN.json`
-  gives both the same text.
+  gives both the same text. Arabic also has `_two`, `_few` and `_many` forms; a missing form falls back to
+  `_one` / `_other`.
 - **Lab notices** (`LAB_NOTICES` in `assets/js/lab-engine.js`) carry their own text for each language.
 - **`ms.*`, `gw.*` and `stab.*`** translate the milestone, groundwork and stability names. Their English
   lives in `assets/js/scoring.js`, so `en.json` doesn't repeat them.
