@@ -29,9 +29,8 @@
 
   <section class="fps-head">
     <h1>How will it run on your PC?</h1>
-    <p class="lede">Every GTA VI PC build, estimated from real Lab tests on PCs like yours.</p>
-    <!-- What the numbers rest on, drawn as chips: filled in from the data. -->
-    <div class="chips" id="basis-chips" aria-live="polite"></div>
+    <!-- What the numbers rest on, in one line: filled in from the data. -->
+    <p class="lede basis" id="basis" aria-live="polite">From real Lab tests on PCs like yours.</p>
   </section>
 
   <form class="card spec" id="spec" autocomplete="off">
@@ -55,22 +54,15 @@
           <label><input type="radio" name="os" value="Linux"><span>Linux</span></label>
         </div>
       </fieldset>
-    </div>
-    <div class="spec-row">
-      <fieldset class="seg-field">
+      <fieldset class="field seg-field">
         <legend class="field-label">Ray tracing</legend>
         <div class="seg">
           <label><input type="radio" name="rt" value="off" checked><span>Off</span></label>
           <label><input type="radio" name="rt" value="on"><span>On</span></label>
         </div>
       </fieldset>
-      <label class="toggle" title="Use only reports backed by a 4K screenshot with an fps overlay, a frame-time log the Lab checked, or a staff check.">
-        <input type="checkbox" name="proof">
-        <span class="toggle-track" aria-hidden="true"></span>
-        <span>Only reports with proof</span>
-      </label>
-      <div id="my-pcs" class="my-pcs" hidden></div>
     </div>
+    <div id="my-pcs" class="my-pcs" hidden></div>
   </form>
 
   <div id="out" aria-live="polite"><p class="muted">Loading the Lab's reports…</p></div>
@@ -82,7 +74,7 @@
       <li><b>PCs like yours.</b> Each report counts by how alike its PC is: the same card brand, a similar card speed and video memory, then processor, RAM and system. Your exact card on a similar PC counts most.</li>
       <li><b>Nudged to your parts.</b> A tester's card 10% faster than yours takes a few percent off their number, using how much cards and processors move frame rates across every report.</li>
       <li><b>The estimate</b> is the middle of those numbers; the likely range holds the middle 80%.</li>
-      <li><b>Accuracy is measured, not claimed.</b> Each real tester with a PC like yours is hidden in turn and estimated from everyone else. "Typical miss" is how far off half of those guesses were.</li>
+      <li><b>Accuracy is measured, not claimed.</b> Each real tester with a PC like yours is hidden in turn, guessed from everyone else, and the guess compared with what they really got. The ± figure is how close half of those guesses came.</li>
     </ol>
     <p class="small muted">The rows behind every number come from <code>/api/lab/samples</code> (no names, ids or times), and the method is <code>assets/js/fps-estimate.js</code>, so anyone can check them. Your specs stay in this page: nothing you pick is sent anywhere.</p>
   </details>
