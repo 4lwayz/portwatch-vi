@@ -3379,7 +3379,43 @@
       "readmeSha": "1526eace0cec6ba0d836ba80f03154e5698fc3b402c4e3da778820d663486b7f",
       "readmeChangedAt": "2026-12-01"
     },
-    {
+  {
+  "id": "vibe",
+  "name": "VIbe",
+  "repo": "Temerarious/VIbe",
+  "branch": "main",
+  "tier": "tracked",
+  "gpu": ["NVIDIA"],
+  "approach": "Compatibility layer",
+  "target": "GTA VI only",
+  "summary": "Self-reported on an RTX 3060: 7-9 fps for the first half hour, about 2.5 over 6.7 hours. Its docs don't name the game's files.",
+  "highlights": [
+    "Platform in its docs: GeForce RTX 3060 12 GB, Ryzen 7 5800X3D, 32 GB RAM, Windows 11",
+    "A 6.7-hour run, stopped by hand without a crash; 7-9 fps for its first half hour",
+    "Its own launcher builds, warms shaders, fetches NVIDIA's files and updates from the repo with git"
+  ],
+  "blockers": [
+    "Frame rate falls over long sessions as video memory overruns its budget: 2.5 fps median over 6.7 hours",
+    "No ray tracing: indirect light is estimated, and 150-320 draws a frame aren't run",
+    "No upstream history kept, and its docs don't name the game's files (the 'Unnamed GTA VI runs' rule)"
+  ],
+  "provenOn": null,
+  "gta": {
+    "loads": 1,
+    "boots": 1,
+    "menu": 1,
+    "world": 1,
+    "playable": 1,
+    "story": 0,
+    "render": 0.5,
+    "fps": 2.5,
+    "stability": "rarely"
+  },
+  "claims": [],
+  "readmeSha": "4d8b553075feebf54624afd7d643d9fec57659e9ee19a1f4d50ad2b3021ae5d0",
+  "readmeChangedAt": "2026-12-05"
+}, 
+ {
       "id": "g6recomp",
       "name": "G6Recomp",
       "repo": "Kajcsi/G6Recomp",
