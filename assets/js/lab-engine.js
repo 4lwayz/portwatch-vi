@@ -508,6 +508,18 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
       const os = perfRows.filter((x) => x.os === o);
       if (os.length >= 3) byOs[o] = groupFps(os);
     }
+    // Reference-CPU median fps per graphics card (CPU effect removed) for Run It, when 3+ reports exist.
+    const byCard = {};
+    for (const c of new Set(perfRows.map((x) => x.card))) {
+      if (!c) continue;
+      const cs = perfRows.filter((x) => x.card === c);
+      if (cs.length >= 3) {
+        byCard[c] = {
+          n: cs.length,
+          fps: Math.round(Math.exp(weightedMedian(cs.map((x) => [x.y - state.ac * x.lc, wOf(x)]))) * 10) / 10,
+        };
+      }
+    }
     // Crashes per hour, pooled over all play time (most sessions have no crash, so a median would say 0).
     // Reports whose fps was far off count less here too.
     const crash = ladder.best >= ladderIdx('world') ? xs.filter((x) => x.crashes != null && x.hours > 0) : [];
@@ -539,6 +551,7 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
       })),
       byVendor,
       byOs,
+      byCard,
       // Many reports from accounts a few days old is how a brigade looks. The owner gets a flag; nothing is hidden.
       burst: xs.length >= cfg.burst.minReports && xs.filter((x) => x.newAccount).length / xs.length >= Math.max(cfg.burst.share, cfg.burst.vsAll * allNewShare),
     };
