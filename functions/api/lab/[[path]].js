@@ -22,8 +22,8 @@ import { MOD_CATEGORY_KEYS, MOD_FLAG_REASONS, modCategory } from '../../../asset
 
 const DAY = 864e5;
 const ENDORSEMENTS_NEEDED = 5; // Trusted Testers count 1, Veterans and Lab Leads 2
-// report: saved reports in 24 hours, counted from the reports table in submitReport (a resend that replaces a
-// report doesn't add one). reportTry: every press of Send, a looser cap against hammering. Until 2026-11-30 the
+// report: new reports in 24 hours, counted from the reports table in submitReport by first send (a resend that
+// replaces a report, such as an update to a newer version, doesn't add one, then or later). reportTry: every press of Send, a looser cap against hammering. Until 2026-11-30 the
 // 20 counted every attempt, and tester kc01 was stopped after 4 saved reports.
 const LIMITS = { report: [20, DAY], reportTry: [60, DAY], nominate: [3, DAY], endorse: [30, DAY], rig: [10, DAY], flag: [10, DAY],
   modNominate: [3, DAY], modLike: [120, DAY], modWorks: [60, DAY] };
@@ -404,6 +404,15 @@ function ensureLogPrints(env) {
     .catch((e) => { printsReady = null; throw e; });
   return printsReady;
 }
+// When a report was first sent (ms). `at` moves to the latest send, so without this a report updated to a newer
+// version of the build counted against the daily limit again. Since 2026-12-07; the column is added on first use,
+// and older rows (null) fall back to `at`.
+let firstAtReady = null;
+function ensureFirstAt(env) {
+  firstAtReady ||= env.LAB_DB.prepare('ALTER TABLE reports ADD COLUMN first_at INTEGER').run()
+    .catch((e) => { if (!/duplicate column/i.test(String(e?.message || e))) { firstAtReady = null; throw e; } });
+  return firstAtReady;
+}
 // A report's key in log_prints: one per tester, build, PC and RT mode, like the reports table's own.
 const logKey = (userId, buildId, rigId, rt) => `${userId}|${buildId}|${rigId}|${rt}`;
 
@@ -443,12 +452,14 @@ async function submitReport(req, env, user, ctx) {
     if (logWhy) { report.log = null; prints = []; check = checkReport(report); }
   }
   if (logWhy) report.logRefused = logWhy;
-  // The daily limit counts saved reports: the tester's reports sent in the last 24 hours, leaving out the one this
-  // send would replace (same build, PC and RT mode), so correcting a report never uses up another.
+  // The daily limit counts new reports: the tester's reports first sent in the last 24 hours, leaving out the one
+  // this send would replace (same build, PC and RT mode). Correcting a report or updating it to a newer version
+  // never uses one up, then or later, since a resend keeps the report's first_at.
+  await ensureFirstAt(env);
   const [maxReports, reportWindow] = LIMITS.report;
-  const recent = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE user_id = ? AND at > ? AND NOT (build_id = ? AND rig_id = ? AND rt = ?)')
+  const recent = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE user_id = ? AND COALESCE(first_at, at) > ? AND NOT (build_id = ? AND rig_id = ? AND rt = ?)')
     .bind(user.id, Date.now() - reportWindow, build.id, rig.id, report.rt).first();
-  if ((recent?.n || 0) >= maxReports) return fail(429, `That's ${maxReports} reports in the last 24 hours. Come back tomorrow; you can still correct one you've sent.`);
+  if ((recent?.n || 0) >= maxReports) return fail(429, `That's ${maxReports} new reports in the last 24 hours. Come back tomorrow; you can still update or correct one you've sent.`);
   // Evidence: a frame-time log checked above and/or a screenshot in #evidence the API checks itself.
   let evidence = report.log ? 2 : 0, shot = null;
   const warnings = check.issues.filter((i) => !i.hard).map((i) => i.t);
@@ -477,9 +488,10 @@ async function submitReport(req, env, user, ctx) {
   }
   const points = reportPoints({ evidence, base });
   const stmts = [
-    env.LAB_DB.prepare(`INSERT INTO reports (user_id, build_id, rig_id, rt, version, at, data, evidence, points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(user_id, build_id, rig_id, rt) DO UPDATE SET version = excluded.version, at = excluded.at, data = excluded.data, evidence = excluded.evidence, points = excluded.points, bonus = 0, flagged = 0`)
-      .bind(user.id, build.id, rig.id, report.rt, report.version, report.at, JSON.stringify(report), evidence, points),
+    // first_at is set once; a resend keeps it (an older row without one gets its previous `at`).
+    env.LAB_DB.prepare(`INSERT INTO reports (user_id, build_id, rig_id, rt, version, at, first_at, data, evidence, points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(user_id, build_id, rig_id, rt) DO UPDATE SET first_at = COALESCE(reports.first_at, reports.at), version = excluded.version, at = excluded.at, data = excluded.data, evidence = excluded.evidence, points = excluded.points, bonus = 0, flagged = 0`)
+      .bind(user.id, build.id, rig.id, report.rt, report.version, report.at, report.at, JSON.stringify(report), evidence, points),
     // A replaced report gives back its old points first, so resubmitting doesn't farm points (a flagged one's are
     // already off the total until the next scoring run gives them back). The new one starts unflagged.
     env.LAB_DB.prepare('UPDATE users SET points = points - ? + ?, updated_at = ? WHERE id = ?').bind(old && !old.flagged ? old.points + old.bonus : 0, points, Date.now(), user.id),
