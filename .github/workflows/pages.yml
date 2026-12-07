@@ -42,6 +42,11 @@ jobs:
       - name: Build article pages, news archive, RSS feed and sitemap
         run: node scripts/build-site.mjs _site
 
+      # The homepage fetches a slim tracker.json (the scout's bookkeeping left out); the full file stays
+      # in _site/data/tracker.json, which the footer links to. See scripts/slim-tracker.mjs.
+      - name: Slim the homepage's tracker copy
+        run: node scripts/slim-tracker.mjs _site
+
       # Pages lets browsers reuse files for 10 minutes, so after a deploy a browser could pair the new
       # page with a stylesheet or script it cached from the previous one. Giving every CSS/JS URL and
       # module import this commit as a version makes each deploy load as one consistent set.
