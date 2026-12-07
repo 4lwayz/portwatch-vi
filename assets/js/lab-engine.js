@@ -651,7 +651,10 @@ export const labNotice = (id, lang = 'en') => {
 // Builds that run on one system only, whatever the reports say (a stray Windows report on one is a mix-up), labelled
 // with that system alone. Owner, 2026-12-01: VIctory-xmem runs on Linux with an AMD card only (patched RADV).
 // VKtory (vktory6/VKtory) is the same: Linux, AMD RDNA2 or newer on RADV, by its README.
-export const LAB_PLATFORMS = { 'victory-xmem': 'Linux', vktory: 'Linux' };
+// SlaktarnVI (Slaktarn700/SlaktarnVI): Linux only, the owner's call on 2026-12-01, though some testers say it runs
+// on Windows too (16 Windows reports with RT off that day). VIctoryNVIDIALINUX (kc01-8/VIctoryNVIDIALINUX): Linux,
+// owner, 2026-12-01 (no system in its reports yet, so it had the assumed Windows label).
+export const LAB_PLATFORMS = { 'victory-xmem': 'Linux', vktory: 'Linux', slaktarnvi: 'Linux', victorynvidialinux: 'Linux' };
 // The systems the labels name. A PC's "System" in the Lab's form is Windows 11, Windows 10, Linux or Other.
 export const LAB_SYSTEM_NAMES = ['Windows', 'Linux'];
 export const osFamily = (os) => (/^windows/i.test(os || '') ? 'Windows' : /^linux/i.test(os || '') ? 'Linux' : null);
