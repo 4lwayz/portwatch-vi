@@ -9,6 +9,7 @@ export const LANGS = [
   { code: 'pt-BR', name: 'Português (Brasil)', short: 'PT' },
   { code: 'es', name: 'Español', short: 'ES' },
   { code: 'pl-PL', name: 'Polski', short: 'PL' },
+  { code: 'zh-CN', name: '简体中文', short: '中文' }
 ];
 const KEY = 'pw-lang';
 const CODES = LANGS.map((l) => l.code);
