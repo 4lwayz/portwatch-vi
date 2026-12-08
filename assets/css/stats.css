@@ -42,7 +42,7 @@
 .vsep { display: inline-block; width: 1px; height: .95em; margin: 0 .6em; vertical-align: -.12em; background: currentColor; opacity: .35; }
 
 /* RT on / off: a pill that stands out. On is warm and filled; off is dark slate (light slate in dark mode). */
-.rt-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; line-height: 1.35; }
+.rt-pill { display: inline-flex; align-items: center; gap: 5px; padding-block: 3px; padding-inline: 8px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; line-height: 1.35; }
 .rt-pill .ic { width: 14px; height: 14px; stroke-width: 2.4; }
 .rt-pill.is-on { color: #fff; background: linear-gradient(120deg, #ff9a3d, #ff2e7e); box-shadow: 0 3px 12px rgba(255, 70, 90, .35); }
 .rt-pill.is-off { color: #fff; background: #3a3f52; box-shadow: 0 3px 10px rgba(30, 34, 50, .22); }
@@ -67,15 +67,16 @@
 .bs-snap-title { min-width: 0; flex: 1; display: grid; gap: 1px; }
 .bs-snap-title > b { font: 800 20px/1.15 var(--display); letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bs-snap-title > span { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-.bs-pulse { width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--bs-good); box-shadow: 0 0 0 0 var(--bs-good); animation: bs-pulse 2.4s ease-out infinite; }
+.bs-pulse { width: 7px; height: 7px; margin-inline-end: 6px; border-radius: 50%; background: var(--bs-good); box-shadow: 0 0 0 0 var(--bs-good); animation: bs-pulse 2.4s ease-out infinite; }
 @keyframes bs-pulse { 0% { box-shadow: 0 0 0 0 rgba(22, 163, 106, .5); } 70%, 100% { box-shadow: 0 0 0 7px rgba(22, 163, 106, 0); } }
 .bs-snap-score { display: grid; justify-items: end; gap: 4px; }
 .bs-snap-score > b { font: 900 30px/1 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+/* "90%" reads left to right on every page, so the gap stays on the left. */
 .bs-snap-score small { font-size: .5em; color: var(--muted); margin-left: 1px; }
 
 .bs-glance { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
 .bs-glance-labels, .bs-col { display: grid; grid-template-rows: 34px repeat(4, 42px); align-items: center; }
-.bs-glance-labels span { display: flex; align-items: center; gap: 7px; padding-right: 6px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.bs-glance-labels span { display: flex; align-items: center; gap: 7px; padding-inline-end: 6px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .bs-col { padding: 6px 10px 4px; border: 1.5px solid transparent; border-radius: 16px; background: var(--bs-soft); color: inherit; font: inherit; text-align: center; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
 .bs-col:hover:not(:disabled) { border-color: var(--line-2, var(--line)); }
 .bs-col.is-on { background: var(--bs-surface); border-color: var(--bs-accent); box-shadow: 0 6px 20px rgba(47, 140, 255, .16); }
@@ -83,15 +84,15 @@
 .bs-col:focus-visible { outline: 2px solid var(--bs-accent); outline-offset: 2px; }
 .bs-col-head { display: flex; justify-content: center; }
 .bs-cell { position: relative; font: 800 23px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.bs-cell small { margin-left: 2px; font-size: .52em; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+.bs-cell small { margin-inline-start: 2px; font-size: .52em; font-weight: 700; color: var(--muted); letter-spacing: 0; }
 .bs-cell.is-best { color: var(--bs-accent); }
 .bs-cell-sub { display: block; margin-top: 4px; font: 600 11px/1 var(--body); letter-spacing: 0; color: var(--muted); white-space: nowrap; }
-.bs-cell.is-best::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: currentColor; vertical-align: .22em; }
+.bs-cell.is-best::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 7px; border-radius: 50%; background: currentColor; vertical-align: .22em; }
 .bs-snap-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); }
 .bs-mark { width: 18px; height: 18px; color: var(--ink); }
 .bs-snap-foot > b { font: 800 13px var(--display); color: var(--ink); letter-spacing: -.01em; }
 .bs-snap-foot em { font-style: normal; background: linear-gradient(90deg, #7a5cff, #ff2e7e 55%, #ff8a3d); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.bs-snap-rule { margin-left: auto; font-weight: 600; }
+.bs-snap-rule { margin-inline-start: auto; font-weight: 600; }
 
 /* ---------- sections ---------- */
 .bs-sec { min-width: 0; }
@@ -105,7 +106,7 @@
 .bs-wide { grid-column: 1 / -1; }
 .bs-rt { padding: 4px 0 0; }
 
-.bs-legend { display: inline-flex; gap: 12px; margin-left: 12px; font-weight: 700; color: var(--ink-2); }
+.bs-legend { display: inline-flex; gap: 12px; margin-inline-start: 12px; font-weight: 700; color: var(--ink-2); }
 .bs-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .bs-keys { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
 .bs-keys span { display: inline-flex; align-items: center; gap: 5px; }
@@ -114,8 +115,11 @@
 /* Rows: a name, a bar, the figure. */
 .bs-rows { display: grid; gap: 7px; }
 .bs-row { display: grid; grid-template-columns: minmax(84px, 34%) minmax(40px, 1fr) auto; gap: 10px; align-items: center; font-size: 13.5px; }
+/* Right-to-left: the rows of a list share its columns, so bars and the 30 line stay aligned with wider units. */
+[dir="rtl"] .bs-rows { grid-template-columns: minmax(84px, 34%) minmax(40px, 1fr) auto; gap: 7px 10px; }
+[dir="rtl"] .bs-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
 .bs-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-weight: 600; }
-.bs-val { min-width: 4.5em; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bs-val { min-width: 4.5em; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bs-val small { color: var(--muted); font-weight: 600; }
 .bs-track { position: relative; height: 10px; border-radius: 999px; background: var(--bs-grey-3); }
 .bs-cards .bs-track { background: none; border-left: 1px solid var(--bs-grey); border-radius: 0; height: 14px; }
@@ -134,6 +138,8 @@
 
 /* The same cards with RT off and on: two dots per card, joined. */
 .bs-dumb { position: relative; height: 16px; }
+/* Graphics card rows stay left to right, like a chart axis. */
+.bs-rt .bs-rows, .bs-cards .bs-rows { direction: ltr; }
 .bs-dumb::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--bs-grey-3); }
 .bs-link { position: absolute; top: calc(50% - 1.5px); height: 3px; border-radius: 3px; background: var(--bs-grey); }
 .bs-dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--bs-surface); box-sizing: border-box; }
@@ -170,13 +176,18 @@
 .bs-verdict.is-smooth, .bs-verdict.is-great { background: var(--bs-good-soft); color: var(--bs-good); }
 .bs-range { position: relative; max-width: 620px; margin: 30px 0 6px; }
 .bs-range-track { position: relative; display: block; height: 12px; border-radius: 999px; background: var(--bs-grey-3); }
-.bs-range-zone { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 0 999px 999px 0; background: var(--bs-good-soft); border-left: 1.5px dashed var(--bs-good); }
+/* The frame-rate scale starts at the reading start. */
+.bs-range-zone { position: absolute; top: 0; bottom: 0; inset-inline-end: 0; border-start-end-radius: 999px; border-end-end-radius: 999px; background: var(--bs-good-soft); border-inline-start: 1.5px dashed var(--bs-good); }
 .bs-range-band { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--bs-accent); opacity: .35; animation: bs-fade .6s ease both; }
-.bs-range-dot { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--bs-accent); border: 3px solid var(--bs-surface); box-shadow: 0 2px 8px rgba(47, 140, 255, .45); }
+.bs-range-dot { position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; margin-inline-start: -9px; border-radius: 50%; background: var(--bs-accent); border: 3px solid var(--bs-surface); box-shadow: 0 2px 8px rgba(47, 140, 255, .45); }
 .bs-range-dot b { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); font: 900 15px var(--display); color: var(--bs-accent); white-space: nowrap; }
 .bs-range-ticks { position: relative; display: block; height: 18px; margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bs-range-ticks i { position: absolute; transform: translateX(-50%); font-style: normal; }
 .bs-range-ticks i:first-child { transform: none; }
+/* Right-to-left: ticks centre the other way; the last one ends at the bar's edge, which touches the panel's. */
+[dir="rtl"] .bs-range-ticks i { transform: translateX(50%); }
+[dir="rtl"] .bs-range-ticks i:first-child { transform: none; }
+[dir="rtl"] .bs-range-ticks i:last-child { transform: translateX(100%); }
 .bs-chart { min-width: 0; margin-top: 12px; }
 .bs-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
 .bs-bar { fill: var(--bs-grey); transition: opacity .15s; }
@@ -199,10 +210,10 @@
 .bs-recent summary:hover { background: var(--bs-soft); }
 .bs-scroll { margin-top: 12px; overflow-x: auto; }
 .bs-scroll table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.bs-scroll th { text-align: left; padding: 6px 10px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.bs-scroll th { text-align: start; padding: 6px 10px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
 .bs-scroll td { padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.bs-scroll .num { text-align: right; font-variant-numeric: tabular-nums; }
-.bs-scroll .rt-pill { font-size: 11px; padding: 1px 8px 1px 6px; box-shadow: none; }
+.bs-scroll .num { text-align: end; font-variant-numeric: tabular-nums; }
+.bs-scroll .rt-pill { font-size: 11px; padding-block: 1px; padding-inline: 6px 8px; box-shadow: none; }
 .bs-scroll .rt-pill .ic { width: 12px; height: 12px; }
 
 /* Loading and errors. */
@@ -211,7 +222,7 @@
 .bs-skel i:last-child { grid-column: 1 / -1; height: 90px; }
 @keyframes bs-shimmer { to { background-position: -200% 0; } }
 .bs-error { margin: 0; color: var(--muted); font-size: 14px; }
-.bs-retry { margin-left: 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bs-surface); color: var(--ink); font: 700 13px var(--body); cursor: pointer; }
+.bs-retry { margin-inline-start: 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bs-surface); color: var(--ink); font: 700 13px var(--body); cursor: pointer; }
 
 @media (max-width: 860px) {
   .bs-top, .bs-top:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
@@ -224,7 +235,7 @@
   .bs-glance-labels .ic { display: none; }
   .bs-cell { font-size: 20px; }
   .bs-col { padding: 6px 4px 4px; }
-  .bs-snap-rule { margin-left: 0; }
+  .bs-snap-rule { margin-inline-start: 0; }
   .bs-skel { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {

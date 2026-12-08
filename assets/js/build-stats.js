@@ -10,7 +10,7 @@
 // the number to quote. Everything from the API is escaped (graphics cards and processors are typed by testers).
 import { MILESTONES } from './scoring.js';
 import { LADDER, FEATURES } from './lab-engine.js';
-import { t, tn, tr, locale } from './i18n.js';
+import { t, tn, tr, locale, getLang } from './i18n.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v, digits = 1) => (v == null || !Number.isFinite(+v) ? '–' : Number(v).toLocaleString(locale(), { maximumFractionDigits: digits }));
@@ -97,9 +97,9 @@ function snapshot({ data, opts, mode }) {
   };
   const win = { fps: best('fps', true), vram: best('vram', false), crash: best('crash', false) };
   const rows = [
-    { k: 'fps', icon: IC.gauge, label: t('bs.rowFps'), val: (c) => (c.fps == null ? '–' : `${num(c.fps)}<small>fps</small>`) },
+    { k: 'fps', icon: IC.gauge, label: t('bs.rowFps'), val: (c) => (c.fps == null ? '–' : `${num(c.fps)}<small>${esc(t('bs.fpsUnit'))}</small>`) },
     { k: 'vram', icon: IC.chip, label: t('bs.rowMemory'), val: (c) => (c.vram == null && c.ram == null ? '–'
-      : `${c.vram == null ? `${num(c.ram)}<small>GB RAM</small>` : `${num(c.vram)}<small>GB</small>`}${c.vram != null && c.ram != null ? `<span class="bs-cell-sub">${esc(t('bs.ramSub', { n: num(c.ram, 0) }))}</span>` : ''}`) },
+      : `${c.vram == null ? `${num(c.ram)}<small>${esc(t('bs.gbRamUnit'))}</small>` : `${num(c.vram)}<small>${esc(t('bs.gbUnit'))}</small>`}${c.vram != null && c.ram != null ? `<span class="bs-cell-sub">${esc(t('bs.ramSub', { n: num(c.ram, 0) }))}</span>` : ''}`) },
     { k: 'crash', icon: IC.crash, label: t('bs.rowCrashes'), val: (c) => (c.crash == null ? '–' : num(c.crash)) },
     { k: 'testers', icon: IC.people, label: t('bs.rowTesters'), val: (c) => num(c.testers, 0) },
   ];
@@ -135,7 +135,7 @@ function rtCompare(data) {
     <p class="bs-sub">${esc(t('bs.rtSub'))}<span class="bs-legend"><span><i class="bs-dot is-off"></i>${esc(modeName('off'))}</span><span><i class="bs-dot is-on"></i>${esc(modeName('on'))}</span></span></p>
     <div class="bs-rows">${rows.map((r) => {
       const lo = Math.min(r.off.median, r.on.median), hi = Math.max(r.off.median, r.on.median);
-      return `<div class="bs-row" title="${esc(`${r.card}: ${modeName('off')} ${num(r.off.median)} fps (${tn('bs.reports', r.off.n)}) | ${modeName('on')} ${num(r.on.median)} fps (${tn('bs.reports', r.on.n)})`)}">
+      return `<div class="bs-row" title="${esc(`${r.card}: ${modeName('off')} ${t('labCard.fps', { n: num(r.off.median) })} (${tn('bs.reports', r.off.n)}) | ${modeName('on')} ${t('labCard.fps', { n: num(r.on.median) })} (${tn('bs.reports', r.on.n)})`)}">
         <span class="bs-name">${esc(r.card)}</span>
         <span class="bs-dumb"><i class="bs-ref" style="left:${x(SMOOTH)}"></i><i class="bs-link" style="left:${x(lo)};width:calc(${x(hi)} - ${x(lo)})"></i><i class="bs-dot is-off" style="left:${x(r.off.median)}"></i><i class="bs-dot is-on" style="left:${x(r.on.median)}"></i></span>
         <span class="bs-val">${num(r.off.median)} <small>→</small> <b>${num(r.on.median)}</b></span>
@@ -190,8 +190,8 @@ function fpsSection(s) {
     <h4>${esc(t('bs.fpsTitle', { n: num(f.median) }))} <span class="bs-verdict is-${v}">${esc(t(`bs.verdict.${v}`))}</span></h4>
     <p class="bs-sub">${esc(t('bs.fpsMiddle', { lo: num(f.p25), hi: num(f.p75) }))}${hit != null ? `<span class="vsep" aria-hidden="true"></span>${esc(t('bs.fps30', { p: pc(hit) }))}` : ''}</p>
     <div class="bs-range" role="img" aria-label="${esc(`${t('bs.fpsTitle', { n: num(f.median) })}. ${t('bs.fpsMiddle', { lo: num(f.p25), hi: num(f.p75) })}`)}">
-      <span class="bs-range-track"><i class="bs-range-zone" style="left:${x(SMOOTH)}"></i><i class="bs-range-band" style="left:${x(f.p25)};width:calc(${x(f.p75)} - ${x(f.p25)})"></i><i class="bs-range-dot" style="left:${x(f.median)}"><b>${num(f.median)}</b></i></span>
-      <span class="bs-range-ticks">${[0, SMOOTH, 60, top > 60 ? top : null].filter((n) => n != null).map((n) => `<i style="left:${x(n)}">${n}</i>`).join('')}</span>
+      <span class="bs-range-track"><i class="bs-range-zone" style="inset-inline-start:${x(SMOOTH)}"></i><i class="bs-range-band" style="inset-inline-start:${x(f.p25)};width:calc(${x(f.p75)} - ${x(f.p25)})"></i><i class="bs-range-dot" style="inset-inline-start:${x(f.median)}"><b>${num(f.median)}</b></i></span>
+      <span class="bs-range-ticks">${[0, SMOOTH, 60, top > 60 ? top : null].filter((n) => n != null).map((n) => `<i style="inset-inline-start:${x(n)}">${n}</i>`).join('')}</span>
     </div>
     <div class="bs-chart" data-chart="hist"></div>
   </section>`;
@@ -208,21 +208,27 @@ function histogram(f, W) {
   const barW = Math.max(3, Math.min(40, band - 4));
   const label = (i) => (openTop && i === counts.length - 1 ? `${start + i * bw}+` : `${start + i * bw}–${start + (i + 1) * bw}`);
   const every = Math.ceil(counts.length / Math.max(2, Math.floor(pw / 52)));
-  const xAt = (fps) => L + ((fps - start) / (bw * counts.length)) * pw;
+  // In Arabic the scale runs from the right: fx mirrors an x (or a shape's left edge, given its width).
+  // Text inherits the page's direction there, so start-anchored labels already grow leftwards.
+  const rtl = getLang() === 'ar';
+  const fx = (v, w = 0) => (rtl ? W - v - w : v);
+  const xAt = (fps) => fx(L + ((fps - start) / (bw * counts.length)) * pw);
   const cols = counts.map((n, i) => {
     const h = (n / max) * ph;
     const bx = L + i * band + (band - barW) / 2;
     const smooth = start + i * bw >= SMOOTH;
-    return `<g class="bs-col-g" data-tip="${esc(`${label(i)} fps: ${tn('bs.reports', n)}`)}"><rect x="${L + i * band}" y="${T}" width="${band}" height="${ph + B}" fill="transparent"/>
-      ${h > 0 ? `<rect class="bs-bar${smooth ? ' is-smooth' : ''}" x="${bx}" y="${T + ph - h}" width="${barW}" height="${h}" rx="${Math.min(4, barW / 2)}"/>` : ''}
-      ${n && band >= 16 ? `<text class="bs-n" x="${bx + barW / 2}" y="${T + ph - h - 5}" text-anchor="middle">${n}</text>` : ''}
-      ${i % every === 0 ? `<text class="bs-tick" x="${L + i * band}" y="${H - 6}">${start + i * bw}</text>` : ''}</g>`;
+    return `<g class="bs-col-g" data-tip="${esc(`${t('labCard.fps', { n: label(i) })}: ${tn('bs.reports', n)}`)}"><rect x="${fx(L + i * band, band)}" y="${T}" width="${band}" height="${ph + B}" fill="transparent"/>
+      ${h > 0 ? `<rect class="bs-bar${smooth ? ' is-smooth' : ''}" x="${fx(bx, barW)}" y="${T + ph - h}" width="${barW}" height="${h}" rx="${Math.min(4, barW / 2)}"/>` : ''}
+      ${n && band >= 16 ? `<text class="bs-n" x="${fx(bx + barW / 2)}" y="${T + ph - h - 5}" text-anchor="middle">${n}</text>` : ''}
+      ${i % every === 0 ? `<text class="bs-tick" x="${fx(L + i * band)}" y="${H - 6}">${start + i * bw}</text>` : ''}</g>`;
   }).join('');
   const m = xAt(f.median);
   const ref = SMOOTH > start && SMOOTH < start + bw * counts.length ? xAt(SMOOTH) : null;
+  // The "30 fps" label sits just after the line, reading the page's way (start-anchored, so leftwards in Arabic).
+  const refLabel = `x="${rtl ? ref - 4 : ref + 4}"`;
   return `<svg class="bs-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('bs.histLabel', { n: num(f.median) }))}">
     <line class="bs-base" x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}"/>${cols}
-    ${ref != null ? `<line class="bs-ref-line" x1="${ref}" x2="${ref}" y1="${T - 6}" y2="${T + ph}"/><text class="bs-ref-label" x="${ref + 4}" y="${T - 8}">30 fps</text>` : ''}
+    ${ref != null ? `<line class="bs-ref-line" x1="${ref}" x2="${ref}" y1="${T - 6}" y2="${T + ph}"/><text class="bs-ref-label" ${refLabel} y="${T - 8}">${esc(t('labCard.fps', { n: SMOOTH }))}</text>` : ''}
     <line class="bs-med-line" x1="${m}" x2="${m}" y1="${T - 2}" y2="${T + ph}"/></svg>`;
 }
 
@@ -247,7 +253,7 @@ function cardsSection(s) {
     <div class="bs-rows">${rows.map((r) => `<div class="bs-row" title="${esc(`${r.card}: ${tn('bs.cardTip', r.n, { fps: num(r.median) })}`)}">
       <span class="bs-name">${esc(r.card)}</span>
       <span class="bs-track"><i class="bs-ref" style="left:${x(SMOOTH)}"></i><i class="bs-fill${r.median >= SMOOTH ? ' is-smooth' : ''}" style="--w:${x(r.median)}"></i></span>
-      <span class="bs-val"><b>${num(r.median)}</b> <small>fps</small></span>
+      <span class="bs-val"><b>${num(r.median)}</b> <small>${esc(t('bs.fpsUnit'))}</small></span>
     </div>`).join('')}</div>
   </section>`;
 }
