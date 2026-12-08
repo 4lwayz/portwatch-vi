@@ -675,6 +675,9 @@ function ensureMods(env) {
       works INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (mod_id, user_id, build_id))`),
     env.LAB_DB.prepare(`CREATE TABLE IF NOT EXISTS mod_flags (mod_id TEXT NOT NULL, user_id TEXT NOT NULL, reason TEXT NOT NULL,
       note TEXT, at INTEGER NOT NULL, PRIMARY KEY (mod_id, user_id))`),
+    // Builds a mod's developer says it works on (its README), set by staff. Each counts as one "worked" answer
+    // (owner, 2026-12-08), so on its own it shows as an early outline until testers answer too.
+    env.LAB_DB.prepare('CREATE TABLE IF NOT EXISTS mod_claims (mod_id TEXT NOT NULL, build_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (mod_id, build_id))'),
   ]).catch((e) => { modsReady = null; throw e; });
   return modsReady;
 }
@@ -685,7 +688,7 @@ const MOD_ENDORSE_POINTS = `SELECT COALESCE(SUM(CASE WHEN u.level >= 3 THEN 2 EL
 // answers on builds open for testing count, and untrusted testers count for nothing. Cached for a minute.
 async function modsList(req, env) {
   await ensureMods(env);
-  const [mods, works, testers] = await env.LAB_DB.batch([
+  const [mods, works, testers, claims] = await env.LAB_DB.batch([
     env.LAB_DB.prepare(`SELECT m.id, m.name, m.repo, m.category, m.licence, m.status, m.created_at, m.listed_at,
         (SELECT COUNT(*) FROM mod_likes l JOIN users u ON u.id = l.user_id WHERE l.mod_id = m.id AND u.untrusted = 0) AS likes,
         (SELECT COALESCE(SUM(CASE WHEN u.level >= 3 THEN 2 ELSE 1 END), 0) FROM mod_endorsements e JOIN users u ON u.id = e.user_id WHERE e.mod_id = m.id AND u.untrusted = 0) AS endorse_points
@@ -697,9 +700,16 @@ async function modsList(req, env) {
     env.LAB_DB.prepare(`SELECT COUNT(DISTINCT w.user_id) AS n FROM mod_works w JOIN users u ON u.id = w.user_id
       JOIN builds b ON b.id = w.build_id JOIN mods m ON m.id = w.mod_id
       WHERE u.untrusted = 0 AND b.status = 'testing' AND m.status = 'listed'`),
+    env.LAB_DB.prepare(`SELECT c.mod_id, c.build_id, b.name AS build_name FROM mod_claims c JOIN builds b ON b.id = c.build_id
+      WHERE b.status = 'testing'`),
   ]);
   const byMod = {};
   for (const w of works.results || []) (byMod[w.mod_id] ||= []).push({ build: w.build_id, name: w.build_name, yes: w.yes, n: w.n });
+  for (const c of claims.results || []) {
+    const list = (byMod[c.mod_id] ||= []);
+    const w = list.find((x) => x.build === c.build_id);
+    if (w) { w.yes += 1; w.n += 1; w.dev = true; } else list.push({ build: c.build_id, name: c.build_name, yes: 1, n: 1, dev: true });
+  }
   return json({
     mods: (mods.results || []).map((m) => ({
       id: m.id, name: m.name, repo: m.repo, category: m.category, licence: m.licence, status: m.status,
@@ -1270,6 +1280,21 @@ async function adminAction(req, env) {
     await env.LAB_DB.prepare('INSERT INTO mods (id, name, repo, category, licence, status, nominated_by, reason, created_at, listed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(id, name, gh.full_name || repo, category, spdx || null, status, null, 'Added by staff.', now, status === 'listed' ? now : null).run();
     return json({ ok: true, id, status, category });
+  }
+  // The builds a mod's developer says it works on: { id, builds: ['cnf', …] } replaces the list ([] clears it).
+  if (b.action === 'mod-claims') {
+    await ensureMods(env);
+    const mod = await env.LAB_DB.prepare('SELECT id FROM mods WHERE id = ?').bind(String(b.id || '')).first();
+    if (!mod) return fail(404, 'No mod with that id.');
+    const want = [...new Set((Array.isArray(b.builds) ? b.builds : []).map(String))];
+    const known = want.length ? (await env.LAB_DB.prepare(`SELECT id FROM builds WHERE id IN (${want.map(() => '?').join(',')})`).bind(...want).all()).results.map((r) => r.id) : [];
+    const unknown = want.filter((x) => !known.includes(x));
+    if (unknown.length) return fail(400, `No Lab build with the id ${unknown.join(', ')}.`);
+    await env.LAB_DB.batch([
+      env.LAB_DB.prepare('DELETE FROM mod_claims WHERE mod_id = ?').bind(mod.id),
+      ...known.map((id) => env.LAB_DB.prepare('INSERT INTO mod_claims (mod_id, build_id, at) VALUES (?, ?, ?)').bind(mod.id, id, now)),
+    ]);
+    return json({ ok: true, id: mod.id, builds: known });
   }
   if (b.action === 'mod') {
     await ensureMods(env);

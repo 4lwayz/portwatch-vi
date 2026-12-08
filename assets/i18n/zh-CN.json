@@ -488,6 +488,7 @@
   "mods.likes_one": "{n} 位测试者点赞",
   "mods.likes_other": "{n} 位测试者点赞",
   "mods.worksTip": "{build}：{n} 位测试者中有 {yes} 位可用",
+  "mods.worksDev": "（其中一份来自开发者本人的说明）",
   "mods.count_one": "{n} 个模组",
   "mods.count_other": "{n} 个模组",
   "mods.cat.launchers": "启动器",

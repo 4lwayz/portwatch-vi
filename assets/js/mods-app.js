@@ -77,7 +77,7 @@ function worksRow(m) {
   const list = modVerdicts(m, state.rank);
   if (!list.length) return '<p class="works-none">No port answers yet</p>';
   const shown = list.slice(0, 4);
-  return `<div class="works-row">${shown.map((w) => `<span class="works-chip v-${w.v.kind}${w.v.early ? ' is-early' : ''}" title="${esc(`${VERDICT_WORD[w.v.kind]} on ${w.name}: worked for ${w.yes} of ${w.n} tester${w.n === 1 ? '' : 's'}${w.v.early ? ' (too few answers for a verdict yet)' : ''}`)}">${svg(VERDICT_MARK[w.v.kind])}<span>${esc(w.name)}</span><em>${w.yes}/${w.n}</em></span>`).join('')}${list.length > shown.length ? `<span class="works-more" title="${esc(list.slice(4).map((w) => `${w.name}: ${w.yes}/${w.n}`).join('\n'))}">+${list.length - shown.length}</span>` : ''}</div>`;
+  return `<div class="works-row">${shown.map((w) => `<span class="works-chip v-${w.v.kind}${w.v.early ? ' is-early' : ''}" title="${esc(`${VERDICT_WORD[w.v.kind]} on ${w.name}: worked for ${w.yes} of ${w.n} tester${w.n === 1 ? '' : 's'}${w.dev ? " (one is the developer's own word)" : ''}${w.v.early ? ' (too few answers for a verdict yet)' : ''}`)}">${svg(VERDICT_MARK[w.v.kind])}<span>${esc(w.name)}</span><em>${w.yes}/${w.n}</em></span>`).join('')}${list.length > shown.length ? `<span class="works-more" title="${esc(list.slice(4).map((w) => `${w.name}: ${w.yes}/${w.n}`).join('\n'))}">+${list.length - shown.length}</span>` : ''}</div>`;
 }
 
 function card(m) {
