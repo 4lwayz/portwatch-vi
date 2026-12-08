@@ -46,11 +46,18 @@ export function readmeLead(md, max = 260) {
     .replace(/```[\s\S]*?```/g, '\n\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, '');
+    .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, '')
+    .replace(/\[\s*\]\([^)]*\)/g, '') // badges whose image was already taken out
+    .replace(/&(nbsp|middot|bull|#\d+);/g, ' ');
   for (const block of text.split(/\n\s*\n/)) {
     const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
     if (!lines.length || lines.every((l) => /^(#|\||>|[-*_=]{3,}$|\[.*\]:)/.test(l))) continue;
-    const para = lines.filter((l) => !/^(#|\|)/.test(l)).join(' ')
+    const raw = lines.filter((l) => !/^(#|\|)/.test(l)).join(' ');
+    // A row of links (a table of contents, "Install · Docs · Discord") isn't a description.
+    const linked = [...raw.matchAll(/\[([^\]]+)\]\([^)]*\)/g)].reduce((n, m) => n + m[1].length, 0);
+    const letters = raw.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[^\p{L}\p{N}]+/gu, '').length;
+    if (letters && linked / letters > 0.6) continue;
+    const para = raw
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/[*_`~]+/g, '')
       .replace(/^[-+*]\s+|^\d+\.\s+/, '')
