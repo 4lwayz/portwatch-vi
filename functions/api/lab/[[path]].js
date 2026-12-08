@@ -636,7 +636,7 @@ async function flagBuild(req, env, user, ctx) {
   await env.LAB_DB.prepare('INSERT OR REPLACE INTO flags (build_id, user_id, reason, note, at) VALUES (?, ?, ?, ?, ?)').bind(build.id, user.id, reason, note || null, Date.now()).run();
   const sum = await env.LAB_DB.prepare('SELECT COALESCE(SUM(CASE WHEN u.level >= 3 THEN 2 ELSE 1 END), 0) AS pts FROM flags f JOIN users u ON u.id = f.user_id WHERE f.build_id = ? AND u.untrusted = 0').bind(build.id).first();
   const pts = sum?.pts || 0;
-  const text = `🚩 **${user.name}** flagged **${build.name}** (${String(build.repo || "").split("/").length === 3 ? build.repo : `github.com/${build.repo}`}): ${FLAG_REASONS[reason]}.${note ? ` "${note}"` : ''} ${pts} flag point${pts === 1 ? '' : 's'}.`
+  const text = `🚩 **${user.name}** (id ${user.id}) flagged **${build.name}** (${String(build.repo || "").split("/").length === 3 ? build.repo : `github.com/${build.repo}`}): ${FLAG_REASONS[reason]}.${note ? ` "${note}"` : ''} ${pts} flag point${pts === 1 ? '' : 's'}.`
     + ` Nothing changed on the site: \`!hold ${build.id}\` or \`!reject ${build.id}\` if staff agree.`;
   ctx.waitUntil(fluxer(env, `/channels/${STAFF_CHANNEL(env)}/messages`, { method: 'POST', body: JSON.stringify({ content: text.slice(0, 1900), allowed_mentions: { parse: [] } }) }).catch(() => {}));
   return json({ ok: true, points: pts, held: false });
@@ -1076,6 +1076,13 @@ async function adminAction(req, env) {
     if (lv > 0) await env.LAB_DB.prepare('INSERT OR REPLACE INTO grants (user_id, level, reason, at) VALUES (?, ?, ?, ?)').bind(u.id, lv, String(b.reason || '').slice(0, 200) || null, now).run();
     else await env.LAB_DB.prepare('DELETE FROM grants WHERE user_id = ?').bind(u.id).run();
     return json({ ok: true, granted: LEVELS[lv].name, level: (await relevel(env, u.id))?.level });
+  }
+  // Who flagged what: { action: flags, since } (ms; the last day if left out). Names aren't unique, so a ban needs
+  // the id (2026-12-08, after two testers flagged ten builds offline).
+  if (b.action === 'flags') {
+    await ensureFlags(env);
+    const rows = await env.LAB_DB.prepare('SELECT f.build_id AS build, f.user_id AS user, u.name, u.level, u.staff, u.untrusted, f.reason, f.note, f.at FROM flags f LEFT JOIN users u ON u.id = f.user_id WHERE f.at >= ? ORDER BY f.at DESC LIMIT 200').bind(Number(b.since) || now - DAY).all();
+    return json({ ok: true, flags: rows.results || [] });
   }
   // The Lab's ban list: { action: ban | unban, user, reason, by }. A ban also marks them untrusted, so their
   // existing reports stop counting and they keep at most the Tester role; unban leaves that (use !trust).
