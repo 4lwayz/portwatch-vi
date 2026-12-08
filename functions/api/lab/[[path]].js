@@ -1247,6 +1247,30 @@ async function adminAction(req, env) {
     return json({ ok: true, nominatedBy: by?.id ? { id: by.id, name: by.name } : null });
   }
   // A mod by hand (the bot's !mod and !modcat): { id, status?: listed | nominated | held | rejected, category?, name? }.
+  // A mod put on the shelves by staff, skipping nomination and endorsements: { repo, category, status? }.
+  // Still public GitHub repositories with an open-source licence only.
+  if (b.action === 'mod-add') {
+    await ensureMods(env);
+    const repo = String(b.repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$|\/$/g, '');
+    if (!/^[A-Za-z0-9_.-]{1,39}\/[A-Za-z0-9_.-]{1,100}$/.test(repo)) return fail(400, 'repo must be owner/name');
+    const category = String(b.category || '');
+    if (!MOD_CATEGORY_KEYS.includes(category)) return fail(400, `category must be one of ${MOD_CATEGORY_KEYS.join(', ')}`);
+    const status = String(b.status || 'listed');
+    if (!['listed', 'nominated'].includes(status)) return fail(400, 'status must be listed or nominated');
+    const dupe = await env.LAB_DB.prepare('SELECT id, status FROM mods WHERE lower(repo) = lower(?)').bind(repo).first();
+    if (dupe) return fail(400, `Already there as "${dupe.id}" (${dupe.status}): use the mod action.`);
+    const gh = await githubRepo(env, repo);
+    if (gh?.down) return fail(503, 'GitHub isn\'t answering right now.');
+    if (!gh || gh.private) return fail(400, 'There\'s no public GitHub repository at that address.');
+    const spdx = gh.license === undefined ? null : gh.license?.spdx_id || '';
+    if (spdx !== null && !openLicence(spdx)) return fail(400, 'That repository has no open-source licence GitHub recognises.');
+    const name = String(gh.full_name || repo).split('/')[1].slice(0, 40);
+    let id = slug(name) || slug(repo);
+    if (await env.LAB_DB.prepare('SELECT 1 FROM mods WHERE id = ?').bind(id).first()) id = slug(repo.replace('/', '-'));
+    await env.LAB_DB.prepare('INSERT INTO mods (id, name, repo, category, licence, status, nominated_by, reason, created_at, listed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, name, gh.full_name || repo, category, spdx || null, status, null, 'Added by staff.', now, status === 'listed' ? now : null).run();
+    return json({ ok: true, id, status, category });
+  }
   if (b.action === 'mod') {
     await ensureMods(env);
     const mod = await env.LAB_DB.prepare('SELECT * FROM mods WHERE id = ?').bind(String(b.id || '')).first();
