@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-08T13:05:30.590Z",
+ "updated": "2026-12-08T13:21:52.482Z",
  "pick": {
   "id": "vise",
   "week": "2026-W50"
  },
- "testers": 6,
+ "testers": 11,
  "mods": [
   {
    "id": "kerosene",
@@ -14,12 +14,19 @@
    "also": [],
    "listedAt": "2026-12-08T12:35:29.383Z",
    "createdAt": "2026-12-08T12:35:29.383Z",
-   "likes": 1,
+   "likes": 2,
    "works": [
     {
      "build": "cnf",
      "name": "CNF",
-     "yes": 1,
+     "yes": 4,
+     "n": 5,
+     "dev": true
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 2,
      "n": 2,
      "dev": true
     },
@@ -43,13 +50,6 @@
      "yes": 1,
      "n": 1,
      "dev": true
-    },
-    {
-     "build": "larp-amd",
-     "name": "larp-amd",
-     "yes": 1,
-     "n": 1,
-     "dev": true
     }
    ],
    "endorsePoints": 0,
@@ -57,7 +57,7 @@
     "fullName": "ACDevkit/Kerosene",
     "description": "GTA VI Mod Menu / Trainer for VIctory, foxhound & darner",
     "lead": "A story-mode menu for GTA VI (Xbox Series build 1.0.2.1) running under VIctory, foxhound, darner, larp (listed as CNF, including forks of it such as GIMZZY's build and larp-amd) or Ocean Drive, built on the ViceHook SDK. Offline only.",
-    "stars": 166,
+    "stars": 168,
     "forks": 16,
     "pushedAt": "2026-12-07T23:18:10Z",
     "createdAt": "2026-12-03T21:40:03Z",
@@ -89,7 +89,7 @@
    "also": [],
    "listedAt": "2026-12-08T12:39:36.382Z",
    "createdAt": "2026-12-08T12:34:29.779Z",
-   "likes": 2,
+   "likes": 3,
    "works": [
     {
      "build": "cnf",
@@ -100,14 +100,14 @@
     {
      "build": "darner",
      "name": "Darner",
-     "yes": 1,
-     "n": 1
+     "yes": 2,
+     "n": 2
     },
     {
      "build": "larp-amd",
      "name": "larp-amd",
-     "yes": 1,
-     "n": 1
+     "yes": 2,
+     "n": 2
     },
     {
      "build": "revictory-rdna3",
@@ -121,7 +121,7 @@
     "fullName": "isaac-btw/AmericasLauncher",
     "description": "A modern Windows launcher that automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers on Windows — with live port progress tracking built in.",
     "lead": "☕ BUY ME A COFFEE You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free!",
-    "stars": 2514,
+    "stars": 2520,
     "forks": 196,
     "pushedAt": "2026-12-07T23:34:23Z",
     "createdAt": "2026-11-25T11:02:41Z",
@@ -152,7 +152,14 @@
    "listedAt": "2026-12-08T12:39:36.885Z",
    "createdAt": "2026-12-08T12:27:31.872Z",
    "likes": 0,
-   "works": [],
+   "works": [
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 0,
+     "n": 1
+    }
+   ],
    "endorsePoints": 2,
    "gh": {
     "fullName": "Modmee/modmee-character-editor",
@@ -195,10 +202,16 @@
    "likes": 2,
    "works": [
     {
-     "build": "larp-amd",
-     "name": "larp-amd",
+     "build": "larp",
+     "name": "Smoothlarp",
      "yes": 1,
      "n": 1
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 3,
+     "n": 3
     }
    ],
    "endorsePoints": 5,
@@ -208,7 +221,7 @@
     "lead": "Universal DirectX 12 mod menu overlay & trainer framework in pure Rust. Drop-in dxgi.dll works across DX12 games, multi-fork runners, and DLSS-FG / FSR 3 Frame-Gen / Multi-Frame-Gen / Streamline / Fullscreen / ReShade / OptiScaler / Ultrawide proxy layers…",
     "stars": 142,
     "forks": 20,
-    "pushedAt": "2026-12-08T12:04:28Z",
+    "pushedAt": "2026-12-08T13:12:37Z",
     "createdAt": "2026-11-28T00:22:47Z",
     "licence": "Custom licence",
     "language": "PowerShell",
@@ -223,8 +236,8 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v3.3.3",
-     "at": "2026-12-08T12:04:29Z"
+     "tag": "v3.3.4",
+     "at": "2026-12-08T13:12:38Z"
     }
    },
    "trending": 0,
@@ -238,7 +251,7 @@
    "also": [],
    "listedAt": "2026-12-08T12:18:16.915Z",
    "createdAt": "2026-12-08T12:18:16.915Z",
-   "likes": 6,
+   "likes": 7,
    "works": [
     {
      "build": "cnf",
@@ -261,8 +274,8 @@
     {
      "build": "larp-amd",
      "name": "larp-amd",
-     "yes": 1,
-     "n": 1
+     "yes": 2,
+     "n": 2
     },
     {
      "build": "revictory",
@@ -276,8 +289,8 @@
     "fullName": "letilav0/VISE",
     "description": "VI Script Extender: open C/C++ (.asi) and Luau modding framework for GTA VI",
     "lead": "VISE (VI Script Extender) is an open-source mod loader, scripting framework (hot-reloadable Luau + C++ .asi/.so), and built-in trainer menu (vise-menu.asi) for offline single-player GTA VI (1.0.2.1).",
-    "stars": 52,
-    "forks": 7,
+    "stars": 56,
+    "forks": 9,
     "pushedAt": "2026-12-08T11:17:29Z",
     "createdAt": "2026-12-03T22:36:32Z",
     "licence": "MIT",
@@ -304,10 +317,10 @@
  "waiting": [],
  "history": {
   "kerosene": {
-   "2026-12-08": 166
+   "2026-12-08": 168
   },
   "americaslauncher": {
-   "2026-12-08": 2514
+   "2026-12-08": 2520
   },
   "modmee-character-editor": {
    "2026-12-08": 6
@@ -316,7 +329,7 @@
    "2026-12-08": 142
   },
   "vise": {
-   "2026-12-08": 52
+   "2026-12-08": 56
   }
  }
 }
