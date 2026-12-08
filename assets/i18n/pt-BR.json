@@ -482,7 +482,7 @@
   "mods.nominate": "Indicar um mod",
   "mods.cats": "Categorias de mods",
   "mods.emptyTitle": "O catálogo de mods está aberto",
-  "mods.emptyText": "Trusted Testers indicam mods de código aberto no Lab, e cinco apoios colocam um na vitrine.",
+  "mods.emptyText": "Trusted Testers indicam mods no Lab, e cinco apoios colocam um na vitrine.",
   "mods.stars": "{n} estrelas no GitHub",
   "mods.updated": "Último commit {ago}",
   "mods.likes_one": "{n} tester curtiu",

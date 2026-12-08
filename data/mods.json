@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-08T12:41:10.669Z",
+ "updated": "2026-12-08T12:50:50.146Z",
  "pick": {
   "id": "vise",
   "week": "2026-W50"
  },
- "testers": 4,
+ "testers": 6,
  "mods": [
   {
    "id": "kerosene",
@@ -19,7 +19,7 @@
      "build": "cnf",
      "name": "CNF",
      "yes": 1,
-     "n": 1,
+     "n": 2,
      "dev": true
     },
     {
@@ -87,8 +87,33 @@
    "category": "launchers",
    "listedAt": "2026-12-08T12:39:36.382Z",
    "createdAt": "2026-12-08T12:34:29.779Z",
-   "likes": 0,
-   "works": [],
+   "likes": 2,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "CNF",
+     "yes": 1,
+     "n": 1
+    },
+    {
+     "build": "darner",
+     "name": "Darner",
+     "yes": 1,
+     "n": 1
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 1,
+     "n": 1
+    },
+    {
+     "build": "revictory-rdna3",
+     "name": "ReVictory-RDNA3",
+     "yes": 1,
+     "n": 1
+    }
+   ],
    "endorsePoints": 3,
    "gh": {
     "fullName": "isaac-btw/AmericasLauncher",
@@ -176,7 +201,7 @@
     "forks": 20,
     "pushedAt": "2026-12-08T12:04:28Z",
     "createdAt": "2026-11-28T00:22:47Z",
-    "licence": "NOASSERTION",
+    "licence": "Custom licence",
     "language": "PowerShell",
     "topics": [
      "directx12",
@@ -193,7 +218,6 @@
      "at": "2026-12-08T12:04:29Z"
     }
    },
-   "hidden": "licence",
    "trending": 0,
    "stale": false
   },
@@ -204,17 +228,29 @@
    "category": "hooks",
    "listedAt": "2026-12-08T12:18:16.915Z",
    "createdAt": "2026-12-08T12:18:16.915Z",
-   "likes": 4,
+   "likes": 6,
    "works": [
+    {
+     "build": "cnf",
+     "name": "CNF",
+     "yes": 1,
+     "n": 1
+    },
     {
      "build": "larp",
      "name": "larp",
-     "yes": 2,
-     "n": 2
+     "yes": 3,
+     "n": 3
     },
     {
      "build": "larp-amd",
      "name": "larp-amd",
+     "yes": 1,
+     "n": 1
+    },
+    {
+     "build": "revictory",
+     "name": "ReVIctory",
      "yes": 1,
      "n": 1
     }

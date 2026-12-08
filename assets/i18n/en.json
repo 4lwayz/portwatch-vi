@@ -430,7 +430,7 @@
   "mods.nominate": "Nominate a mod",
   "mods.cats": "Mod categories",
   "mods.emptyTitle": "The mods catalogue is open",
-  "mods.emptyText": "Trusted Testers nominate open source mods in the Lab, and five endorsements put one on the shelf.",
+  "mods.emptyText": "Trusted Testers nominate mods in the Lab, and five endorsements put one on the shelf.",
   "mods.stars": "{n} stars on GitHub",
   "mods.updated": "Last commit {ago}",
   "mods.likes_one": "{n} tester liked this",

@@ -139,7 +139,7 @@ function render() {
   let empty = '';
   if (!list.length) {
     empty = !listed.length
-      ? `<div class="cat-empty"><div class="mods-empty-icons" aria-hidden="true">${MOD_CATEGORIES.map((c) => catIcon(c.key)).join('')}</div><h2>The shelves are empty, for now</h2><p class="muted">Trusted Testers can nominate open source mods in the Lab. Five endorsement points put one here.</p><a class="btn primary" href="../lab/#nominate/mod">Nominate a mod</a></div>`
+      ? `<div class="cat-empty"><div class="mods-empty-icons" aria-hidden="true">${MOD_CATEGORIES.map((c) => catIcon(c.key)).join('')}</div><h2>The shelves are empty, for now</h2><p class="muted">Trusted Testers can nominate mods in the Lab. Five endorsement points put one here.</p><a class="btn primary" href="../lab/#nominate/mod">Nominate a mod</a></div>`
       : `<div class="cat-empty"><h2>No mods match</h2><p class="muted">${state.on ? 'No mod has a "works" verdict on that port yet. Tried one? Say so on its card.' : 'Try another search or category.'}</p></div>`;
   }
   $('#grid').innerHTML = empty || list.map(card).join('');

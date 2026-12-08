@@ -18,7 +18,7 @@
 //             LAB_WEBHOOK_NOMINATIONS, LAB_WEBHOOK_TESTING, LAB_WEBHOOK_STAFF (webhook URLs for those channels)
 import { checkReport, reportPoints, evidencePoints, testerPoints, modeTesters, levelFor, nextLevelGap, evidenceSizeOk, osFamily, LEVELS, POINTS, MOD_ANSWER_POINTS, MOD_ANSWERS_PAID, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
 import { findGpu, findCpu, frameStats, framePrints, LOG_RULE } from '../../../assets/js/lab-hardware.js';
-import { MOD_CATEGORY_KEYS, MOD_FLAG_REASONS, modCategory, openLicence } from '../../../assets/js/mods-shared.js';
+import { MOD_CATEGORY_KEYS, MOD_FLAG_REASONS, modCategory } from '../../../assets/js/mods-shared.js';
 
 const DAY = 864e5;
 const ENDORSEMENTS_NEEDED = 5; // Trusted Testers count 1, Veterans and Lab Leads 2
@@ -749,14 +749,8 @@ async function modNominate(req, env, user, ctx) {
   if (!gh || gh.private) return fail(400, 'There\'s no public GitHub repository at that address.');
   if (gh.archived) return fail(400, 'That repository is archived.');
   if (gh.size != null && gh.size < 20) return fail(400, 'That repository has almost no code.');
-  // Open source only. When GitHub's API was busy and only the page answered, the licence is unknown here; the
-  // repo-info job checks it again and keeps a mod without one off the shelves.
+  // Any public repository, licensed or not (owner, 2026-12-08): the card shows its licence, or "No licence".
   const spdx = gh.license === undefined ? null : gh.license?.spdx_id || '';
-  if (spdx !== null && !openLicence(spdx)) {
-    return fail(400, spdx === 'NOASSERTION'
-      ? 'GitHub can\'t tell which licence that repository uses. Only open source mods with a standard licence (MIT, GPL, Apache…) can be listed.'
-      : 'That repository has no licence, so it isn\'t open source. Only open source mods can be listed.');
-  }
   const today = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM mods WHERE nominated_by = ? AND created_at > ?').bind(user.id, Date.now() - LIMITS.modNominate[1]).first();
   if ((today?.n || 0) >= LIMITS.modNominate[0]) return fail(429, `That's ${LIMITS.modNominate[0]} mod nominations today.`);
   // The shown name is the repository's own name, never free text (see nominate()).
@@ -1298,7 +1292,6 @@ async function adminAction(req, env) {
     if (gh?.down) return fail(503, 'GitHub isn\'t answering right now.');
     if (!gh || gh.private) return fail(400, 'There\'s no public GitHub repository at that address.');
     const spdx = gh.license === undefined ? null : gh.license?.spdx_id || '';
-    if (spdx !== null && !openLicence(spdx)) return fail(400, 'That repository has no open-source licence GitHub recognises.');
     const name = String(gh.full_name || repo).split('/')[1].slice(0, 40);
     let id = slug(name) || slug(repo);
     if (await env.LAB_DB.prepare('SELECT 1 FROM mods WHERE id = ?').bind(id).first()) id = slug(repo.replace('/', '-'));
