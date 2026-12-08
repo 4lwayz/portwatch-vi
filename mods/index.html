@@ -74,7 +74,7 @@
     <ul class="how-list">
       <li><b>Open source only.</b> Every mod is a public GitHub repository with a licence GitHub recognises (MIT, GPL, Apache and so on). A mod that loses its licence or its repository leaves the shelves.</li>
       <li><b>Nominated like builds.</b> Trusted Testers nominate a mod in the Lab; five endorsement points list it. Staff can move or remove one.</li>
-      <li><b>Likes and "worked on" answers</b> come from Lab testers (anyone who has saved a PC). Three answers on a port make a verdict: it works when three in four say it worked. One or two answers show as an outline.</li>
+      <li><b>Likes and "worked on" answers</b> come from Lab testers (anyone who has saved a PC). Three answers on a port make a verdict: it works when three in four say it worked. One or two answers show as an outline. A first answer on a build you’ve sent a Lab report on earns 2 points, up to 5 answers a day. A developer’s own list of ports counts as one answer.</li>
       <li><b>Repo details</b> (description, stars, last commit, licence) are read from GitHub every 2 hours. Trending is the stars gained in the last 7 days; mods with no commit for 60 days drop down.</li>
       <li><b>Mod menus are for single-player and your own servers.</b> Anything that cheats in other people's sessions, or ships or links game files, is removed. PortWatch links source code only.</li>
     </ul>
@@ -88,6 +88,7 @@
     <p class="muted small" id="works-sub"></p>
     <label>On which build? <select name="build" required></select></label>
     <p class="small muted" id="works-current"></p>
+    <p class="small muted works-pts" title="Once per mod and build, for builds you have sent a Lab report on, up to 5 answers a day."><b>+2 points</b> on a build you’ve tested in the Lab</p>
     <div class="works-pick">
       <button class="btn yes" type="submit" value="yes">Yes, it worked</button>
       <button class="btn no" type="submit" value="no">No, it didn't</button>

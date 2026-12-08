@@ -16,7 +16,7 @@
 //   LAB_ADMIN_TOKEN                          another long random string, shared with the bot and the GitHub Action
 //   optional: FLUXER_API (default https://fluxer.com/api/v1), FLUXER_AUTHORIZE_URL, LAB_INVITE_URL,
 //             LAB_WEBHOOK_NOMINATIONS, LAB_WEBHOOK_TESTING, LAB_WEBHOOK_STAFF (webhook URLs for those channels)
-import { checkReport, reportPoints, evidencePoints, testerPoints, modeTesters, levelFor, nextLevelGap, evidenceSizeOk, osFamily, LEVELS, POINTS, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
+import { checkReport, reportPoints, evidencePoints, testerPoints, modeTesters, levelFor, nextLevelGap, evidenceSizeOk, osFamily, LEVELS, POINTS, MOD_ANSWER_POINTS, MOD_ANSWERS_PAID, SETTINGS_RULE, LADDER, PICTURE_STEPS, FEATURES } from '../../../assets/js/lab-engine.js';
 import { findGpu, findCpu, frameStats, framePrints, LOG_RULE } from '../../../assets/js/lab-hardware.js';
 import { MOD_CATEGORY_KEYS, MOD_FLAG_REASONS, modCategory, openLicence } from '../../../assets/js/mods-shared.js';
 
@@ -678,6 +678,10 @@ function ensureMods(env) {
     // Builds a mod's developer says it works on (its README), set by staff. Each counts as one "worked" answer
     // (owner, 2026-12-08), so on its own it shows as an early outline until testers answer too.
     env.LAB_DB.prepare('CREATE TABLE IF NOT EXISTS mod_claims (mod_id TEXT NOT NULL, build_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (mod_id, build_id))'),
+    // Points paid for "did it work?" answers, one row per tester, mod and build, kept when the answer is taken back
+    // so answering again never pays twice.
+    env.LAB_DB.prepare(`CREATE TABLE IF NOT EXISTS mod_points (mod_id TEXT NOT NULL, user_id TEXT NOT NULL, build_id TEXT NOT NULL,
+      points INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (mod_id, user_id, build_id))`),
   ]).catch((e) => { modsReady = null; throw e; });
   return modsReady;
 }
@@ -819,9 +823,30 @@ async function modWorks(req, env, user) {
     await env.LAB_DB.prepare(`INSERT INTO mod_works (mod_id, user_id, build_id, works, at) VALUES (?, ?, ?, ?, ?)
       ON CONFLICT(mod_id, user_id, build_id) DO UPDATE SET works = excluded.works, at = excluded.at`).bind(mod.id, user.id, build.id, b.works ? 1 : 0, Date.now()).run();
   }
+  // Small points for a first answer on a build the tester has reported (MOD_ANSWER_POINTS, MOD_ANSWERS_PAID a day).
+  let points = 0, why = null;
+  if (b.works !== null && !user.untrusted) {
+    const [paid, ran, today] = await env.LAB_DB.batch([
+      env.LAB_DB.prepare('SELECT 1 FROM mod_points WHERE mod_id = ? AND user_id = ? AND build_id = ?').bind(mod.id, user.id, build.id),
+      env.LAB_DB.prepare('SELECT 1 FROM reports WHERE user_id = ? AND build_id = ? LIMIT 1').bind(user.id, build.id),
+      env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM mod_points WHERE user_id = ? AND at > ?').bind(user.id, Date.now() - DAY),
+    ]);
+    if (paid.results?.length) why = 'paid';
+    else if (!ran.results?.length) why = 'no-report';
+    else if ((today.results?.[0]?.n || 0) >= MOD_ANSWERS_PAID) why = 'daily';
+    else {
+      const r = await env.LAB_DB.prepare('INSERT OR IGNORE INTO mod_points (mod_id, user_id, build_id, points, at) VALUES (?, ?, ?, ?, ?)')
+        .bind(mod.id, user.id, build.id, MOD_ANSWER_POINTS, Date.now()).run();
+      if (r.meta?.changes) {
+        points = MOD_ANSWER_POINTS;
+        await env.LAB_DB.prepare('UPDATE users SET points = points + ?, updated_at = ? WHERE id = ?').bind(points, Date.now(), user.id).run();
+        await relevel(env, user.id);
+      }
+    }
+  }
   const sum = await env.LAB_DB.prepare(`SELECT COALESCE(SUM(w.works), 0) AS yes, COUNT(*) AS n FROM mod_works w JOIN users u ON u.id = w.user_id
     WHERE w.mod_id = ? AND w.build_id = ? AND u.untrusted = 0`).bind(mod.id, build.id).first();
-  return json({ ok: true, build: build.id, name: build.name, yes: sum?.yes || 0, n: sum?.n || 0 });
+  return json({ ok: true, build: build.id, name: build.name, yes: sum?.yes || 0, n: sum?.n || 0, points, noPoints: why });
 }
 
 // Flags on mods only reach staff in #mod-log, like flags on builds since 2026-12-08: nothing changes on the site.
