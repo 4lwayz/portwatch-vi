@@ -19,7 +19,7 @@
 //    !bannedwords: kept in the Lab database, read every 2 minutes.
 //  - Developer role claims: !claim lead-dev|mod-dev posts a ticket for staff, who !approve or !deny it.
 //  - Staff commands: !open, !hold, !reject, !retire, !mod, !modcat, !untrust, !trust, !grant, !verify, !warn, !warnings,
-//    !clearwarns, !mute, !unmute, !banword, !censor, !unbanword, !bannedwords, !claims, !approve, !deny, !revoke.
+//    !clearwarns, !mute, !unmute, !banword, !censor, !unbanword, !bannedwords, !claims, !approve, !deny, !revoke, !moddev.
 //
 // Optional settings: FLUXER_API (default https://fluxer.com/api/v1, the "api_public" address in
 // https://fluxer.com/.well-known/fluxer), LAB_API (default
@@ -426,7 +426,7 @@ async function decide(msg, args, reply, approve) {
     ? `Your **${R.label}** claim in the PortWatch Lab was approved: the role is yours.${note ? ` Note from staff: ${note}` : ''}`
     : `Your **${R.label}** claim in the PortWatch Lab wasn't approved${note ? `: ${note}` : '.'} You can send a new claim with more evidence: \`!claim ${key} …\``);
   if (env.LAB_MODLOG_CHANNEL && env.LAB_MODLOG_CHANNEL !== channel) await send(env.LAB_MODLOG_CHANNEL, `${approve ? '✅' : '❌'} <@${msg.author.id}> ${approve ? 'approved' : 'denied'} <@${uid}>'s ${R.label} claim${note ? `: ${note}` : ''}`);
-  return reply(`${approve ? 'Approved' : 'Denied'}: <@${uid}>, ${R.label}. They've been told by DM.`);
+  return reply(`${approve ? 'Approved' : 'Denied'}: <@${uid}>, ${R.label}. They've been told by DM.${approve && key === 'mod-dev' ? ` Link them to their mod so they can comment on its card: \`!moddev <mod id> <@${uid}>\`` : ''}`);
 }
 
 async function listClaims(reply) {
@@ -507,6 +507,20 @@ async function command(msg, member) {
       const [main, ...extra] = args.slice(1).map((a) => a.toLowerCase());
       return act({ action: 'mod', id: args[0], category: main, also: extra }, `Mod \`${args[0]}\` is in ${[main, ...extra].join(' + ')}.`);
     }
+    // !moddev <mod id> <@user> [remove|clear]: links a Mod Dev to their mod, so a comment box shows for them on the
+    // mod's open card at /mods/ (plain text, no links); remove unlinks them, clear empties their comment.
+    case '!moddev': {
+      const uid = user(args[1]);
+      const how = (args[2] || '').toLowerCase();
+      if (!args[0] || !uid || (how && !['remove', 'clear'].includes(how))) return reply('Usage: `!moddev <mod id> <@user> [remove|clear]` (the mod id is the end of its link, portwatch-vi.xyz/mods/#id)');
+      if (how) return act({ action: 'mod-dev', id: args[0], user: uid, [how]: true }, how === 'remove' ? `<@${uid}> is no longer linked to \`${args[0]}\`; their comment is gone.` : `<@${uid}>'s comment on \`${args[0]}\` is cleared.`);
+      return lab('/admin/action', { method: 'POST', body: JSON.stringify({ action: 'mod-dev', id: args[0], user: uid }) })
+        .then(async (r) => {
+          await dm(uid, `You're now linked to **${r.name}** in the PortWatch mods catalogue. Open its card at ${SITE}/mods/#${r.id} (sign in with Fluxer) to write a comment players see with your name and avatar. Plain text only: links and files aren't allowed there, not even to your own repo.`).catch(() => {});
+          return reply(`<@${uid}> is linked to **${r.name}** and was told by DM.${r.signedIn ? '' : ' They have not signed in to the Lab yet: the comment box appears once they do.'}`);
+        })
+        .catch((e) => reply(`Failed: ${e.message}`));
+    }
     case '!untrust': return act({ action: 'untrust', user: user(args[0]) }, 'Done. Their reports now count for nothing, and they keep at most the Tester role. They aren\'t told.');
     case '!trust': return act({ action: 'trust', user: user(args[0]) }, 'Done.');
     case '!grant': return act({ action: 'grant', user: user(args[0]), level: (args[1] || '').toLowerCase() }, `Done: they keep at least ${args[1] || '?'} until \`!grant <@user> none\`. Roles follow within a couple of minutes.`);
@@ -581,7 +595,7 @@ async function command(msg, member) {
       try { await mute(uid, null); } catch (e) { return reply(`Failed: ${e.message}`); }
       return reply('Unmuted.');
     }
-    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!mod <id> <list|hold|reject|wait>` · `!modcat <id> <category> [more…]` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>` · `!delreport <reportId>`\nModeration: `!labban <@user> [reason]` · `!labunban <@user>` (the Lab site; a Fluxer ban also bans there) · `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`\nBanned words: `!banword <word>` (removed + a warning) · `!censor <word>` (removed, no warning) · `!unbanword <word>` · `!bannedwords` (sent by DM). Whole words only; `word*` or `*word` also catches longer words. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.\nDeveloper roles: `!claims` (open tickets) · `!approve <@user> [lead-dev|mod-dev] [note]` · `!deny <@user> [lead-dev|mod-dev] <reason>` · `!revoke <@user> <lead-dev|mod-dev> [reason]`');
+    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!mod <id> <list|hold|reject|wait>` · `!moddev <mod id> <@user> [remove|clear]` · `!modcat <id> <category> [more…]` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>` · `!delreport <reportId>`\nModeration: `!labban <@user> [reason]` · `!labunban <@user>` (the Lab site; a Fluxer ban also bans there) · `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`\nBanned words: `!banword <word>` (removed + a warning) · `!censor <word>` (removed, no warning) · `!unbanword <word>` · `!bannedwords` (sent by DM). Whole words only; `word*` or `*word` also catches longer words. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.\nDeveloper roles: `!claims` (open tickets) · `!approve <@user> [lead-dev|mod-dev] [note]` · `!deny <@user> [lead-dev|mod-dev] <reason>` · `!revoke <@user> <lead-dev|mod-dev> [reason]`');
 
   }
 }
