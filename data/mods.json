@@ -1,11 +1,168 @@
 {
- "updated": "2026-12-08T13:21:52.482Z",
+ "updated": "2026-12-08T13:30:30.006Z",
  "pick": {
   "id": "vise",
   "week": "2026-W50"
  },
  "testers": 11,
  "mods": [
+  {
+   "id": "protagonist-swap-mod",
+   "name": "protagonist-swap-mod",
+   "repo": "Sweet-Victory/protagonist-swap-mod",
+   "category": "other",
+   "also": [],
+   "listedAt": "2026-12-08T13:30:18.218Z",
+   "createdAt": "2026-12-08T13:30:18.218Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "Sweet-Victory/protagonist-swap-mod",
+    "description": "Play as a side character in place of Lucia or Jason. One drop-in file for the official Darner and CNF, with an F5 menu.",
+    "lead": "Play the game with any story character in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.",
+    "stars": 48,
+    "forks": 1,
+    "pushedAt": "2026-12-07T20:21:46Z",
+    "createdAt": "2026-12-06T00:49:18Z",
+    "licence": "GPL-3.0",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "alpha-2.0",
+     "at": "2026-12-07T20:21:46Z"
+    }
+   },
+   "trending": 0,
+   "stale": false
+  },
+  {
+   "id": "manual-6",
+   "name": "Manual-6",
+   "repo": "jackonick/Manual-6",
+   "category": "other",
+   "also": [],
+   "listedAt": "2026-12-08T13:30:17.581Z",
+   "createdAt": "2026-12-08T13:30:17.581Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "jackonick/Manual-6",
+    "description": "Semi-realistic controller manual gearbox for GTA VI on VIctory-family PC layers (drives the game's own gearbox)",
+    "lead": "Manual 6 is a semi-realistic manual gearbox for GTA VI (Xbox Series build 1.0.2.1) on VIctory-family PC layers (VIctory forks, Darner, cherrypick and other Rust forks of VIctory), played with a controller.",
+    "stars": 9,
+    "forks": 0,
+    "pushedAt": "2026-12-07T04:17:15Z",
+    "createdAt": "2026-12-04T22:22:12Z",
+    "licence": "GPL-3.0",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": null
+   },
+   "trending": 0,
+   "stale": false
+  },
+  {
+   "id": "vicemods6-app",
+   "name": "vicemods6-app",
+   "repo": "figa-0/vicemods6-app",
+   "category": "launchers",
+   "also": [],
+   "listedAt": "2026-12-08T13:30:16.978Z",
+   "createdAt": "2026-12-08T13:30:16.978Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "figa-0/vicemods6-app",
+    "description": "",
+    "lead": "A mod manager and launcher for GTA VI on PC. Browse, install and update mods, manage profiles and publish from Creator Studio.",
+    "stars": 5,
+    "forks": 0,
+    "pushedAt": "2026-12-08T10:13:57Z",
+    "createdAt": "2026-12-05T23:58:52Z",
+    "licence": "No licence",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "app-v0.2.10",
+     "at": "2026-12-07T22:56:32Z"
+    }
+   },
+   "trending": 0,
+   "stale": false
+  },
+  {
+   "id": "hdr-larp",
+   "name": "hdr-larp",
+   "repo": "sov87/hdr-larp",
+   "category": "graphics",
+   "also": [],
+   "listedAt": "2026-12-08T13:30:16.394Z",
+   "createdAt": "2026-12-08T13:30:16.394Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "sov87/hdr-larp",
+    "description": "fixes hdr for larp and associated forks",
+    "lead": "A ReShade 6.8+ add-on (larp-hdr.addon64) that unlocks and fixes native HDR10 / scRGB rendering for larp and larp-based forks (including larp-dilih and other D3D12 forks).",
+    "stars": 5,
+    "forks": 0,
+    "pushedAt": "2026-12-08T00:23:04Z",
+    "createdAt": "2026-12-07T02:28:04Z",
+    "licence": "GPL-3.0",
+    "language": "C++",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v1.1.0",
+     "at": "2026-12-08T00:23:31Z"
+    }
+   },
+   "trending": 0,
+   "stale": false
+  },
+  {
+   "id": "ignition",
+   "name": "Ignition",
+   "repo": "zro-zro-zro-zro/Ignition",
+   "category": "launchers",
+   "also": [],
+   "listedAt": "2026-12-08T13:30:15.651Z",
+   "createdAt": "2026-12-08T13:30:15.651Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "zro-zro-zro-zro/Ignition",
+    "description": "Unofficial Windows launcher for larp (the VIctory fork). Fan project, not affiliated with Rockstar Games.",
+    "lead": "A launcher for [larp][larp] and [Darner][darner], which run the Xbox Series build of GTA VI on Windows.",
+    "stars": 17,
+    "forks": 1,
+    "pushedAt": "2026-12-08T12:50:01Z",
+    "createdAt": "2026-12-06T03:01:55Z",
+    "licence": "MIT",
+    "language": "C#",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v1.9.0",
+     "at": "2026-12-08T12:50:01Z"
+    }
+   },
+   "trending": 0,
+   "stale": false
+  },
   {
    "id": "kerosene",
    "name": "Kerosene",
@@ -89,7 +246,7 @@
    "also": [],
    "listedAt": "2026-12-08T12:39:36.382Z",
    "createdAt": "2026-12-08T12:34:29.779Z",
-   "likes": 3,
+   "likes": 4,
    "works": [
     {
      "build": "cnf",
@@ -251,7 +408,7 @@
    "also": [],
    "listedAt": "2026-12-08T12:18:16.915Z",
    "createdAt": "2026-12-08T12:18:16.915Z",
-   "likes": 7,
+   "likes": 8,
    "works": [
     {
      "build": "cnf",
@@ -314,8 +471,37 @@
    "stale": false
   }
  ],
- "waiting": [],
+ "waiting": [
+  {
+   "id": "minixs-launcher",
+   "name": "MiniXS-Launcher",
+   "repo": "Androtim/MiniXS-Launcher",
+   "category": "launchers",
+   "also": [],
+   "listedAt": null,
+   "createdAt": "2026-12-08T13:30:13.471Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": null
+  }
+ ],
  "history": {
+  "protagonist-swap-mod": {
+   "2026-12-08": 48
+  },
+  "manual-6": {
+   "2026-12-08": 9
+  },
+  "vicemods6-app": {
+   "2026-12-08": 5
+  },
+  "hdr-larp": {
+   "2026-12-08": 5
+  },
+  "ignition": {
+   "2026-12-08": 17
+  },
   "kerosene": {
    "2026-12-08": 168
   },
