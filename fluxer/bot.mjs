@@ -501,9 +501,11 @@ async function command(msg, member) {
       if (!args[0] || !st) return reply('Usage: `!mod <id> <list|hold|reject|wait>`');
       return act({ action: 'mod', id: args[0], status: st }, `Mod \`${args[0]}\` is now ${st}.`);
     }
+    // !modcat <id> <main> [extra…]: the first category is the main one (icon, colour), any more are extra shelves.
     case '!modcat': {
-      if (!args[0] || !args[1]) return reply('Usage: `!modcat <id> <launchers|menus|multiplayer|hooks|graphics|fixes|other>`');
-      return act({ action: 'mod', id: args[0], category: args[1].toLowerCase() }, `Mod \`${args[0]}\` moved to ${args[1].toLowerCase()}.`);
+      if (!args[0] || !args[1]) return reply('Usage: `!modcat <id> <main category> [extra categories…]` from launchers, menus, multiplayer, hooks, graphics, fixes, other');
+      const [main, ...extra] = args.slice(1).map((a) => a.toLowerCase());
+      return act({ action: 'mod', id: args[0], category: main, also: extra }, `Mod \`${args[0]}\` is in ${[main, ...extra].join(' + ')}.`);
     }
     case '!untrust': return act({ action: 'untrust', user: user(args[0]) }, 'Done. Their reports now count for nothing, and they keep at most the Tester role. They aren\'t told.');
     case '!trust': return act({ action: 'trust', user: user(args[0]) }, 'Done.');
@@ -579,7 +581,7 @@ async function command(msg, member) {
       try { await mute(uid, null); } catch (e) { return reply(`Failed: ${e.message}`); }
       return reply('Unmuted.');
     }
-    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!mod <id> <list|hold|reject|wait>` · `!modcat <id> <category>` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>` · `!delreport <reportId>`\nModeration: `!labban <@user> [reason]` · `!labunban <@user>` (the Lab site; a Fluxer ban also bans there) · `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`\nBanned words: `!banword <word>` (removed + a warning) · `!censor <word>` (removed, no warning) · `!unbanword <word>` · `!bannedwords` (sent by DM). Whole words only; `word*` or `*word` also catches longer words. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.\nDeveloper roles: `!claims` (open tickets) · `!approve <@user> [lead-dev|mod-dev] [note]` · `!deny <@user> [lead-dev|mod-dev] <reason>` · `!revoke <@user> <lead-dev|mod-dev> [reason]`');
+    case '!staffhelp': return reply('`!open <id> <owner/repo or -> <name>` · `!hold <id>` · `!reject <id>` · `!retire <id>` · `!mod <id> <list|hold|reject|wait>` · `!modcat <id> <category> [more…]` · `!untrust <@user>` · `!trust <@user>` · `!grant <@user> <tester|trusted|veteran|lead|none>` · `!verify <reportId>` · `!delreport <reportId>`\nModeration: `!labban <@user> [reason]` · `!labunban <@user>` (the Lab site; a Fluxer ban also bans there) · `!warn <@user> <reason>` · `!warnings <@user>` · `!clearwarns <@user>` · `!mute <@user> [hours] [reason]` · `!unmute <@user>`\nBanned words: `!banword <word>` (removed + a warning) · `!censor <word>` (removed, no warning) · `!unbanword <word>` · `!bannedwords` (sent by DM). Whole words only; `word*` or `*word` also catches longer words. Every third warning in 30 days mutes automatically: 1 h, then 24 h, then a week.\nDeveloper roles: `!claims` (open tickets) · `!approve <@user> [lead-dev|mod-dev] [note]` · `!deny <@user> [lead-dev|mod-dev] <reason>` · `!revoke <@user> <lead-dev|mod-dev> [reason]`');
 
   }
 }
