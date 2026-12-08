@@ -482,7 +482,7 @@
   "mods.nominate": "Proponer un mod",
   "mods.cats": "Categorías de mods",
   "mods.emptyTitle": "El catálogo de mods está abierto",
-  "mods.emptyText": "Los Trusted Testers proponen mods de código abierto en el Lab, y cinco apoyos lo ponen en la estantería.",
+  "mods.emptyText": "Los Trusted Testers proponen mods en el Lab, y cinco apoyos lo ponen en la estantería.",
   "mods.stars": "{n} estrellas en GitHub",
   "mods.updated": "Último commit {ago}",
   "mods.likes_one": "A {n} tester le gustó",
