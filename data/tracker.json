@@ -3573,6 +3573,65 @@
       "claims": [],
       "readmeSha": "606a7825ed39f0f9bc4443d316cc86eb625a4752eb940e39c636467f8768e241",
       "readmeChangedAt": "2026-11-28"
+    },
+    {
+      "id": "victory-4090",
+      "name": "VIctory-4090",
+      "repo": "MrHuangJser/VIctory-4090",
+      "branch": "main-4090",
+      "proof": {
+        "label": "Benchmarks & engineering journal (native 1440p HWRT)",
+        "url": "https://github.com/MrHuangJser/VIctory-4090/blob/main-4090/docs/memory-rt-journal.md"
+      },
+      "tier": "watchlist",
+      "gpu": [
+        "NVIDIA"
+      ],
+      "approach": "Compatibility layer",
+      "target": "GTA VI only",
+      "summary": "Windows NVIDIA RTX 4090/4090 D & 32 GB RAM fork of VIctory-NVIDIA with native DXR 1.1 hardware ray tracing. Averages 27.94 FPS (demo clip: 25.43 FPS) at native 1440p with HWRT on, DLSS off, and frame generation off. Self-reported.",
+      "highlights": [
+        "Native 2560x1440 + DXR 1.1 HWRT, no DLSS/FG: 27.94 FPS avg (29.01 steady, 25.43 in A28 demo)",
+        "Bounded <30 GB peak commit RAM (~29.5 GB) on 32 GB hosts with zero OOM or device-removed crashes",
+        "Parallel HostList summary, 8-lane AES-NI digest, V-Cache submit core isolation, and foliage flicker sync fix"
+      ],
+      "blockers": [
+        "Self-reported on one PC (RTX 4090 D 24 GB, Ryzen 9 7900X3D, 32 GB RAM, Windows 11)",
+        "CPU submit (~22.8-23.9 ms) leaves ~10 ms GPU idle bubble below RTX 4090 D's ~45 FPS GPU headroom",
+        "First launch requires offline shader/pipeline pre-compilation to avoid heavy initial driver PSO stutter"
+      ],
+      "provenOn": null,
+      "gta": {
+        "loads": 1,
+        "boots": 1,
+        "menu": 1,
+        "world": 1,
+        "playable": 1,
+        "story": 0,
+        "render": 0.75,
+        "fps": 27.9,
+        "stability": "sometimes"
+      },
+      "basedOn": [
+        "victory-nvidia"
+      ],
+      "verification": "self-reported",
+      "stats": {
+        "stars": 2,
+        "forks": 0,
+        "openIssues": 0,
+        "createdAt": "2026-11-26T08:24:29Z",
+        "pushedAt": "2026-12-03T09:06:07Z",
+        "commits7d": 28,
+        "archived": false,
+        "missing": false,
+        "mentions7d": 0
+      },
+      "assessedAt": "2026-12-03",
+      "assessedBy": "manual",
+      "claims": [],
+      "readmeSha": "01a48d8302d211cf955178c6eea68f7968db3d1129f2931f0d966cbbfb8c3b18",
+      "readmeChangedAt": "2026-12-03"
     }
   ],
   "tools": [
