@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T13:04:09.782Z",
+ "updated": "2026-12-08T13:05:30.590Z",
  "pick": {
   "id": "vise",
   "week": "2026-W50"
@@ -187,7 +187,9 @@
    "name": "menyoo-dx12",
    "repo": "joeplenty/menyoo-dx12",
    "category": "menus",
-   "also": [],
+   "also": [
+    "multiplayer"
+   ],
    "listedAt": "2026-12-08T12:30:05.604Z",
    "createdAt": "2026-12-08T12:23:42.041Z",
    "likes": 2,
