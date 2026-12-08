@@ -595,6 +595,10 @@ export function scoreBuilds({ reports, users = {}, now = Date.now(), config = {}
 // bonus for a report close to everyone else's, no longer paid since 2026-12-01 (step 6 at the top); bonuses already
 // paid were kept.
 export const POINTS = { newBuild: 20, floor: 2, screenshot: 10, log: 25, accurate: 10, report: 10, needsTesters: 10 };
+// "Did this mod work on this build?" (owner, 2026-12-08: small points). Paid once per tester, mod and build, only
+// on a build the tester has a report on (so they really run it), and for at most MOD_ANSWERS_PAID a day.
+export const MOD_ANSWER_POINTS = 2;
+export const MOD_ANSWERS_PAID = 5;
 
 // Testers in one ray-tracing mode at which a build counts as tested enough. A 2026-12-01 simulation of this
 // engine, with fps spreads calibrated to the live builds' ranges, found that once every part is measured a

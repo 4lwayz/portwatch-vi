@@ -252,7 +252,10 @@ $('#works-dlg').addEventListener('close', async () => {
     state.me.mods.works = mine().works.filter((w) => !(w.mod === mod && w.build === build));
     if (works !== null) state.me.mods.works.push({ mod, build, works });
     render();
-    flash(works === null ? 'Answer taken back.' : `Thanks. ${r.name}: worked for ${r.yes} of ${r.n} tester${r.n === 1 ? '' : 's'}.`);
+    const pts = r.points > 0 ? ` +${r.points} points.`
+      : r.noPoints === 'no-report' ? ' Points come for builds you\'ve sent a Lab report on.'
+      : r.noPoints === 'daily' ? ' That\'s today\'s points for answers: more tomorrow.' : '';
+    flash(works === null ? 'Answer taken back.' : `Thanks. ${r.name}: worked for ${r.yes} of ${r.n} tester${r.n === 1 ? '' : 's'}.${pts}`);
   } catch (e) { flash(e.message, true); }
 });
 
