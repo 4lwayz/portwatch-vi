@@ -160,11 +160,11 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -.02em; margin: 0;
 .nav-links .nav-lab:hover { background: var(--lab-grad); filter: brightness(1.08) saturate(1.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
 .nav-links .nav-lab:focus-visible { outline: 2px solid var(--lab-ink); outline-offset: 2px; }
 /* The fps estimator tab (fps/): its own page, so outlined in the Lab's teal (--lab-ink), but quieter than the Lab tab. */
-.nav-links .nav-fps { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 4px; padding: 5px 12px 5px 9px; color: var(--lab-ink); font-weight: 700; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lab-ink) 55%, transparent); }
+.nav-links .nav-fps { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 4px; padding-block: 5px; padding-inline: 9px 12px; color: var(--lab-ink); font-weight: 700; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lab-ink) 55%, transparent); }
 .nav-links .nav-fps:hover { background: color-mix(in srgb, var(--lab-ink) 9%, transparent); }
 .nav-links .nav-fps svg, .fps-link svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav-links .nav-fps circle, .fps-link circle { fill: currentColor; stroke: none; }
-.fps-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 13px 6px 10px; border-radius: 999px; color: var(--lab-ink); font-weight: 700; font-size: 14px; text-decoration: none; background: color-mix(in srgb, var(--lab-ink) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lab-ink) 30%, transparent); }
+.fps-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding-block: 6px; padding-inline: 10px 13px; border-radius: 999px; color: var(--lab-ink); font-weight: 700; font-size: 14px; text-decoration: none; background: color-mix(in srgb, var(--lab-ink) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lab-ink) 30%, transparent); }
 .fps-link:hover { background: color-mix(in srgb, var(--lab-ink) 14%, transparent); }
 .nav-updated { margin-inline-start: auto; font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 /* Theme setting (built by assets/js/theme.js) */
@@ -1245,12 +1245,12 @@ a.story { text-decoration: none; }
 .ov-leader { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ov-lead-k { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .ov-lead-k .ic { color: #f0a020; }
-.ov-leader a.ov-lead-build { display: inline-flex; align-items: center; gap: 7px; padding: 3px 12px 3px 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: 14px; }
+.ov-leader a.ov-lead-build { display: inline-flex; align-items: center; gap: 7px; padding-block: 3px; padding-inline: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: 14px; }
 .ov-leader a.ov-lead-build:hover { border-color: var(--lab-accent); }
 .ov-lead-build img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: var(--soft-2); }
-.step-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px 3px 8px; border-radius: 999px; background: rgba(22, 163, 106, .12); color: var(--fg-green); font-size: 12.5px; font-weight: 800; }
+.step-chip { display: inline-flex; align-items: center; gap: 5px; padding-block: 3px; padding-inline: 8px 11px; border-radius: 999px; background: rgba(22, 163, 106, .12); color: var(--fg-green); font-size: 12.5px; font-weight: 800; }
 .step-chip .ic { width: 14px; height: 14px; stroke-width: 2.6; }
-.rule-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 9px; border-radius: 999px; background: var(--soft); color: var(--ink-2); font-size: 12.5px; font-weight: 700; cursor: help; }
+.rule-chip { display: inline-flex; align-items: center; gap: 6px; padding-block: 4px; padding-inline: 9px 11px; border-radius: 999px; background: var(--soft); color: var(--ink-2); font-size: 12.5px; font-weight: 700; cursor: help; }
 .rule-chip .ic { color: var(--lab-accent); }
 .ov-stat small { display: inline-flex; align-items: center; gap: 5px; }
 .ov-stat small .ic { width: 13px; height: 13px; }
@@ -1264,7 +1264,7 @@ a.story { text-decoration: none; }
 .e-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
 .e-meta .tags { margin-top: 0; align-items: center; }
 .stat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; }
-.stat-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--soft); color: var(--ink-2); font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: help; }
+.stat-chip { display: inline-flex; align-items: center; gap: 5px; padding-block: 3px; padding-inline: 8px 10px; border-radius: 999px; background: var(--soft); color: var(--ink-2); font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: help; }
 .stat-chip .ic { width: 14px; height: 14px; color: var(--muted); }
 .crash-chip.is-ok { background: rgba(22, 163, 106, .12); color: var(--fg-green); }
 .crash-chip.is-warn { background: rgba(255, 194, 77, .2); color: var(--fg-gold); }
