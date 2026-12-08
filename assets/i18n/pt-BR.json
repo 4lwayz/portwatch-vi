@@ -488,6 +488,7 @@
   "mods.likes_one": "{n} tester curtiu",
   "mods.likes_other": "{n} testers curtiram",
   "mods.worksTip": "{build}: funcionou para {yes} de {n} testers",
+  "mods.worksDev": "(uma é a palavra do próprio desenvolvedor)",
   "mods.count_one": "{n} mod",
   "mods.count_other": "{n} mods",
   "mods.cat.launchers": "Launchers",

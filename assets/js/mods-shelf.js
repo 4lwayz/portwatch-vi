@@ -61,7 +61,7 @@ export function renderModsShelf(root, data, { t, tn, ago, rank = {} }) {
   const worksChip = (m) => {
     const list = modVerdicts(m, rank);
     if (!list.length) return '';
-    const tip = list.map((w) => t('mods.worksTip', { yes: w.yes, n: w.n, build: w.name })).join('\n');
+    const tip = list.map((w) => t('mods.worksTip', { yes: w.yes, n: w.n, build: w.name }) + (w.dev ? ` ${t('mods.worksDev')}` : '')).join('\n');
     // The highest port on the board, and how many more are in the tooltip.
     const lead = list[0];
     const more = list.length - 1;
