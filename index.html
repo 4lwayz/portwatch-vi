@@ -34,6 +34,7 @@
   <link rel="preload" as="image" href="assets/img/hero-miami.jpg" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/stats.css">
+  <link rel="stylesheet" href="assets/css/mods.css">
   <script src="assets/js/theme.js"></script>
   <script type="module" src="assets/js/app.js"></script>
 </head>
@@ -52,6 +53,7 @@
       </a>
       <nav class="nav-links" aria-label="Sections" data-i18n-attr="aria-label:nav.sections">
         <a href="#race" data-i18n="nav.race">Race</a>
+        <a href="mods/" data-i18n="nav.mods">Mods</a>
         <a href="#news" data-i18n="nav.news">News</a>
         <a href="#method" data-i18n="nav.scoring">Scoring</a>
         <!-- The Lab is a page of its own, so its tab wears the Lab's colours. -->
@@ -266,6 +268,21 @@
       <div class="changes-card card">
         <h2 class="mini-title" id="changes-title" data-i18n="changes.title">What changed</h2>
         <ol class="changes" id="changes-list"></ol>
+      </div>
+    </section>
+
+    <!-- Mods: a small strip from the open source mods catalogue (data/mods.json, renderModsShelf in mods-shelf.js).
+         The whole catalogue is its own page, mods/. The deals banner goes after this, then News. -->
+    <section class="wrap section mods-section" id="mods" aria-labelledby="mods-title">
+      <div class="mods-card">
+        <div class="mods-head">
+          <div>
+            <h2 id="mods-title" data-i18n="mods.title">Mods</h2>
+            <p class="sub" data-i18n="mods.sub">Launchers, menus, multiplayer and fixes for the PC builds, nominated and tried by Lab testers.</p>
+          </div>
+          <a class="more-link" href="mods/" data-i18n="mods.all">Browse all mods</a>
+        </div>
+        <div id="mods-shelf"></div>
       </div>
     </section>
 

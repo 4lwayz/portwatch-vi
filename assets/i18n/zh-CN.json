@@ -12,6 +12,7 @@
   "nav.scoring": "评分",
   "nav.lab": "实验室",
   "nav.fps": "帧率估算",
+  "nav.mods": "模组",
   "nav.fakes": "虚假下载",
   "nav.updated": "{ago}更新",
 
@@ -461,5 +462,29 @@
   "board.error": "出了点问题，请重试。",
   "board.pending": "谢谢。你的帖子包含链接，审核通过后就会显示。",
   "board.unreachable": "暂时无法连接到论坛。",
-  "board.soon": "论坛即将上线。"
+  "board.soon": "论坛即将上线。",
+
+  "mods.kicker": "仅限开源",
+  "mods.title": "模组",
+  "mods.sub": "适用于 PC 版本的启动器、菜单、多人联机和修复，由 Lab 测试者提名并试用。",
+  "mods.all": "浏览全部模组",
+  "mods.pick": "本周精选",
+  "mods.nominate": "提名模组",
+  "mods.cats": "模组分类",
+  "mods.emptyTitle": "模组目录已开放",
+  "mods.emptyText": "Trusted Tester 在 Lab 中提名开源模组，获得五次背书即可上架。",
+  "mods.stars": "GitHub 上 {n} 颗星",
+  "mods.updated": "最后提交于 {ago}",
+  "mods.likes_one": "{n} 位测试者点赞",
+  "mods.likes_other": "{n} 位测试者点赞",
+  "mods.worksTip": "{build}：{n} 位测试者中有 {yes} 位可用",
+  "mods.count_one": "{n} 个模组",
+  "mods.count_other": "{n} 个模组",
+  "mods.cat.launchers": "启动器",
+  "mods.cat.menus": "模组菜单",
+  "mods.cat.multiplayer": "多人联机",
+  "mods.cat.hooks": "脚本钩子",
+  "mods.cat.graphics": "画面",
+  "mods.cat.fixes": "修复",
+  "mods.cat.other": "其他"
 }
