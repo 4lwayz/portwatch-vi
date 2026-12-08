@@ -4,6 +4,7 @@ import { fetchBuildStats, statsSkeleton, statsError, renderStats } from './build
 import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest, noticesHtml } from './news-shared.js';
 import { fillPinned } from './pinned.js';
+import { renderModsShelf, boardRank } from './mods-shelf.js';
 import { initI18n, t, tr, tn, locale, getLang } from './i18n.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -286,7 +287,7 @@ async function renderSponsor() {
     lede.after(deal);
   }
 
-  // Deals banner: its own section after News, apart from the race and the news.
+  // Deals banner: its own section between the Mods strip and News (owner, 2026-12-08), apart from the race and the news.
   if (news) {
     const tile = (p) => {
       const d = priceOf(p);
@@ -315,7 +316,7 @@ async function renderSponsor() {
       '</div>';
     // A cover the CDN can't serve leaves the tile's gradient instead of a broken image.
     for (const img of banner.querySelectorAll(`.${k('cover')} img`)) img.addEventListener('error', () => img.remove(), { once: true });
-    news.after(banner);
+    news.before(banner);
   }
 }
 
@@ -347,6 +348,9 @@ async function main() {
   renderTeamBars(data.teamBars || []);
   renderChanges(data.changes || []);
   renderRace();
+  // The Mods strip loads on its own: a missing or broken mods.json only leaves it empty.
+  fetch(`data/mods.json?ts=${Math.floor(Date.now() / 6e4)}`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then((m) => renderModsShelf($('#mods-shelf'), m, { t, tn, ago, rank: boardRank(c) })).catch((err) => console.warn('Mods strip skipped:', err));
   renderNews(data.news || []);
   renderMethod();
   bindControls();
