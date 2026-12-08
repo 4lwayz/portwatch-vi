@@ -1,5 +1,5 @@
 import { MILESTONES, GROUNDWORK, TRACKS, scoreEffort } from './scoring.js';
-import { LADDER_SHARE, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, modeCounts, LAB_PART_MARKS, labGpus, labSystems, labSystemMark, labRunsOn, LAB_GPU_MIN_REPORTS } from './lab-engine.js';
+import { LADDER_SHARE, LAB_TRACKS, FIDELITY_FULL_FPS, LAB_MIN_TESTERS, modeCounts, LAB_PART_MARKS, labGpus, labSystems, labSystemMark, labRunsOn, LAB_GPU_MIN_REPORTS } from './lab-engine.js';
 import { fetchBuildStats, statsSkeleton, statsError, renderStats } from './build-stats.js';
 import { getLiveViewers, trackView } from './backend.js';
 import { coverHtml, articlePath, newsTime, byNewest, noticesHtml } from './news-shared.js';
@@ -1027,16 +1027,18 @@ function renderNews(news) {
 
 /* ---------- Safety ---------- */
 /* ---------- Method ---------- */
+// The bar is the Lab's score (lab-engine.js labScore): the ladder scaled so Playable is LADDER_SHARE, then three
+// tracks for the rest. Built from the engine's own numbers so it can't drift from the scoring again.
+const RULES = ['lab', 'settings', 'rt', 'min', 'fresh'];
 function renderMethod() {
-  const gwShare = MILESTONES[1].at;
-  const playAt = MILESTONES.find((m) => m.key === 'playable').at;
-  const span = MILESTONES[MILESTONES.length - 1].at - playAt;
-  $('#ladder-explain').innerHTML = MILESTONES.filter((m) => m.key !== 'complete').map((m, i) => `
-    <li><span class="le-at">${i === 0 ? `0–${gwShare}` : m.at}</span><div><h4>${esc(msLabel(m.key))}</h4><p>${esc(msDesc(m))}</p></div></li>`).join('') +
-    `<li class="le-tracks"><span class="le-at">${playAt}–100</span><div><h4>${esc(t('method.tracksTitle'))}</h4><p>${esc(t('method.tracksSub'))}</p>
-      <ul>${TRACKS.map((tk) => `<li><b>${esc(trackLabel(tk))}<span>${esc(t('method.pts', { n: Math.round(tk.weight * span * 10) / 10 }))}</span></b>${esc(trackDesc(tk))}${
-        tk.steps ? `<small>${tk.steps.map((s) => esc(stepLabel(tk.key, s))).join(' → ')}</small>` : ''}</li>`).join('')}</ul></div></li>`;
-  $('#gw-explain').innerHTML = GROUNDWORK.map((g) => `<li><b>${esc(gwLabel(g))}<span>${esc(t('method.pts', { n: Math.round(g.weight * gwShare * 10) / 10 }))}</span></b>${esc(gwDesc(g))}</li>`).join('');
+  const scale = LADDER_SHARE / 50;
+  const span = 100 - LADDER_SHARE;
+  const pct = (v) => Math.round(v * 10) / 10;
+  $('#ladder-explain').innerHTML = MILESTONES.filter((m) => m.at > 0 && m.key !== 'complete').map((m) => `
+    <li><span class="le-at">${pct(m.at * scale)}</span><div><h4>${esc(msLabel(m.key))}</h4><p>${esc(msDesc(m))}</p></div></li>`).join('') +
+    `<li class="le-tracks"><span class="le-at">${LADDER_SHARE}–100</span><div><h4>${esc(t('method.tracksTitle'))}</h4><p>${esc(t('method.tracksSub'))}</p>
+      <ul>${LAB_TRACKS.map((tk) => `<li><b>${esc(tr(`labTrack.${tk.key}`, tk.label))}<span>${esc(t('method.pts', { n: pct(tk.weight * span) }))}</span></b>${esc(tr(`labTrack.${tk.key}.desc`, tk.desc))}</li>`).join('')}</ul></div></li>`;
+  $('#gw-explain').innerHTML = RULES.map((k) => `<li><b>${esc(t(`method.rule.${k}`, { n: LAB_MIN_TESTERS }))}</b>${esc(t(`method.rule.${k}.desc`, { n: LAB_MIN_TESTERS }))}</li>`).join('');
 }
 
 /* ---------- Interaction ---------- */
