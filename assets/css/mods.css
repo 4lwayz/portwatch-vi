@@ -39,7 +39,7 @@
 .mod-meta svg, .works-chip svg, .pick-badge svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mod-meta .likes { color: var(--mod-like); }
 .mod-meta .likes svg { fill: currentColor; }
-.works-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 9px 2px 6px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--v); background: color-mix(in srgb, var(--v) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v) 30%, transparent); white-space: nowrap; }
+.works-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding-block: 2px; padding-inline: 6px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--v); background: color-mix(in srgb, var(--v) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v) 30%, transparent); white-space: nowrap; }
 .works-chip span { overflow: hidden; text-overflow: ellipsis; }
 .works-chip em { font-style: normal; opacity: .75; font-weight: 600; }
 .works-chip.v-works { --v: var(--mod-ok); } .works-chip.v-broken { --v: var(--mod-bad); } .works-chip.v-mixed { --v: var(--mod-mixed); }
@@ -73,13 +73,13 @@
 .mod-pick .mod-blurb { -webkit-line-clamp: 3; margin-top: 12px; font-size: 14.5px; }
 .mod-cats { display: flex; gap: 8px; margin-top: 16px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .mod-cats::-webkit-scrollbar { display: none; }
-.mod-cat-link { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--soft); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; transition: background .15s; }
+.mod-cat-link { display: inline-flex; align-items: center; gap: 7px; flex: none; padding-block: 5px; padding-inline: 5px 12px; border-radius: 999px; background: var(--soft); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; transition: background .15s; }
 .mod-cat-link:hover { background: var(--soft-2, var(--line)); }
 .mod-cat-link b { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .mods-empty { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 18px; border-radius: 16px; background: var(--soft); }
 .mods-empty-icons { display: flex; }
-.mods-empty-icons .mod-ic { width: 36px; height: 36px; margin-left: -6px; background: color-mix(in srgb, var(--tone) 16%, var(--mod-card)); box-shadow: 0 0 0 3px var(--soft); }
-.mods-empty-icons .mod-ic:first-child { margin-left: 0; }
+.mods-empty-icons .mod-ic { width: 36px; height: 36px; margin-inline-start: -6px; background: color-mix(in srgb, var(--tone) 16%, var(--mod-card)); box-shadow: 0 0 0 3px var(--soft); }
+.mods-empty-icons .mod-ic:first-child { margin-inline-start: 0; }
 .mods-empty > div:nth-child(2) { flex: 1; min-width: 220px; }
 .mods-empty p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
 .btn-nominate { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; background: var(--ink); color: var(--mod-card); font-weight: 700; font-size: 14px; text-decoration: none; }
@@ -140,7 +140,7 @@
 .mod-card .mod-blurb { -webkit-line-clamp: 3; margin: 0; }
 .mod-card .mod-meta .trend { margin-left: 3px; color: var(--mod-ok); font-weight: 700; }
 .works-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.works-chip em { margin-left: 2px; }
+.works-chip em { margin-inline-start: 2px; }
 .works-more { font-size: 12px; font-weight: 700; color: var(--muted); align-self: center; }
 .works-none { margin: 0; font-size: 12.5px; color: var(--faint); }
 .mod-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; align-items: center; }
