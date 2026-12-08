@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T12:50:50.146Z",
+ "updated": "2026-12-08T12:51:02.306Z",
  "pick": {
   "id": "vise",
   "week": "2026-W50"
@@ -56,8 +56,8 @@
     "fullName": "ACDevkit/Kerosene",
     "description": "GTA VI Mod Menu / Trainer for VIctory, foxhound & darner",
     "lead": "A story-mode menu for GTA VI (Xbox Series build 1.0.2.1) running under VIctory, foxhound, darner, larp (listed as CNF, including forks of it such as GIMZZY's build and larp-amd) or Ocean Drive, built on the ViceHook SDK. Offline only.",
-    "stars": 162,
-    "forks": 15,
+    "stars": 164,
+    "forks": 16,
     "pushedAt": "2026-12-07T23:18:10Z",
     "createdAt": "2026-12-03T21:40:03Z",
     "licence": "MIT",
@@ -118,7 +118,7 @@
    "gh": {
     "fullName": "isaac-btw/AmericasLauncher",
     "description": "A modern Windows launcher that automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers on Windows — with live port progress tracking built in.",
-    "lead": "",
+    "lead": "☕ BUY ME A COFFEE You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free!",
     "stars": 2511,
     "forks": 196,
     "pushedAt": "2026-12-07T23:34:23Z",
@@ -133,7 +133,10 @@
     ],
     "homepage": null,
     "archived": false,
-    "release": null
+    "release": {
+     "tag": "v2.5.1",
+     "at": "2026-12-07T22:25:15Z"
+    }
    },
    "trending": 0,
    "stale": false
@@ -152,7 +155,7 @@
     "fullName": "Modmee/modmee-character-editor",
     "description": "In-game character editor for GTA VI: body sliders with the game's own names, size, bounce, clothes fit and whole looks. Press F5. VISE plugin for CNF-Larp.",
     "lead": "An in-game character editor for GTA VI. Press F5 and reshape the character you play: body sliders with the game's own names, size, bounce, clothes fit, or the whole look of another adult of the game.",
-    "stars": 5,
+    "stars": 6,
     "forks": 0,
     "pushedAt": "2026-12-08T07:25:58Z",
     "createdAt": "2026-12-08T05:02:25Z",
@@ -288,13 +291,13 @@
  "waiting": [],
  "history": {
   "kerosene": {
-   "2026-12-08": 162
+   "2026-12-08": 164
   },
   "americaslauncher": {
    "2026-12-08": 2511
   },
   "modmee-character-editor": {
-   "2026-12-08": 5
+   "2026-12-08": 6
   },
   "menyoo-dx12": {
    "2026-12-08": 141
