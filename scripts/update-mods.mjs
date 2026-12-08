@@ -118,7 +118,7 @@ for (const m of api.mods || []) {
     if (info && !info.gone) info = { ...info, licence: info.licence === 'NOASSERTION' ? 'Custom licence' : info.licence || 'No licence' };
   }
   const entry = {
-    id: m.id, name: m.name, repo: info?.fullName || m.repo, category: m.category,
+    id: m.id, name: m.name, repo: info?.fullName || m.repo, category: m.category, also: m.also || [],
     listedAt: m.listedAt ? new Date(m.listedAt).toISOString() : null, createdAt: new Date(m.createdAt).toISOString(),
     likes: m.likes, works: m.works, endorsePoints: m.endorsePoints, gh: info && !info.gone ? info : null,
   };

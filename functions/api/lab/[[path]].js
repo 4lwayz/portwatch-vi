@@ -690,6 +690,8 @@ function ensureMods(env) {
     // Builds a mod's developer says it works on (its README), set by staff. Each counts as one "worked" answer
     // (owner, 2026-12-08), so on its own it shows as an early outline until testers answer too.
     env.LAB_DB.prepare('CREATE TABLE IF NOT EXISTS mod_claims (mod_id TEXT NOT NULL, build_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (mod_id, build_id))'),
+    // Extra categories beside a mod's main one, set by staff (a menu with co-op is in Multiplayer too).
+    env.LAB_DB.prepare('CREATE TABLE IF NOT EXISTS mod_also (mod_id TEXT NOT NULL, category TEXT NOT NULL, PRIMARY KEY (mod_id, category))'),
     // Points paid for "did it work?" answers, one row per tester, mod and build, kept when the answer is taken back
     // so answering again never pays twice.
     env.LAB_DB.prepare(`CREATE TABLE IF NOT EXISTS mod_points (mod_id TEXT NOT NULL, user_id TEXT NOT NULL, build_id TEXT NOT NULL,
@@ -704,7 +706,7 @@ const MOD_ENDORSE_POINTS = `SELECT COALESCE(SUM(CASE WHEN u.level >= 3 THEN 2 EL
 // answers on builds open for testing count, and untrusted testers count for nothing. Cached for a minute.
 async function modsList(req, env) {
   await ensureMods(env);
-  const [mods, works, testers, claims] = await env.LAB_DB.batch([
+  const [mods, works, testers, claims, also] = await env.LAB_DB.batch([
     env.LAB_DB.prepare(`SELECT m.id, m.name, m.repo, m.category, m.licence, m.status, m.created_at, m.listed_at,
         (SELECT COUNT(*) FROM mod_likes l JOIN users u ON u.id = l.user_id WHERE l.mod_id = m.id AND u.untrusted = 0) AS likes,
         (SELECT COALESCE(SUM(CASE WHEN u.level >= 3 THEN 2 ELSE 1 END), 0) FROM mod_endorsements e JOIN users u ON u.id = e.user_id WHERE e.mod_id = m.id AND u.untrusted = 0) AS endorse_points
@@ -718,7 +720,10 @@ async function modsList(req, env) {
       WHERE u.untrusted = 0 AND b.status = 'testing' AND m.status = 'listed'`),
     env.LAB_DB.prepare(`SELECT c.mod_id, c.build_id, b.name AS build_name FROM mod_claims c JOIN builds b ON b.id = c.build_id
       WHERE b.status = 'testing'`),
+    env.LAB_DB.prepare('SELECT mod_id, category FROM mod_also'),
   ]);
+  const alsoBy = {};
+  for (const a of also.results || []) (alsoBy[a.mod_id] ||= []).push(a.category);
   const byMod = {};
   for (const w of works.results || []) (byMod[w.mod_id] ||= []).push({ build: w.build_id, name: w.build_name, yes: w.yes, n: w.n });
   for (const c of claims.results || []) {
@@ -728,7 +733,7 @@ async function modsList(req, env) {
   }
   return json({
     mods: (mods.results || []).map((m) => ({
-      id: m.id, name: m.name, repo: m.repo, category: m.category, licence: m.licence, status: m.status,
+      id: m.id, name: m.name, repo: m.repo, category: m.category, also: (alsoBy[m.id] || []).filter((k) => k !== m.category), licence: m.licence, status: m.status,
       createdAt: m.created_at, listedAt: m.listed_at, likes: m.likes, endorsePoints: m.endorse_points, works: byMod[m.id] || [],
     })),
     endorsementsNeeded: ENDORSEMENTS_NEEDED,
@@ -1337,8 +1342,19 @@ async function adminAction(req, env) {
     const name = b.name ? String(b.name).trim().slice(0, 40) : mod.name;
     await env.LAB_DB.prepare('UPDATE mods SET status = ?, category = ?, name = ?, listed_at = CASE WHEN ? = \'listed\' THEN COALESCE(listed_at, ?) ELSE listed_at END WHERE id = ?')
       .bind(status, category, name, status, now, mod.id).run();
+    // also: extra categories, replacing the old ones ([] clears them). Left out keeps them.
+    let also;
+    if (Array.isArray(b.also)) {
+      also = [...new Set(b.also.map(String))].filter((k) => k !== category);
+      const bad = also.filter((k) => !MOD_CATEGORY_KEYS.includes(k));
+      if (bad.length) return fail(400, `also must be from ${MOD_CATEGORY_KEYS.join(', ')}`);
+      await env.LAB_DB.batch([
+        env.LAB_DB.prepare('DELETE FROM mod_also WHERE mod_id = ?').bind(mod.id),
+        ...also.map((k) => env.LAB_DB.prepare('INSERT INTO mod_also (mod_id, category) VALUES (?, ?)').bind(mod.id, k)),
+      ]);
+    }
     const by = mod.nominated_by ? await env.LAB_DB.prepare('SELECT id, name FROM users WHERE id = ?').bind(mod.nominated_by).first() : null;
-    return json({ ok: true, id: mod.id, status, category, nominatedBy: by ? { id: by.id, name: by.name } : null });
+    return json({ ok: true, id: mod.id, status, category, also, nominatedBy: by ? { id: by.id, name: by.name } : null });
   }
   if (b.action === 'untrust' || b.action === 'trust') {
     await env.LAB_DB.prepare('UPDATE users SET untrusted = ?, updated_at = ? WHERE id = ?').bind(b.action === 'untrust' ? 1 : 0, now, String(b.user)).run();

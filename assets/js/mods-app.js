@@ -2,7 +2,7 @@
 // 2 hours); what testers do (listing, likes, "worked on" answers, endorsements) comes live from the Lab API, which
 // wins where the two differ. Signed-in testers can like a mod, say whether it worked on a build open in the Lab,
 // and, as Trusted Testers, endorse or flag. Repo text is untrusted, so everything is escaped.
-import { MOD_CATEGORIES, MOD_FLAG_REASONS, modCategory, modVerdict } from './mods-shared.js';
+import { MOD_CATEGORIES, MOD_FLAG_REASONS, modCategory, modCats, modVerdict } from './mods-shared.js';
 import { MOD_ICON, catIcon, modShown, byTrending, compact, modBlurb, modVerdicts, boardRank } from './mods-shelf.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -58,7 +58,7 @@ function catalogue() {
   const file = state.file || { mods: [], waiting: [] };
   const fromFile = Object.fromEntries([...(file.mods || []), ...(file.waiting || [])].map((m) => [m.id, m]));
   if (!state.liveOk) return { listed: (file.mods || []).filter(modShown), waiting: file.waiting || [], need: 5 };
-  const join = (l) => ({ ...(fromFile[l.id] || {}), id: l.id, name: l.name, repo: fromFile[l.id]?.repo || l.repo, category: l.category, likes: l.likes, works: l.works, endorsePoints: l.endorsePoints,
+  const join = (l) => ({ ...(fromFile[l.id] || {}), id: l.id, name: l.name, repo: fromFile[l.id]?.repo || l.repo, category: l.category, also: l.also || [], likes: l.likes, works: l.works, endorsePoints: l.endorsePoints,
     listedAt: l.listedAt ? new Date(l.listedAt).toISOString() : null, createdAt: new Date(l.createdAt).toISOString(), fresh: !fromFile[l.id]?.gh });
   const listed = state.live.mods.filter((m) => m.status === 'listed').map(join).filter(modShown);
   const waiting = state.live.mods.filter((m) => m.status === 'nominated').map(join);
@@ -86,7 +86,7 @@ function card(m) {
   const g = m.gh || {};
   const chips = [g.licence, g.language].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('');
   return `<article class="mod-card tone-${c.tone}${m.stale ? ' is-stale' : ''}" id="${esc(m.id)}">
-    <header class="mod-card-head">${catIcon(m.category)}<div><h3 class="mod-name">${esc(m.name)}</h3><span class="mod-cat">${esc(c.label)}${chips ? ` <span class="mod-tags">${chips}</span>` : ''}</span></div>
+    <header class="mod-card-head">${catIcon(m.category)}<div><h3 class="mod-name">${esc(m.name)}</h3><span class="mod-cat">${esc(modCats(m).map((k) => modCategory(k).label).join(' + '))}${chips ? ` <span class="mod-tags">${chips}</span>` : ''}</span></div>
       ${level() >= 2 ? `<button class="icon-btn" type="button" data-flag="${esc(m.id)}" title="Flag for staff" aria-label="Flag ${esc(m.name)} for staff">${svg(FLAG)}</button>` : ''}</header>
     <p class="mod-blurb">${esc(m.fresh ? 'Just listed. Its details from GitHub arrive within 2 hours.' : (g.lead || modBlurb(m) || 'No description on GitHub.'))}</p>
     <div class="mod-meta">
@@ -126,13 +126,13 @@ function render() {
     .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
   renderPick(listed);
 
-  const counts = Object.fromEntries(MOD_CATEGORIES.map((c) => [c.key, listed.filter((m) => m.category === c.key).length]));
+  const counts = Object.fromEntries(MOD_CATEGORIES.map((c) => [c.key, listed.filter((m) => modCats(m).includes(c.key)).length]));
   $('#cats').innerHTML = `<button type="button" class="cat-chip${state.cat ? '' : ' is-on'}" data-cat="" aria-pressed="${!state.cat}">All <b>${listed.length}</b></button>`
     + MOD_CATEGORIES.map((c) => `<button type="button" class="cat-chip tone-${c.tone}${state.cat === c.key ? ' is-on' : ''}" data-cat="${c.key}" aria-pressed="${state.cat === c.key}" title="${esc(c.blurb)}">${catIcon(c.key, 'mod-ic sm')}${esc(c.label)} <b>${counts[c.key]}</b></button>`).join('');
 
   const q = state.q.trim().toLowerCase();
   const list = listed
-    .filter((m) => !state.cat || m.category === state.cat)
+    .filter((m) => !state.cat || modCats(m).includes(state.cat))
     .filter((m) => !q || [m.name, m.repo, m.gh?.description, m.gh?.lead, ...(m.gh?.topics || [])].some((s) => String(s || '').toLowerCase().includes(q)))
     .filter((m) => !state.on || (m.works || []).some((w) => w.build === state.on && modVerdict(w.yes, w.n)?.kind === 'works'))
     .sort(SORTS[state.sort] || byTrending);
