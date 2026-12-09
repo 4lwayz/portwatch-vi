@@ -7,7 +7,7 @@
 //      smaller than nginx compresses on the fly, and made once per content instead of once per request.
 //   3. JPEG and PNG images of 30 KB or more get .avif and/or .webp copies (photo.jpg.avif, photo.jpg.webp).
 //      nginx sends the smallest one the browser's Accept header allows, under the same address.
-// Copies are kept in a cache folder by content hash (FINISH_CACHE, default /srv/portwatch/cache), so each is
+// Copies are kept in a cache folder by content and settings (FINISH_CACHE, default /srv/portwatch/cache), so each is
 // made once per content, and one that came out no smaller is remembered and not tried again.
 //
 // Usage: node server/finish-release.mjs <new build folder> [<live build folder>]
@@ -42,24 +42,37 @@ function* walk(dir) {
 
 // What each kind of file gets: [suffix, make(sourcePath, body) -> Buffer | null]
 const textCopies = [
-  ['.gz', (_, body) => zlib.gzipSync(body, { level: 9 })],
+  ['.gz', (_, body) => zlib.gzipSync(body, { level: 9 }), 'gzip-9'],
   ['.br', (_, body) => zlib.brotliCompressSync(body, { params: {
     [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
     [zlib.constants.BROTLI_PARAM_SIZE_HINT]: body.length,
-  } })],
+  } }), 'brotli-11'],
 ];
 function encode(cmd, args, dst) {
   try { execFileSync(cmd, args, { stdio: 'ignore', timeout: 120_000 }); return fs.readFileSync(dst); } catch { return null; } finally { fs.rmSync(dst, { force: true }); }
 }
-const imageCopies = (file) => {
+const imageCopies = (file, size) => {
   const photo = /\.jpe?g$/i.test(file);
+  // A PNG of 200 KB or more is a picture rather than a logo (cgbj.png: a 768 px avatar at 1.2 MB, shown small).
+  const bigPng = !photo && size >= 200 * 1024;
   const list = [];
   // Photos: AVIF quality 42 looked the same as the JPEG on the Miami hero at about half the bytes.
-  if (photo && tools.avifenc) list.push(['.avif', (src) => encode('avifenc', ['-q', '42', '-s', '6', '-j', '1', '--ignore-exif', '--ignore-xmp', src, `${src}.tmp.avif`], `${src}.tmp.avif`)]);
-  // WebP for browsers without AVIF; PNGs (logos, icons) only losslessly, so edges stay sharp.
-  if (tools.cwebp) list.push(['.webp', (src) => encode('cwebp', ['-quiet', '-metadata', 'none', ...(photo ? ['-q', '65', '-m', '6'] : ['-lossless', '-z', '9']), src, '-o', `${src}.tmp.webp`], `${src}.tmp.webp`)]);
+  const avifQ = photo ? '42' : '60';
+  if ((photo || bigPng) && tools.avifenc) list.push(['.avif', (src) => encode('avifenc', ['-q', avifQ, '-s', '6', '-j', '1', '--ignore-exif', '--ignore-xmp', src, `${src}.tmp.avif`], `${src}.tmp.avif`), `avif-q${avifQ}`]);
+  // WebP for browsers without AVIF; smaller PNGs (logos, icons) only losslessly, so their edges stay sharp.
+  const webp = photo ? ['-q', '65', '-m', '6'] : bigPng ? ['-q', '80', '-m', '6', '-alpha_q', '90'] : ['-lossless', '-z', '9'];
+  if (tools.cwebp) list.push(['.webp', (src) => encode('cwebp', ['-quiet', '-metadata', 'none', ...webp, src, '-o', `${src}.tmp.webp`], `${src}.tmp.webp`), `webp${webp.join('')}`]);
   return list;
 };
+
+// tracker.json's `ignored` list (about 1,000 repositories the scout has looked at and passed over) is 44% of the
+// file and only the scout reads it, from the repo (scripts/lib/pipeline.mjs). Visitors don't need it.
+const trackerFile = path.join(out, 'data', 'tracker.json');
+if (fs.existsSync(trackerFile)) {
+  const data = JSON.parse(fs.readFileSync(trackerFile, 'utf8'));
+  delete data.ignored;
+  fs.writeFileSync(trackerFile, JSON.stringify(data));
+}
 
 const count = { files: 0, kept: 0, made: 0, reused: 0, skipped: 0 };
 for (const file of walk(out)) {
@@ -76,13 +89,15 @@ for (const file of walk(out)) {
 
   let copies = [];
   if (TEXT.test(file) && body.length >= MIN_TEXT) copies = textCopies;
-  else if (IMAGE.test(file) && body.length >= MIN_IMAGE) copies = imageCopies(file);
+  else if (IMAGE.test(file) && body.length >= MIN_IMAGE) copies = imageCopies(file, body.length);
   const mtime = (oldStat || fs.statSync(file)).mtime;
 
   if (!copies.length) continue;
-  const key = createHash('sha256').update(body).digest('hex').slice(0, 32);
-  for (const [suffix, make] of copies) {
+  const hash = createHash('sha256').update(body).digest('hex');
+  for (const [suffix, make, settings] of copies) {
     const dst = file + suffix;
+    // Keyed by content and settings, so changing a setting makes the copies again.
+    const key = createHash('sha256').update(`${hash} ${settings}`).digest('hex').slice(0, 32);
     const cached = path.join(CACHE, key + suffix);
     if (fs.existsSync(`${cached}.none`)) { count.skipped++; touch(`${cached}.none`); continue; }
     if (fs.existsSync(cached)) {
