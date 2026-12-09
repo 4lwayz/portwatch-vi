@@ -816,7 +816,12 @@ function safeImageUrl(raw) {
     return u.toString().slice(0, 500);
   } catch { return null; }
 }
-// Offsite release links must stay strictly inside the mod's own approved repository URL.
+function imageUrlError(raw, label) {
+  if (/^https?:\/\/(?:www\.|m\.)?imgur\.com\//i.test(String(raw || '').trim())) {
+    return `${label} looks like an Imgur page link (imgur.com/a/...). Right-click the image on Imgur → "Copy image address" so it starts with https://i.imgur.com/...`;
+  }
+  return `${label} must be a direct image link on GitHub, Codeberg, GitLab, or i.imgur.com.`;
+}
 function safeReleaseUrl(raw, repoUrl) {
   const s = String(raw || '').trim();
   if (!s || !repoUrl) return null;
@@ -1050,9 +1055,9 @@ async function modSubmit(req, env, user) {
   const body = String(b.body || '').trim().slice(0, 8000);
   const licence = String(b.licence || '').trim().slice(0, 40) || null;
   const iconUrl = b.iconUrl ? safeImageUrl(b.iconUrl) : null;
-  if (b.iconUrl && !iconUrl) return fail(400, 'Icon URL must be hosted on GitHub (raw/user-attachments), Codeberg, GitLab, or i.imgur.com.');
+  if (b.iconUrl && !iconUrl) return fail(400, imageUrlError(b.iconUrl, 'Icon URL'));
   const bannerUrl = b.bannerUrl ? safeImageUrl(b.bannerUrl) : null;
-  if (b.bannerUrl && !bannerUrl) return fail(400, 'Banner URL must be hosted on GitHub (raw/user-attachments), Codeberg, GitLab, or i.imgur.com.');
+  if (b.bannerUrl && !bannerUrl) return fail(400, imageUrlError(b.bannerUrl, 'Banner URL'));
   const rawGal = Array.isArray(b.gallery) ? b.gallery : String(b.gallery || '').split(/\r?\n/);
   const gallery = [...new Set(rawGal.map((u) => safeImageUrl(u)).filter(Boolean))].slice(0, 8);
   const relUrl = b.releaseUrl ? safeReleaseUrl(b.releaseUrl, parsed.repoUrl) : null;
@@ -1112,9 +1117,9 @@ async function modEdit(req, env, user) {
     if (dupe) return fail(400, `That repository is already listed as "${dupe.id}".`);
   }
   const iconUrl = b.iconUrl !== undefined ? (b.iconUrl ? safeImageUrl(b.iconUrl) : null) : undefined;
-  if (b.iconUrl && !iconUrl) return fail(400, 'Icon URL must be hosted on GitHub (raw/user-attachments), Codeberg, GitLab, or i.imgur.com.');
+  if (b.iconUrl && !iconUrl) return fail(400, imageUrlError(b.iconUrl, 'Icon URL'));
   const bannerUrl = b.bannerUrl !== undefined ? (b.bannerUrl ? safeImageUrl(b.bannerUrl) : null) : undefined;
-  if (b.bannerUrl && !bannerUrl) return fail(400, 'Banner URL must be hosted on GitHub (raw/user-attachments), Codeberg, GitLab, or i.imgur.com.');
+  if (b.bannerUrl && !bannerUrl) return fail(400, imageUrlError(b.bannerUrl, 'Banner URL'));
   let galleryJson;
   if (b.gallery !== undefined) {
     const rawGal = Array.isArray(b.gallery) ? b.gallery : String(b.gallery || '').split(/\r?\n/);
