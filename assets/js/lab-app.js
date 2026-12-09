@@ -36,6 +36,7 @@ const ICON = {
   log: svg('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
   check: svg('<path d="M20 6 9 17l-5-5"/>'),
   cross: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+  chevron: svg('<path d="m6 9 6 6 6-6"/>'),
 };
 // The parts of a score a build still lacks (modeMissing): their mark, short name on the card and full name.
 const PART_ICON = Object.fromEntries(Object.entries(LAB_PART_MARKS).map(([k, d]) => [k, svg(d)]));
@@ -277,24 +278,42 @@ function renderBuilds() {
     const score = r?.lab
       ? `<div class="b-score" title="${esc(`Lab score ${r.lab.score}%${r.rt ? `, from RT ${r.rt} reports` : ''}`)}"><b>${r.lab.score}<small>%</small></b>${r.rt ? `<span class="rt-tag${r.rt === 'on' ? ' on' : ''}">RT ${r.rt}</span>` : ''}</div>`
       : '<div class="b-score none" title="No score yet: scores are worked out about every 15 minutes"><b>–</b></div>';
-    return `<article class="card bcard${short ? ' need' : ''}">
+    // Small by default (owner, 2026-12-09: "too much for my eyes, smaller cards with only the most important
+    // info, click expands"): name, systems, score, furthest step, then one row of icon chips (fps, testers,
+    // reports to go, a known issue) and the report button. A click anywhere else on the card opens the rest.
+    const toGo = short && next ? modeToGo(entry, next) : 0;
+    const note = labNotice(b.id);
+    const sum = [
+      g.fps != null ? `<span class="chip" title="${esc(`${g.fps} fps on ${ref}`)}">${ICON.gauge}<b>${g.fps}</b>&nbsp;fps</span>` : '',
+      `<span class="chip" title="${esc(`${r?.testers ?? b.testers ?? 0} testers`)}">${ICON.users}${r?.testers ?? b.testers ?? 0}</span>`,
+      toGo ? `<span class="chip need-chip" title="${esc(`${toGo} more ${toGo === 1 ? 'report' : 'reports'} with RT ${next} and it goes on the site's bar`)}">${toGo} to go</span>` : '',
+      note ? `<span class="chip warn" title="${esc(note.text)}">${ICON.crash}Issue</span>` : '',
+    ].join('');
+    return `<article class="card bcard${short ? ' need' : ''}" data-card="${esc(b.id)}">
       <div class="b-top">
         <div class="b-id">
-          <h3>${esc(b.name)}${b.repo ? ((l) => ` <a class="b-repo" href="${esc(l.url)}" target="_blank" rel="noopener nofollow" title="${esc(l.label)}" aria-label="${esc(b.name)} on ${esc(l.name)}">${l.icon}</a>`)(repoLink(b.repo)) : ''}${runsTags(b.id)}</h3>
+          <h3>${esc(b.name)}${b.repo ? ((l) => ` <a class="b-repo" href="${esc(l.url)}" target="_blank" rel="noopener nofollow" title="${esc(l.label)}" aria-label="${esc(b.name)} on ${esc(l.name)}">${l.icon}</a>`)(repoLink(b.repo)) : ''}</h3>
+          <div class="b-tags">${runsTags(b.id)}</div>
           ${ladder}
         </div>
         ${score}
       </div>
-      ${b.source ? `<p class="b-source" title="${esc(b.source)}">${ICON.file}<span>${esc(b.source)}</span></p>` : ''}
-      ${labNotice(b.id) ? `<p class="lab-notice" role="note" title="${esc(labNotice(b.id).text)}">${esc(labNotice(b.id).text)}</p>` : ''}
-      ${needMeter}
-      ${r?.lab?.playable ? `<div class="tracks">${LAB_TRACKS.map(track).join('')}</div>` : ''}
-      <div class="b-foot">
-        <div class="chips">${chips}</div>
-        <div class="b-actions">
-          <a class="btn primary" href="#report/${esc(b.id)}">Report a test <span class="earn${short ? ' hot' : ''}" title="${esc(ptsTip)}">+${shown}</span></a>
-          <a class="btn" href="#stats/${esc(b.id)}">${ICON.chart}Stats</a>
-          <a class="btn fps-pill" href="../fps/#build=${encodeURIComponent(b.id)}${r?.rt === 'on' || r?.rt === 'off' ? `&amp;rt=${r.rt}` : ''}" title="Estimate fps: how this build runs on your PC, from testers with PCs like yours" aria-label="Estimate fps for ${esc(b.name)}">${ICON.gauge}<span class="b-lbl">Estimate fps</span></a>
+      <div class="b-sum">
+        <div class="chips">${sum}</div>
+        <a class="btn primary" href="#report/${esc(b.id)}">Report <span class="earn${short ? ' hot' : ''}" title="${esc(ptsTip)}">+${shown}</span></a>
+        <button class="btn icon b-toggle" type="button" aria-expanded="false" aria-controls="more-${esc(b.id)}" title="More about ${esc(b.name)}" aria-label="More about ${esc(b.name)}">${ICON.chevron}</button>
+      </div>
+      <div class="b-more" id="more-${esc(b.id)}" hidden>
+        ${b.source ? `<p class="b-source">${ICON.file}<span>${esc(b.source)}</span></p>` : ''}
+        ${note ? `<p class="lab-notice" role="note">${esc(note.text)}</p>` : ''}
+        ${needMeter}
+        ${r?.lab?.playable ? `<div class="tracks">${LAB_TRACKS.map(track).join('')}</div>` : ''}
+        <div class="b-foot">
+          <div class="chips">${chips}</div>
+          <div class="b-actions">
+            <a class="btn" href="#stats/${esc(b.id)}">${ICON.chart}Stats</a>
+            <a class="btn fps-pill" href="../fps/#build=${encodeURIComponent(b.id)}${r?.rt === 'on' || r?.rt === 'off' ? `&amp;rt=${r.rt}` : ''}" title="How this build runs on your PC, from testers with PCs like yours">${ICON.gauge}Estimate fps</a>
+          </div>
         </div>
       </div>
     </article>`;
@@ -342,6 +361,13 @@ function renderBuilds() {
     try { localStorage.setItem('lab-builds-tab', key); } catch { /* private mode */ }
     $$('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === key)));
     $$('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== key; });
+  }));
+  // Open and close a card: its chevron, or a click anywhere on it that isn't a link or another button.
+  $$('[data-card]').forEach((el) => el.addEventListener('click', (e) => {
+    if (e.target.closest('a, button:not(.b-toggle), input, select, textarea') || getSelection().toString()) return;
+    const more = el.querySelector('.b-more'), btn = el.querySelector('.b-toggle');
+    const open = more.hidden;
+    more.hidden = !open; btn.setAttribute('aria-expanded', String(open)); el.classList.toggle('is-open', open);
   }));
   // The Nominate page's "how it opens" strip: a bar of the same squares, part filled.
   $('#flow-bar').innerHTML = Array.from({ length: need }, (_, i) => `<i${i < Math.ceil(need / 2) ? ' class="on"' : ''}></i>`).join('');

@@ -476,24 +476,38 @@ fieldset:disabled .step { opacity: .55; }
 .build-tab[aria-selected="true"] .build-tab-n { background: rgba(255, 255, 255, .22); }
 .build-pane[hidden] { display: none; }
 
-/* Build cards as a grid (owner, 2026-12-09: "some kind of cards layout"): two compact cards a row on wide screens,
-   one on phones. Equal heights per row, actions pinned to the bottom, long notes clamped (full text in the tooltip). */
-.build-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); align-items: stretch; }
-.build-grid .bcard { display: flex; flex-direction: column; margin: 0; padding: 16px; min-width: 0; }
-.build-grid .b-top { gap: 10px; }
+/* Build cards as small cards in a grid (owner, 2026-12-09: "too much for my eyes, smaller cards with only the most
+   important info, click expands"): three a row on wide screens, one on phones. Name, systems, score, furthest step,
+   one row of icon chips and the report button; the rest opens on a click, across the whole row (dense flow lets the
+   next card fill the gap it leaves, so the neighbours keep their size). */
+.build-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); grid-auto-flow: row dense; align-items: stretch; }
+.build-grid .bcard { display: flex; flex-direction: column; margin: 0; padding: 14px 14px 12px; min-width: 0; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.build-grid .bcard:hover { border-color: var(--accent-ring); }
+.build-grid .bcard.is-open { grid-column: 1 / -1; cursor: default; border-color: var(--accent-ring); }
+.build-grid .b-top { gap: 8px; }
 .build-grid .b-id { min-width: 0; }
-.build-grid .b-id h3 { font-size: 17px; }
-.build-grid .b-score b { font-size: 28px; }
-.build-grid .b-score b small { font-size: 15px; }
-.build-grid .b-source, .build-grid .lab-notice { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.build-grid .lab-notice { font-size: 12.5px; padding-top: 7px; padding-bottom: 7px; }
-.build-grid .tracks { gap: 6px; margin-top: 12px; }
-.build-grid .trk { grid-template-columns: 112px minmax(40px, 1fr) auto; gap: 8px; font-size: 12.5px; }
-.build-grid .need-meter { font-size: 12.5px; }
-.build-grid .b-foot { margin-top: auto; padding-top: 12px; gap: 8px 10px; }
-.build-grid .b-foot { border-top: 0; box-shadow: inset 0 1px 0 var(--line); }
-.build-grid .bcard > :nth-last-child(2) { margin-bottom: 14px; }
-.build-grid .b-actions { gap: 6px; }
-.build-grid .b-actions .btn { padding: 7px 11px; font-size: 13px; }
-.build-grid .fps-pill .b-lbl { display: none; }
+.build-grid .b-id h3 { font-size: 16px; }
+.b-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.b-tags .plat-tag, .b-tags .gpu-tag { font-size: 11px; padding: 1px 7px; }
+.b-tags .plat-tag { padding-left: 5px; }
+.build-grid .ladder { margin-top: 6px; font-size: 12.5px; }
+.build-grid .b-score b { font-size: 24px; }
+.build-grid .b-score b small { font-size: 13px; }
+.b-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; margin-top: auto; padding-top: 10px; }
+.b-sum .chips { flex: 1 0 100%; min-width: 0; gap: 4px; }
+.b-sum .chip { padding: 2px 7px; font-size: 12px; }
+.b-sum .need-chip { color: var(--need-ink); border-color: color-mix(in srgb, #2f8cff 45%, var(--line)); }
+.b-sum .btn { flex: none; padding: 6px 10px; font-size: 13px; }
+.b-sum .btn.primary { flex: 1; justify-content: center; }
+.b-toggle { padding: 6px; }
+.b-toggle .ic { transition: transform .2s; }
+.bcard.is-open .b-toggle .ic { transform: rotate(180deg); }
+.b-more[hidden] { display: none; }
+.b-more { margin-top: 4px; cursor: default; }
+.build-grid .b-id .ladder .muted { flex-basis: 100%; }
 @media (max-width: 560px) { .build-tabs { display: flex; } .build-tab { flex: 1; justify-content: center; gap: 5px; padding: 8px 8px; font-size: 13px; } .build-tab-n { min-width: 0; padding: 1px 5px; } }
+@media (prefers-reduced-motion: reduce) { .b-toggle .ic { transition: none; } }
+.build-grid .trk { grid-template-columns: 120px minmax(30px, 1fr) auto; gap: 8px; font-size: 12.5px; }
+.build-grid .b-foot { gap: 8px; }
+.build-grid .b-actions .btn { padding: 6px 10px; font-size: 13px; }
+.bcard.is-open .b-sum .chips { flex-basis: auto; } .bcard.is-open .b-sum .btn.primary { flex: none; padding-inline: 18px; }
