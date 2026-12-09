@@ -379,7 +379,7 @@ async function builds(req, env) {
       (SELECT COUNT(*) FROM endorsements e WHERE e.build_id = b.id) AS endorsements,
       (SELECT COALESCE(SUM(CASE WHEN u.level >= 3 THEN 2 ELSE 1 END), 0) FROM endorsements e JOIN users u ON u.id = e.user_id WHERE e.build_id = b.id AND u.untrusted = 0) AS endorse_points,
       (SELECT COUNT(DISTINCT r.user_id) FROM reports r WHERE r.build_id = b.id) AS testers
-    FROM builds b WHERE b.status IN ('nominated', 'testing', 'held') ORDER BY b.status = 'testing' DESC, b.created_at DESC LIMIT 200`).all();
+    FROM builds b WHERE b.status IN ('nominated', 'testing', 'held', 'retired') ORDER BY b.status = 'testing' DESC, b.created_at DESC LIMIT 200`).all();
   return json({ builds: rows.results || [], endorsementsNeeded: ENDORSEMENTS_NEEDED }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 
