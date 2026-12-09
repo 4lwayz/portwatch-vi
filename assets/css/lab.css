@@ -475,3 +475,25 @@ fieldset:disabled .step { opacity: .55; }
 .build-tab-n { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--accent-tint); font-size: 12px; text-align: center; }
 .build-tab[aria-selected="true"] .build-tab-n { background: rgba(255, 255, 255, .22); }
 .build-pane[hidden] { display: none; }
+
+/* Build cards as a grid (owner, 2026-12-09: "some kind of cards layout"): two compact cards a row on wide screens,
+   one on phones. Equal heights per row, actions pinned to the bottom, long notes clamped (full text in the tooltip). */
+.build-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); align-items: stretch; }
+.build-grid .bcard { display: flex; flex-direction: column; margin: 0; padding: 16px; min-width: 0; }
+.build-grid .b-top { gap: 10px; }
+.build-grid .b-id { min-width: 0; }
+.build-grid .b-id h3 { font-size: 17px; }
+.build-grid .b-score b { font-size: 28px; }
+.build-grid .b-score b small { font-size: 15px; }
+.build-grid .b-source, .build-grid .lab-notice { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.build-grid .lab-notice { font-size: 12.5px; padding-top: 7px; padding-bottom: 7px; }
+.build-grid .tracks { gap: 6px; margin-top: 12px; }
+.build-grid .trk { grid-template-columns: 112px minmax(40px, 1fr) auto; gap: 8px; font-size: 12.5px; }
+.build-grid .need-meter { font-size: 12.5px; }
+.build-grid .b-foot { margin-top: auto; padding-top: 12px; gap: 8px 10px; }
+.build-grid .b-foot { border-top: 0; box-shadow: inset 0 1px 0 var(--line); }
+.build-grid .bcard > :nth-last-child(2) { margin-bottom: 14px; }
+.build-grid .b-actions { gap: 6px; }
+.build-grid .b-actions .btn { padding: 7px 11px; font-size: 13px; }
+.build-grid .fps-pill .b-lbl { display: none; }
+@media (max-width: 560px) { .build-tabs { display: flex; } .build-tab { flex: 1; justify-content: center; gap: 5px; padding: 8px 8px; font-size: 13px; } .build-tab-n { min-width: 0; padding: 1px 5px; } }

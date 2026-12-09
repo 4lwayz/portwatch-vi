@@ -285,8 +285,8 @@ function renderBuilds() {
         </div>
         ${score}
       </div>
-      ${b.source ? `<p class="b-source">${ICON.file}<span>${esc(b.source)}</span></p>` : ''}
-      ${labNotice(b.id) ? `<p class="lab-notice" role="note">${esc(labNotice(b.id).text)}</p>` : ''}
+      ${b.source ? `<p class="b-source" title="${esc(b.source)}">${ICON.file}<span>${esc(b.source)}</span></p>` : ''}
+      ${labNotice(b.id) ? `<p class="lab-notice" role="note" title="${esc(labNotice(b.id).text)}">${esc(labNotice(b.id).text)}</p>` : ''}
       ${needMeter}
       ${r?.lab?.playable ? `<div class="tracks">${LAB_TRACKS.map(track).join('')}</div>` : ''}
       <div class="b-foot">
@@ -294,7 +294,7 @@ function renderBuilds() {
         <div class="b-actions">
           <a class="btn primary" href="#report/${esc(b.id)}">Report a test <span class="earn${short ? ' hot' : ''}" title="${esc(ptsTip)}">+${shown}</span></a>
           <a class="btn" href="#stats/${esc(b.id)}">${ICON.chart}Stats</a>
-          <a class="btn fps-pill" href="../fps/#build=${encodeURIComponent(b.id)}${r?.rt === 'on' || r?.rt === 'off' ? `&amp;rt=${r.rt}` : ''}" title="How this build runs on your PC, from testers with PCs like yours">${ICON.gauge}Estimate fps</a>
+          <a class="btn fps-pill" href="../fps/#build=${encodeURIComponent(b.id)}${r?.rt === 'on' || r?.rt === 'off' ? `&amp;rt=${r.rt}` : ''}" title="Estimate fps: how this build runs on your PC, from testers with PCs like yours" aria-label="Estimate fps for ${esc(b.name)}">${ICON.gauge}<span class="b-lbl">Estimate fps</span></a>
         </div>
       </div>
     </article>`;
@@ -334,7 +334,7 @@ function renderBuilds() {
   let tab = (() => { try { return localStorage.getItem('lab-builds-tab'); } catch { return null; } })();
   if (!tabs.some((t) => t.key === tab)) tab = 'needs';
   const body = (t) => (!t.list.length ? `<p class="muted">${esc(t.empty)}</p>`
-    : t.key === 'nominated' ? `<div class="nom-grid">${t.list.map(waitCard).join('')}</div>` : t.list.map(card).join(''));
+    : t.key === 'nominated' ? `<div class="nom-grid">${t.list.map(waitCard).join('')}</div>` : `<div class="build-grid">${t.list.map(card).join('')}</div>`);
   $('#builds-list').innerHTML = `<div class="build-tabs" role="tablist" aria-label="Builds">${tabs.map((t) => `<button type="button" role="tab" class="build-tab" data-tab="${t.key}" aria-selected="${t.key === tab}" title="${esc(t.tip)}">${esc(t.label)}<span class="build-tab-n">${t.list.length}</span></button>`).join('')}</div>`
     + tabs.map((t) => `<div class="build-pane" data-pane="${t.key}" role="tabpanel"${t.key === tab ? '' : ' hidden'}>${body(t)}</div>`).join('');
   $$('[data-tab]').forEach((btn) => btn.addEventListener('click', () => {
