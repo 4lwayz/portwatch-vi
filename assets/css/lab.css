@@ -511,3 +511,10 @@ fieldset:disabled .step { opacity: .55; }
 .build-grid .b-foot { gap: 8px; }
 .build-grid .b-actions .btn { padding: 6px 10px; font-size: 13px; }
 .bcard.is-open .b-sum .chips { flex-basis: auto; } .bcard.is-open .b-sum .btn.primary { flex: none; padding-inline: 18px; }
+
+/* Builds you've reported on (owner, 2026-12-09): greyer and quieter, back to full colour on hover or when open. */
+.build-grid .bcard.is-tested { background: var(--soft); border-color: var(--line); box-shadow: none; }
+.build-grid .bcard.is-tested > :not(.b-more) { filter: grayscale(.85); opacity: .62; transition: filter .15s, opacity .15s; }
+.build-grid .bcard.is-tested:hover > *, .build-grid .bcard.is-tested.is-open > * { filter: none; opacity: 1; }
+.b-sum .done-chip { color: var(--ink); }
+.b-sum .done-chip .ic { color: var(--ink); }

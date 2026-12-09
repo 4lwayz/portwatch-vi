@@ -202,6 +202,9 @@ function renderBuilds() {
   // number with its RT mode, the furthest step as a 5-step ladder, the testers still needed as a meter, the three
   // tracks as bars, and the counts as icon chips. The exact wording of each is in its tooltip.
   const ref = state.community?.reference || 'a reference PC';
+  // The builds the signed-in tester has reported on (owner, 2026-12-09): greyed out, with a "Tested" chip, so the
+  // ones they haven't tried stand out. An older API answer has only the 50 latest reports.
+  const tested = new Set(state.me?.signedIn ? (state.me.tested || (state.me.reports || []).map((x) => x.build_id)) : []);
   const card = (b) => {
     const entry = c[b.id];
     // The scoring run also lists builds that have no reports yet, with only testers: 0, reports: 0 (no
@@ -282,14 +285,16 @@ function renderBuilds() {
     // info, click expands"): name, systems, score, furthest step, then one row of icon chips (fps, testers,
     // reports to go, a known issue) and the report button. A click anywhere else on the card opens the rest.
     const toGo = short && next ? modeToGo(entry, next) : 0;
+    const done = tested.has(b.id);
     const note = labNotice(b.id);
     const sum = [
+      done ? `<span class="chip done-chip" title="You've reported on this build">${ICON.check}Tested</span>` : '',
       g.fps != null ? `<span class="chip" title="${esc(`${g.fps} fps on ${ref}`)}">${ICON.gauge}<b>${g.fps}</b>&nbsp;fps</span>` : '',
       `<span class="chip" title="${esc(`${r?.testers ?? b.testers ?? 0} testers`)}">${ICON.users}${r?.testers ?? b.testers ?? 0}</span>`,
       toGo ? `<span class="chip need-chip" title="${esc(`${toGo} more ${toGo === 1 ? 'report' : 'reports'} with RT ${next} and it goes on the site's bar`)}">${toGo} to go</span>` : '',
       note ? `<span class="chip warn" title="${esc(note.text)}">${ICON.crash}Issue</span>` : '',
     ].join('');
-    return `<article class="card bcard${short ? ' need' : ''}" data-card="${esc(b.id)}">
+    return `<article class="card bcard${short ? ' need' : ''}${done ? ' is-tested' : ''}" data-card="${esc(b.id)}">
       <div class="b-top">
         <div class="b-id">
           <h3>${esc(b.name)}${b.repo ? ((l) => ` <a class="b-repo" href="${esc(l.url)}" target="_blank" rel="noopener nofollow" title="${esc(l.label)}" aria-label="${esc(b.name)} on ${esc(l.name)}">${l.icon}</a>`)(repoLink(b.repo)) : ''}</h3>
