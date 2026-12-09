@@ -287,12 +287,12 @@ async function me(req, env) {
     env.LAB_DB.prepare('SELECT mod_id, comment FROM mod_devs WHERE user_id = ?').bind(user.id),
     // Every build they've reported on (reports above stops at 50), so the builds list can grey those out.
     env.LAB_DB.prepare('SELECT DISTINCT build_id FROM reports WHERE user_id = ?').bind(user.id),
-    // Mods owned or submitted by this user (including pending / needs changes), for the Creator Studio.
+    // Mods owned by this user in mod_devs (submitted or claimed — never legacy nominators).
     env.LAB_DB.prepare(`SELECT m.id, m.name, m.repo, m.category, m.licence, m.status, m.created_at, m.listed_at,
         mt.summary, mt.body, mt.repo_url, mt.forge, mt.icon_url, mt.banner_url, mt.gallery_json, mt.review_note, mt.updated_at
       FROM mods m LEFT JOIN mod_meta mt ON mt.mod_id = m.id
-      WHERE m.nominated_by = ? OR EXISTS (SELECT 1 FROM mod_devs d WHERE d.mod_id = m.id AND d.user_id = ?)
-      ORDER BY m.created_at DESC LIMIT 100`).bind(user.id, user.id),
+      WHERE EXISTS (SELECT 1 FROM mod_devs d WHERE d.mod_id = m.id AND d.user_id = ?)
+      ORDER BY m.created_at DESC LIMIT 100`).bind(user.id),
     env.LAB_DB.prepare('SELECT id, mod_id, status, token, note, created_at FROM mod_owner_claims WHERE user_id = ? ORDER BY created_at DESC LIMIT 50').bind(user.id),
   ]);
   const ids = (r) => (r.results || []).map((x) => x.mod_id);

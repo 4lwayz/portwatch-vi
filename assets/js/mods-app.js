@@ -237,7 +237,7 @@ function renderProject(listed) {
   const c = modCategory(m.category);
   const g = m.gh || {};
   const liked = mine().liked.includes(m.id);
-  const isOwner = mine().dev.some((d) => d.mod === m.id) || (mine().mine || []).some((x) => x.id === m.id);
+  const isOwner = mine().dev.some((d) => d.mod === m.id);
   const myPendingClaim = (mine().claims || []).find((cl) => cl.mod === m.id && cl.status === 'pending');
   const repoHref = m.repoUrl || `https://github.com/${m.repo}`;
   const releasesHref = m.releases?.[0]?.externalUrl || (m.forge === 'codeberg' || !m.forge || m.forge === 'github' ? `${repoHref}/releases` : repoHref);
