@@ -845,9 +845,8 @@ async function modEndorse(req, env, user, ctx, take) {
   return json({ ok: true, points: pts, needed: ENDORSEMENTS_NEEDED, status });
 }
 
-// Likes: any Tester (a saved PC), on listed mods. { mod, like: true | false }.
+// Likes: any signed-in Fluxer user (no saved PC required), on listed mods. { mod, like: true | false }.
 async function modLike(req, env, user) {
-  if (user.level < 1) return fail(403, 'Save your PC in the Lab first: likes come from testers.');
   const b = await req.json().catch(() => ({}));
   await ensureMods(env);
   const mod = await env.LAB_DB.prepare("SELECT id FROM mods WHERE id = ? AND status = 'listed'").bind(String(b.mod || '')).first();

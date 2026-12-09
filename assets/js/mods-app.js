@@ -104,6 +104,8 @@ document.addEventListener('error', (ev) => {
   if (ev.target?.classList?.contains('dev-img')) ev.target.remove();
   if (ev.target?.classList?.contains('mod-banner-img')) {
     ev.target.closest('.mod-banner')?.classList.remove('has-img');
+    ev.target.closest('.cat-pick')?.classList.remove('has-img');
+    ev.target.closest('.cat-pick-bg')?.remove();
     ev.target.closest('.md-banner')?.remove();
     ev.target.remove();
   }
@@ -283,7 +285,9 @@ function renderPick(listed) {
   if (!pick) { $('#pick').innerHTML = ''; return; }
   const c = modCategory(pick.category);
   const g = pick.gh || {};
-  $('#pick').innerHTML = `<a class="cat-pick tone-${c.tone}" href="#${esc(pick.id)}">
+  const hasImg = Boolean(g.image);
+  $('#pick').innerHTML = `<a class="cat-pick tone-${c.tone}${hasImg ? ' has-img' : ''}" href="#${esc(pick.id)}">
+    ${hasImg ? `<span class="cat-pick-bg" aria-hidden="true"><img class="mod-banner-img" src="${esc(g.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>` : ''}
     <span class="pick-badge">${svg(MOD_ICON.trend)}Pick of the day</span>
     <span class="cat-pick-body">${catIcon(pick.category, 'mod-ic big')}<span><b class="mod-name">${esc(pick.name)}</b><span class="mod-cat">${esc(c.label)}${g.licence ? ` | ${esc(g.licence)}` : ''}${g.language ? ` | ${esc(g.language)}` : ''}</span>
     <span class="mod-blurb">${esc(g.lead || modBlurb(pick))}</span></span></span>
@@ -469,7 +473,7 @@ function gate(need) {
   if (!state.me?.signedIn) { location.href = '../api/lab/login?next=/mods/'; return false; }
   if (state.me.banned != null) { flash('You\'re banned from the PortWatch Lab.', true); return false; }
   if (level() < need) {
-    flash(need >= 2 ? 'That needs the Trusted Tester level: test 3 builds in the Lab and earn 50 points.' : 'Save your PC in the Lab first (Lab → My PC): likes and answers come from testers.', true);
+    flash(need >= 2 ? 'That needs the Trusted Tester level: test 3 builds in the Lab and earn 50 points.' : 'Save your PC in the Lab first (Lab → My PC): port answers come from testers.', true);
     return false;
   }
   return true;
@@ -477,7 +481,7 @@ function gate(need) {
 
 // Like: changes at once on the page, then on the server; put back if the server says no.
 async function toggleLike(id) {
-  if (!gate(1)) return;
+  if (!gate(0)) return;
   const m = state.live.mods.find((x) => x.id === id);
   const liked = mine().liked.includes(id);
   state.me.mods.liked = liked ? mine().liked.filter((x) => x !== id) : [...mine().liked, id];
