@@ -32,6 +32,7 @@
   <section class="cat-hero">
     <div>
       <h1>Mods for the GTA VI PC builds</h1>
+      <p class="lede small muted">Open-source launchers, menus, multiplayer, hooks, graphics and fixes tested by the PortWatch Lab.</p>
     </div>
     <!-- Three numbers, drawn by mods-app.js. -->
     <div class="cat-stats" id="cat-stats"></div>
@@ -40,28 +41,55 @@
   <div id="flash" class="notice hidden" role="status"></div>
   <div id="pick"></div>
 
-  <!-- Filters: search, category, sort and "works on". Remembered in the address (#cat=…, #on=…). -->
-  <div class="cat-tools" role="search">
-    <label class="cat-search"><span class="sr-only">Search mods</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search mods" autocomplete="off">
-    </label>
-    <label class="cat-select"><span>Sort</span>
-      <select id="sort">
-        <option value="trending">Trending</option>
-        <option value="likes">Most liked</option>
-        <option value="stars">Most stars</option>
-        <option value="updated">Recently updated</option>
-        <option value="new">Newest</option>
-      </select>
-    </label>
-    <label class="cat-select"><span>Works on</span>
-      <select id="on"><option value="">Any port</option></select>
-    </label>
-  </div>
-  <div class="cat-chips" id="cats" role="group" aria-label="Categories"></div>
+  <!-- Top category pill bar (Modrinth-style). -->
+  <nav class="cat-tabs-wrap" aria-label="Mod categories">
+    <div class="cat-tabs" id="cats" role="tablist"></div>
+  </nav>
 
-  <div id="grid" class="cat-grid" aria-live="polite"><p class="muted">Loading the catalogue…</p></div>
+  <!-- Two-column browse workspace: collapsible filter sidebar + main search/toolbar/grid. -->
+  <div class="mods-layout">
+    <aside class="mods-sidebar" id="sidebar" aria-label="Filter mods"></aside>
+
+    <main class="mods-main">
+      <div class="mods-search-bar" role="search">
+        <label class="cat-search"><span class="sr-only">Search mods</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search mods, repos, topics…" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="mods-toolbar">
+        <div class="mods-toolbar-left">
+          <label class="cat-select"><span>Sort by:</span>
+            <select id="sort">
+              <option value="trending">Trending</option>
+              <option value="likes">Most liked</option>
+              <option value="stars">Most stars</option>
+              <option value="updated">Recently updated</option>
+              <option value="new">Newest</option>
+            </select>
+          </label>
+          <label class="cat-select"><span>View:</span>
+            <select id="per-page">
+              <option value="12">12</option>
+              <option value="20" selected>20</option>
+              <option value="100">All</option>
+            </select>
+          </label>
+          <button type="button" class="view-toggle" id="view-toggle" title="Switch between gallery and list view" aria-label="Switch between gallery and list view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </button>
+        </div>
+        <nav class="mods-pagination" id="pagination" aria-label="Pages"></nav>
+      </div>
+
+      <div class="mods-active-filters" id="active-filters" hidden></div>
+
+      <div id="grid" class="cat-grid" aria-live="polite"><p class="muted">Loading the catalogue…</p></div>
+
+      <nav class="mods-pagination mods-pagination-bottom" id="pagination-bottom" aria-label="Pages"></nav>
+    </main>
+  </div>
 
   <section id="waiting" class="cat-waiting" hidden>
     <h2>Waiting for endorsements</h2>
