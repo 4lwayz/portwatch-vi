@@ -772,7 +772,7 @@ const FORGE_HOSTS = [
 // Strict allowlist for offsite images: stops IP-loggers & attacker-controlled tracking servers.
 const ALLOWED_IMAGE_HOSTS = new Set([
   'raw.githubusercontent.com', 'user-images.githubusercontent.com', 'avatars.githubusercontent.com',
-  'codeberg.org', 'gitlab.com', 'i.imgur.com',
+  'codeberg.org', 'gitlab.com', 'i.imgur.com', 'portwatch-vi.xyz',
 ]);
 function parseForgeRepo(raw) {
   const s = String(raw || '').trim().replace(/\.git$|\/+$/g, '');
