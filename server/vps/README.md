@@ -22,9 +22,9 @@ estimator, mods, and the live counter. Cloudflare only answers DNS (the apex is 
   `/srv/lab/data/lab.db`. The update script copies new Lab code to `/srv/portwatch/lab-current`, and
   `portwatch-lab-restart.path` then restarts the service.
 - **portwatch-lab-backup.timer** snapshots the Lab database to `/srv/lab/backups` at 03:30 and 15:30 UTC and keeps 14.
-  **These backups live on the same server.** Copy them to the PC now and then, from PowerShell on the PC
-  (make the folder `%USERPROFILE%\.portwatch\lab-backups` first):
-  `scp -F "$env:USERPROFILE\.portwatch\vps\config" "pw:/srv/lab/backups/*" "$env:USERPROFILE\.portwatch\lab-backups\"`
+  The PC keeps its own copies: the Windows task **PortWatch Lab backups** runs `pull-lab-backups.ps1` daily at
+  17:45 and at logon. It copies new backups to `%USERPROFILE%\.portwatch\lab-backups`, checks that each one
+  unpacks, keeps 30 days, and logs to `pull.log` there.
 - **Settings for the Lab** are in `/etc/portwatch-lab.env` (root only). `portwatch-lab.env.example` lists them.
   The secrets never go in the repo. You set them with `set-lab-secrets.ps1` from the PC.
 - **System:** a 1 GB swap file, key-only SSH, and a ufw firewall that lets in only SSH, HTTP and HTTPS. There are
@@ -62,7 +62,7 @@ The access log is a 2% sample, plus every server error and every form post. Mult
 3. **DNS.** In the Cloudflare zone, point the apex A and AAAA records at the new server, with the proxy off.
 4. **HTTPS.** Run `certbot certonly --nginx -d portwatch-vi.xyz --deploy-hook 'systemctl reload nginx'`, then run
    `setup.sh` again.
-5. **Lab data.** Copy the newest backup to the server, then:
+5. **Lab data.** Copy the newest backup from `%USERPROFILE%\.portwatch\lab-backups` to the server, then:
 
        gunzip -c lab-<date>.db.gz > /srv/lab/data/lab.db && chown lab:lab /srv/lab/data/lab.db
 
