@@ -392,6 +392,14 @@ function renderSubmit() {
         <label>Public Git repository URL *<input name="repoUrl" required placeholder="https://github.com/you/your-mod (GitHub, Codeberg, or GitLab)"></label>
         <label>Short summary *<input name="summary" required maxlength="220" placeholder="One or two sentences explaining what your mod does."></label>
         <label>Full description<textarea name="body" rows="5" maxlength="8000" placeholder="Features, install steps, requirements, known issues…"></textarea></label>
+        <div class="studio-rule" style="margin-top:2px">
+          <b>Image size &amp; cropping tips:</b>
+          <ul style="margin:5px 0 0;padding-left:18px;display:grid;gap:3px">
+            <li><b>Banner:</b> <code>1280×720</code> (16:9) or <code>1600×600</code>. Cards crop to a wide strip (~2.8:1, centered) — keep logos/text <b>centered</b> and away from the <b>top-left &amp; top-right corners</b> (where category &amp; version pills sit).</li>
+            <li><b>Icon:</b> <code>256×256</code> (1:1 square) with ~10% edge padding (displayed with rounded corners).</li>
+            <li><b>Gallery:</b> <code>1280×720</code> or <code>1920×1080</code> (16:9, up to 8 images). Use direct links from GitHub, Codeberg, GitLab, or <code>i.imgur.com</code> (right-click on Imgur → <i>Copy image address</i>).</li>
+          </ul>
+        </div>
         <div class="studio-row">
           <label>Offsite banner / cover URL <em class="opt">optional · 1280×720 (16:9) recommended</em><input name="bannerUrl" type="url" placeholder="https://raw.githubusercontent.com/you/mod/main/banner.png"></label>
           <label>Offsite icon URL <em class="opt">optional · 256×256 (1:1)</em><input name="iconUrl" type="url" placeholder="https://raw.githubusercontent.com/you/mod/main/icon.png"></label>
@@ -455,6 +463,9 @@ function renderMyMods() {
         <label>Repository URL <em class="opt">changing this re-queues for review</em><input name="repoUrl" value="${esc(editing.repoUrl)}"></label>
         <label>Short summary<input name="summary" maxlength="220" value="${esc(editing.summary)}"></label>
         <label>Full description<textarea name="body" rows="5" maxlength="8000">${esc(editing.body)}</textarea></label>
+        <div class="studio-rule" style="margin-top:2px">
+          <b>Image size &amp; cropping tips:</b> Banner <code>1280×720</code> (16:9) or <code>1600×600</code> — keep text/logos <b>centered</b> and away from the <b>top corners</b> (category &amp; version badges sit there). Icon <code>256×256</code> (1:1). Gallery <code>1280×720+</code> (16:9). Use GitHub, Codeberg, GitLab, or <code>i.imgur.com</code> (right-click → <i>Copy image address</i>).
+        </div>
         <div class="studio-row">
           <label>Offsite banner URL <em class="opt">1280×720 (16:9) · GitHub / Codeberg / GitLab / i.imgur.com</em><input name="bannerUrl" type="url" value="${esc(editing.bannerUrl)}"></label>
           <label>Offsite icon URL <em class="opt">256×256 (1:1) · GitHub / Codeberg / GitLab / i.imgur.com</em><input name="iconUrl" type="url" value="${esc(editing.iconUrl)}"></label>
