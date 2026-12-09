@@ -465,3 +465,13 @@ fieldset:disabled .step { opacity: .55; }
 .kind-switch { display: inline-flex; gap: 2px; padding: 4px; margin-bottom: 18px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
 .kind-switch a { padding: 7px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--muted); text-decoration: none; }
 .kind-switch a[aria-selected="true"] { background: var(--bg); color: var(--ink); box-shadow: var(--shadow); }
+
+/* The builds list's sections (owner, 2026-12-09): Needs testers, Popular, Nominated as tabs with their counts. */
+.build-tabs { position: sticky; top: 8px; z-index: 5; display: inline-flex; gap: 4px; margin: 0 0 18px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); box-shadow: var(--shadow); max-width: 100%; overflow-x: auto; }
+.build-tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 0; border-radius: 999px; background: none; color: inherit; font: 600 14px var(--body); cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+.build-tab:hover { background: var(--accent-tint); }
+.build-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.build-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-ring); }
+.build-tab-n { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--accent-tint); font-size: 12px; text-align: center; }
+.build-tab[aria-selected="true"] .build-tab-n { background: rgba(255, 255, 255, .22); }
+.build-pane[hidden] { display: none; }

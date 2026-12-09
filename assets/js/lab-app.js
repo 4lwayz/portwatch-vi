@@ -182,11 +182,17 @@ function renderBuilds() {
   const flagButton = (b) => ((state.me?.flagged || []).includes(b.id)
     ? `<span class="btn icon flagged" title="You flagged this" aria-label="You flagged this">${ICON.flag}</span>`
     : `<button class="btn icon" type="button" data-flag="${esc(b.id)}" data-name="${esc(b.name)}" title="Flag this build" aria-label="Flag ${esc(b.name)}">${ICON.flag}</button>`);
-  const paid = new Map(state.builds.map((b) => [b.id, shownPoints(b.id)]));
-  const testing = state.builds.filter((b) => b.status === 'testing')
-    .sort((a, b) => paid.get(b.id) - paid.get(a.id) || scoreOf(b) - scoreOf(a) || isShort(b) - isShort(a)
-      || (isShort(a) ? modeToGo(c[a.id], '') - modeToGo(c[b.id], '') || modeTesters(c[b.id], '') - modeTesters(c[a.id], '') : 0)
-      || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0));
+  // Split in two (owner, 2026-12-09: "split into needs testers and popular, then sort by how promising it is"):
+  // builds still short of the site's bar, and builds on it. Both sorted by promise: the score so far (on a short
+  // build only the parts already measured count), then the furthest step reached, then the share of PCs it runs
+  // on, then most testers, newest first.
+  const stepOf = (b) => LADDER.indexOf(c[b.id]?.lab?.reached ?? '');
+  const promising = (a, b) => scoreOf(b) - scoreOf(a) || stepOf(b) - stepOf(a)
+    || (c[b.id]?.worksShare ?? 0) - (c[a.id]?.worksShare ?? 0)
+    || (b.testers || 0) - (a.testers || 0) || (b.created_at || 0) - (a.created_at || 0);
+  const open = state.builds.filter((b) => b.status === 'testing');
+  const needs = open.filter(isShort).sort(promising);
+  const popular = open.filter((b) => !isShort(b)).sort(promising);
   // Endorsement points, as the API counts them to open a build (an older cached answer has only the head count).
   const pointsOf = (b) => b.endorse_points ?? b.endorsements ?? 0;
   const waiting = state.builds.filter((b) => b.status === 'nominated')
@@ -260,7 +266,7 @@ function renderBuilds() {
         </div>`;
       }).join('')}</div>` : '';
     const pts = pointsFor(b.id);
-    const shown = paid.get(b.id);
+    const shown = shownPoints(b.id);
     const ptsTip = short && shown >= NEED_EARN ? needTip : `A report now earns ${pts.off} points with RT off and ${pts.on} with RT on, plus ${POINTS.screenshot} with a 4K screenshot. ${CURVE}`;
     const chips = r ? [
       `<span class="chip" title="${esc(`${r.testers} testers: ${modeTesters(entry, 'off')} with RT off, ${modeTesters(entry, 'on')} with RT on`)}">${ICON.users}${r.testers}</span>`,
@@ -318,8 +324,25 @@ function renderBuilds() {
   // (2026-12-01: "35 testers on the card, 25 in the stats").
   const scored = state.community?.updated ? Date.parse(state.community.updated) : null;
   $('#scored-at').innerHTML = scored ? `<span class="chip" title="${esc(`Cards are from the last scoring run (${new Date(scored).toLocaleString()}, ${state.community.totals?.reports ?? 0} reports). It runs about every 15 minutes; each build's Stats are live, so new reports show there first.`)}">${ICON.clock}${esc(ago(Date.now() - scored))}</span>` : '';
-  $('#builds-list').innerHTML = (testing.length ? testing.map(card).join('') : '<p class="muted">Nothing is open for testing yet.</p>')
-    + (waiting.length ? `<h2 class="nom-h">Waiting for endorsements</h2><div class="nom-grid">${waiting.map(waitCard).join('')}</div>` : '');
+  // One section at a time behind tabs, so the long "needs testers" list doesn't bury the scored builds; the
+  // choice is kept for the next visit.
+  const tabs = [
+    { key: 'needs', label: 'Needs testers', list: needs, tip: `Not on the site's bar yet: under ${LAB_MIN_TESTERS} testers in both RT modes, or a part of the score still unmeasured. Reports here earn the most points.`, empty: 'Every open build has its testers.' },
+    { key: 'popular', label: 'Popular', list: popular, tip: `On the site's bar: ${LAB_MIN_TESTERS}+ testers and every part of the score measured.`, empty: 'No build is on the bar yet.' },
+    { key: 'nominated', label: 'Nominated', list: waiting, tip: 'Waiting for endorsements from Trusted Testers before they open for testing.', empty: 'No nominations waiting.' },
+  ];
+  let tab = (() => { try { return localStorage.getItem('lab-builds-tab'); } catch { return null; } })();
+  if (!tabs.some((t) => t.key === tab)) tab = 'needs';
+  const body = (t) => (!t.list.length ? `<p class="muted">${esc(t.empty)}</p>`
+    : t.key === 'nominated' ? `<div class="nom-grid">${t.list.map(waitCard).join('')}</div>` : t.list.map(card).join(''));
+  $('#builds-list').innerHTML = `<div class="build-tabs" role="tablist" aria-label="Builds">${tabs.map((t) => `<button type="button" role="tab" class="build-tab" data-tab="${t.key}" aria-selected="${t.key === tab}" title="${esc(t.tip)}">${esc(t.label)}<span class="build-tab-n">${t.list.length}</span></button>`).join('')}</div>`
+    + tabs.map((t) => `<div class="build-pane" data-pane="${t.key}" role="tabpanel"${t.key === tab ? '' : ' hidden'}>${body(t)}</div>`).join('');
+  $$('[data-tab]').forEach((btn) => btn.addEventListener('click', () => {
+    const key = btn.dataset.tab;
+    try { localStorage.setItem('lab-builds-tab', key); } catch { /* private mode */ }
+    $$('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === key)));
+    $$('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== key; });
+  }));
   // The Nominate page's "how it opens" strip: a bar of the same squares, part filled.
   $('#flow-bar').innerHTML = Array.from({ length: need }, (_, i) => `<i${i < Math.ceil(need / 2) ? ' class="on"' : ''}></i>`).join('');
   $('#flow-bar').title = `${need} endorsement points from Trusted Testers; a Veteran's counts double`;
