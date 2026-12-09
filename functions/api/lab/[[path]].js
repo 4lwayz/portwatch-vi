@@ -797,7 +797,21 @@ function safeImageUrl(raw) {
     const u = new URL(s);
     if (u.protocol !== 'https:') return null;
     const host = u.hostname.toLowerCase();
-    if (host === 'github.com' && u.pathname.startsWith('/user-attachments/assets/')) return u.toString().slice(0, 500);
+    // Auto-convert standard GitHub/Codeberg/GitLab file links to direct raw image URLs.
+    if (host === 'github.com' || host === 'www.github.com') {
+      if (u.pathname.startsWith('/user-attachments/assets/')) return u.toString().slice(0, 500);
+      const m = u.pathname.match(/^\/([^/]+\/[^/]+)\/(?:blob|raw)\/(.+)$/);
+      if (m) return `https://raw.githubusercontent.com/${m[1]}/${m[2]}`.slice(0, 500);
+      return null;
+    }
+    if (host === 'codeberg.org' || host === 'www.codeberg.org') {
+      const p = u.pathname.replace(/^(\/[^/]+\/[^/]+)\/src\//, '$1/raw/');
+      return `https://codeberg.org${p}`.slice(0, 500);
+    }
+    if (host === 'gitlab.com' || host === 'www.gitlab.com') {
+      const p = u.pathname.replace('/-/blob/', '/-/raw/');
+      return `https://gitlab.com${p}`.slice(0, 500);
+    }
     if (!ALLOWED_IMAGE_HOSTS.has(host)) return null;
     return u.toString().slice(0, 500);
   } catch { return null; }

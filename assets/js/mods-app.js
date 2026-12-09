@@ -393,10 +393,10 @@ function renderSubmit() {
         <label>Short summary *<input name="summary" required maxlength="220" placeholder="One or two sentences explaining what your mod does."></label>
         <label>Full description<textarea name="body" rows="5" maxlength="8000" placeholder="Features, install steps, requirements, known issues…"></textarea></label>
         <div class="studio-row">
-          <label>Offsite banner / screenshot URL <em class="opt">optional</em><input name="bannerUrl" type="url" placeholder="https://raw.githubusercontent.com/you/mod/main/banner.png"></label>
-          <label>Offsite icon URL <em class="opt">optional</em><input name="iconUrl" type="url" placeholder="https://raw.githubusercontent.com/you/mod/main/icon.png"></label>
+          <label>Offsite banner / cover URL <em class="opt">optional · 1280×720 (16:9) recommended</em><input name="bannerUrl" type="url" placeholder="https://raw.githubusercontent.com/you/mod/main/banner.png"></label>
+          <label>Offsite icon URL <em class="opt">optional · 256×256 (1:1)</em><input name="iconUrl" type="url" placeholder="https://raw.githubusercontent.com/you/mod/main/icon.png"></label>
         </div>
-        <label>More gallery image URLs <em class="opt">optional · up to 8, one https:// link per line</em><textarea name="gallery" rows="3" placeholder="https://raw.githubusercontent.com/you/mod/main/screenshots/1.png&#10;https://github.com/user-attachments/assets/...&#10;https://i.imgur.com/example.png"></textarea></label>
+        <label>More gallery image URLs <em class="opt">optional · up to 8 · 16:9 (1280×720 or 1920×1080), one link per line</em><textarea name="gallery" rows="3" placeholder="https://raw.githubusercontent.com/you/mod/main/screenshots/1.png&#10;https://github.com/user-attachments/assets/...&#10;https://i.imgur.com/example.png"></textarea></label>
         <div class="studio-row">
           <label>Initial version tag <em class="opt">optional</em><input name="releaseVersion" maxlength="40" placeholder="v1.0.0"></label>
           <label>Offsite release URL <em class="opt">must be inside your repo</em><input name="releaseUrl" type="url" placeholder="https://github.com/you/your-mod/releases/tag/v1.0.0"></label>
@@ -456,10 +456,10 @@ function renderMyMods() {
         <label>Short summary<input name="summary" maxlength="220" value="${esc(editing.summary)}"></label>
         <label>Full description<textarea name="body" rows="5" maxlength="8000">${esc(editing.body)}</textarea></label>
         <div class="studio-row">
-          <label>Offsite banner URL <em class="opt">GitHub / Codeberg / GitLab / i.imgur.com</em><input name="bannerUrl" type="url" value="${esc(editing.bannerUrl)}"></label>
-          <label>Offsite icon URL <em class="opt">GitHub / Codeberg / GitLab / i.imgur.com</em><input name="iconUrl" type="url" value="${esc(editing.iconUrl)}"></label>
+          <label>Offsite banner URL <em class="opt">1280×720 (16:9) · GitHub / Codeberg / GitLab / i.imgur.com</em><input name="bannerUrl" type="url" value="${esc(editing.bannerUrl)}"></label>
+          <label>Offsite icon URL <em class="opt">256×256 (1:1) · GitHub / Codeberg / GitLab / i.imgur.com</em><input name="iconUrl" type="url" value="${esc(editing.iconUrl)}"></label>
         </div>
-        <label>More gallery image URLs <em class="opt">up to 8, one per line · GitHub / Codeberg / GitLab / i.imgur.com</em><textarea name="gallery" rows="3">${esc((editing.gallery || []).join('\n'))}</textarea></label>
+        <label>More gallery image URLs <em class="opt">up to 8 · 16:9 (1280×720+), one per line</em><textarea name="gallery" rows="3">${esc((editing.gallery || []).join('\n'))}</textarea></label>
         <label>Licence<input name="licence" maxlength="40" value="${esc(editing.licence)}"></label>
         <div class="dlg-foot">
           <button type="button" class="btn" data-edit-mod="">Close editor</button>
