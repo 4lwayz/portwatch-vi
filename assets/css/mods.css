@@ -485,6 +485,10 @@
 .studio-form label > input, .studio-form label > select, .studio-form label > textarea { display: block; margin-top: 6px; }
 .studio-form label .opt { display: inline-block; margin-left: 6px; font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 1px 7px; border-radius: 999px; background: var(--soft); vertical-align: middle; }
 .studio-form select { appearance: none; -webkit-appearance: none; }
+.studio-form label .opt.md-ok { color: var(--accent); background: var(--accent-tint); }
+.md-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.md-hint-lead { margin-right: 3px; }
+.md-hint code { font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; padding: 1px 7px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); color: var(--ink-2); }
 .studio-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .studio-ports { display: flex; flex-wrap: wrap; gap: 8px; }
 .studio-form label.studio-port-chk { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); font: 600 13px var(--body); color: var(--ink-2); cursor: pointer; transition: border-color .14s, background .14s, color .14s; }

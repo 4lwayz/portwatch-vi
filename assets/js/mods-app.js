@@ -14,6 +14,19 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // Basic markdown for a mod's full description, written by its dev or staff. Everything is escaped
 // first, so raw HTML never gets through; only these tags are added back: headings, bold, italic,
 // inline code, code blocks, lists, rules and http(s) links.
+// Notice under the description box in the submit and edit forms: the syntax mdBlock draws, as chips.
+const MD_HINT = `<span class="md-hint"><span class="md-hint-lead">Markdown works on your mod's page:</span>${
+  ['# Heading', '**bold**', '*italic*', '- list', '1. steps', '`code`', '[link](https://…)'].map((t) => `<code>${esc(t)}</code>`).join('')}</span>`;
+// Image tips shared by the submit and edit forms. Measured 2026-12-10 at 1440 px: cards show the banner
+// at 16:9 with category/version pills on the top corners; the mod page shows it at about 2.25:1 (max
+// 360 px tall), cutting about a tenth off the top and bottom; list view is about 1.25:1, cutting the sides.
+const IMAGE_TIPS = `
+          <b>Image size &amp; cropping tips:</b>
+          <ul style="margin:5px 0 0;padding-left:18px;display:grid;gap:3px">
+            <li><b>Banner:</b> <code>1280×720</code> or <code>1920×1080</code> (16:9). Cards show all of it, with the category and version pills over the <b>top-left and top-right corners</b>. Your mod's page shows a wider strip, cutting about a <b>tenth off the top and bottom</b>, and list view cuts the <b>sides</b>. Keep logos and text in the <b>middle</b> of the image.</li>
+            <li><b>Icon:</b> <code>256×256</code> (1:1 square) with ~10% edge padding (displayed with rounded corners).</li>
+            <li><b>Gallery:</b> <code>1280×720</code> or <code>1920×1080</code> (16:9, up to 8 images). Use direct links from GitHub, Codeberg, GitLab, or <code>i.imgur.com</code> (right-click on Imgur → <i>Copy image address</i>).</li>
+          </ul>`;
 function mdInline(text) {
   const codes = [];
   let s = esc(text).replace(/`([^`\n]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
@@ -462,14 +475,9 @@ function renderSubmit() {
         </div>
         <label>Public Git repository URL *<input name="repoUrl" required placeholder="https://github.com/you/your-mod (GitHub, Codeberg, or GitLab)"></label>
         <label>Short summary *<input name="summary" required maxlength="220" placeholder="One or two sentences explaining what your mod does."></label>
-        <label>Full description <span class="muted small">(markdown works: # heading, **bold**, - list, \`code\`)</span><textarea name="body" rows="5" maxlength="8000" placeholder="Features, install steps, requirements, known issues…"></textarea></label>
+        <label>Full description <em class="opt md-ok">Markdown</em><textarea name="body" rows="5" maxlength="8000" placeholder="Features, install steps, requirements, known issues…"></textarea>${MD_HINT}</label>
         <div class="studio-rule" style="margin-top:2px">
-          <b>Image size &amp; cropping tips:</b>
-          <ul style="margin:5px 0 0;padding-left:18px;display:grid;gap:3px">
-            <li><b>Banner:</b> <code>1280×720</code> or <code>1920×1080</code> (16:9). Cards display a 16:9 banner — keep logos/text <b>centered</b> and away from the <b>top-left &amp; top-right corners</b> (where category &amp; version pills sit).</li>
-            <li><b>Icon:</b> <code>256×256</code> (1:1 square) with ~10% edge padding (displayed with rounded corners).</li>
-            <li><b>Gallery:</b> <code>1280×720</code> or <code>1920×1080</code> (16:9, up to 8 images). Use direct links from GitHub, Codeberg, GitLab, or <code>i.imgur.com</code> (right-click on Imgur → <i>Copy image address</i>).</li>
-          </ul>
+${IMAGE_TIPS}
         </div>
         <div class="studio-row">
           <label>Offsite banner / cover URL <em class="opt">optional · 1280×720 (16:9) recommended</em><input name="bannerUrl" type="url" placeholder="https://raw.githubusercontent.com/you/mod/main/banner.png"></label>
@@ -533,9 +541,9 @@ function renderMyMods() {
         </div>
         <label>Repository URL <em class="opt">changing this re-queues for review</em><input name="repoUrl" value="${esc(editing.repoUrl)}"></label>
         <label>Short summary<input name="summary" maxlength="220" value="${esc(editing.summary)}"></label>
-        <label>Full description <span class="muted small">(markdown works: # heading, **bold**, - list, \`code\`)</span><textarea name="body" rows="5" maxlength="8000">${esc(editing.body)}</textarea></label>
+        <label>Full description <em class="opt md-ok">Markdown</em><textarea name="body" rows="5" maxlength="8000">${esc(editing.body)}</textarea>${MD_HINT}</label>
         <div class="studio-rule" style="margin-top:2px">
-          <b>Image size &amp; cropping tips:</b> Banner <code>1280×720</code> (16:9) or <code>1600×600</code> — keep text/logos <b>centered</b> and away from the <b>top corners</b> (category &amp; version badges sit there). Icon <code>256×256</code> (1:1). Gallery <code>1280×720+</code> (16:9). Use GitHub, Codeberg, GitLab, or <code>i.imgur.com</code> (right-click → <i>Copy image address</i>).
+${IMAGE_TIPS}
         </div>
         <div class="studio-row">
           <label>Offsite banner URL <em class="opt">1280×720 (16:9) · GitHub / Codeberg / GitLab / i.imgur.com</em><input name="bannerUrl" type="url" value="${esc(editing.bannerUrl)}"></label>
