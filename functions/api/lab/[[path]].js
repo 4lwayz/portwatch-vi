@@ -1235,6 +1235,36 @@ async function adminModsQueue(env) {
   });
 }
 
+// Owner's ask, 2026-12-10: approving a mod submission or an ownership claim on the dashboard gives its developer the
+// Mod Dev role on Fluxer right away, instead of a separate !claim mod-dev ticket. The role is MOD_DEV_ROLE_ID, else
+// the server's role named "Mod Dev" (the same lookup as the bot's). A failed grant never undoes the approval: the
+// answer says so, and staff can still give the role by hand.
+let modDevRole = { id: null, at: 0 };
+async function modDevRoleId(env) {
+  if (env.MOD_DEV_ROLE_ID) return env.MOD_DEV_ROLE_ID;
+  if (modDevRole.id && Date.now() - modDevRole.at < 3600e3) return modDevRole.id;
+  const res = await fluxer(env, `/guilds/${env.FLUXER_GUILD_ID}/roles`);
+  const want = ['moddev', 'moddeveloper', 'modder'];
+  const id = res.ok && Array.isArray(res.body) ? res.body.find((r) => want.includes(String(r.name || '').toLowerCase().replace(/[^a-z]/g, '')))?.id : null;
+  if (id) modDevRole = { id, at: Date.now() };
+  return id || null;
+}
+async function grantModDev(env, userIds) {
+  const ids = [...new Set(userIds.map(String).filter((u) => /^\d{5,30}$/.test(u)))];
+  if (!ids.length) return { granted: [], failed: [] };
+  let roleId;
+  try { roleId = await modDevRoleId(env); } catch { roleId = null; }
+  if (!roleId) return { granted: [], failed: ids, error: 'No Mod Dev role found on the server' };
+  const granted = [], failed = [];
+  for (const uid of ids) {
+    try {
+      const res = await fluxer(env, `/guilds/${env.FLUXER_GUILD_ID}/members/${uid}/roles/${roleId}`, { method: 'PUT' });
+      (res.ok ? granted : failed).push(uid);
+    } catch { failed.push(uid); }
+  }
+  return { granted, failed };
+}
+
 async function adminModReview(req, env) {
   await ensureMods(env);
   const b = await req.json().catch(() => ({}));
@@ -1252,7 +1282,12 @@ async function adminModReview(req, env) {
       ON CONFLICT(mod_id) DO UPDATE SET review_note = excluded.review_note, updated_at = excluded.updated_at`)
       .bind(mod.id, note, now),
   ]);
-  return json({ ok: true, id: mod.id, status: next });
+  let role;
+  if (next === 'listed') {
+    const devs = await env.LAB_DB.prepare('SELECT user_id FROM mod_devs WHERE mod_id = ?').bind(mod.id).all();
+    role = await grantModDev(env, (devs.results || []).map((d) => d.user_id));
+  }
+  return json({ ok: true, id: mod.id, status: next, role });
 }
 
 async function adminClaimReview(req, env) {
@@ -1276,7 +1311,8 @@ async function adminClaimReview(req, env) {
     );
   }
   await env.LAB_DB.batch(stmts);
-  return json({ ok: true, id: claim.id, status: decision === 'approve' ? 'approved' : 'rejected' });
+  const role = decision === 'approve' ? await grantModDev(env, [claim.user_id]) : undefined;
+  return json({ ok: true, id: claim.id, status: decision === 'approve' ? 'approved' : 'rejected', role });
 }
 
 // ---------- a mod developer's own comment (mods/, the open card) ----------
