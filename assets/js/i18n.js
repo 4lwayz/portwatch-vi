@@ -9,6 +9,7 @@ export const LANGS = [
   { code: 'pt-BR', name: 'Português (Brasil)', short: 'PT' },
   { code: 'es', name: 'Español', short: 'ES' },
   { code: 'zh-CN', name: '简体中文', short: '中文' },
+  { code: 'hu', name: 'Magyar', short: 'HU' },
 ];
 const KEY = 'pw-lang';
 const CODES = LANGS.map((l) => l.code);
@@ -35,6 +36,7 @@ export function pickLang() {
     if (low.startsWith('es')) return 'es';
     // Every Chinese browser, Traditional (zh-TW, zh-HK) included: Simplified is the only Chinese the site has.
     if (low.startsWith('zh')) return 'zh-CN';
+    if (low.startsWith('hu')) return 'hu';
     if (low.startsWith('en')) return 'en';
   }
   return 'en';
