@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T12:00:54.627Z",
+ "updated": "2026-12-10T21:42:48.481Z",
  "pick": {
   "id": "kerosene",
   "day": "2026-12-10",
@@ -9,16 +9,232 @@
    "vise"
   ]
  },
- "testers": 81,
+ "testers": 95,
  "mods": [
   {
-   "id": "gta-vi-achievements",
-   "name": "GTA VI Achievements",
-   "repo": "Sumo1433/larp-achievements",
-   "category": "other",
+   "id": "larp-launcher",
+   "name": "LARP Launcher",
+   "repo": "ughhlarpers/larp-launcher",
+   "category": "launchers",
    "also": [],
-   "listedAt": "2026-12-10T11:40:42.103Z",
-   "createdAt": "2026-12-10T09:17:38.841Z",
+   "listedAt": "2026-12-10T20:48:47.522Z",
+   "createdAt": "2026-12-10T20:44:04.323Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "delusionfix",
+     "name": "DelusionFix",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "ughhlarpers/larp-launcher",
+    "description": "Portable LARP launcher for Windows. Keep a working preset, try reviewed builds and trainers, manage saves and shader caches, and opt into Discord Rich Presence.",
+    "lead": "Keep one preset for the game as you like it and another for trying a new build or trainer. Play takes you back to the last setup you used. LARP Launcher is a single portable Windows executable. You supply your own complete game folder.",
+    "image": "https://raw.githubusercontent.com/ughhlarpers/larp-launcher/main/docs/rc-080-gallery/home-ready.png",
+    "avatar": "https://avatars.githubusercontent.com/u/79915434?v=4",
+    "stars": 11,
+    "forks": 1,
+    "pushedAt": "2026-12-10T21:40:36Z",
+    "createdAt": "2026-12-05T16:27:12Z",
+    "licence": "No licence",
+    "language": "C#",
+    "topics": [],
+    "homepage": "https://portwatch-vi.xyz/mods/#larp-launcher",
+    "archived": false,
+    "release": {
+     "tag": "v0.8.2",
+     "at": "2026-12-10T21:41:15Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "makita-launcher",
+   "name": "Makita Launcher",
+   "repo": "makita-vi/makita-launcher",
+   "category": "launchers",
+   "also": [],
+   "forge": "gitlab",
+   "repoUrl": "https://gitlab.com/makita-vi/makita-launcher",
+   "listedAt": "2026-12-10T20:48:50.865Z",
+   "createdAt": "2026-12-10T20:37:43.709Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "bandaid",
+     "name": "bandaid",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "boxon",
+     "name": "Boxon",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "delusionfix",
+     "name": "DelusionFix",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "flint-vi",
+     "name": "Flint-VI",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "gta-vi-port-lator",
+     "name": "GTA-VI-PORT-LATOR",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "kestrel",
+     "name": "Kestrel",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "kestrel-next",
+     "name": "kestrel-next",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "larp",
+     "name": "Smoothlarp",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "larp-xmem",
+     "name": "larp-xmem",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "limberdev-main",
+     "name": "LimberDev-main",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "minixs",
+     "name": "MiniXS",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "port-gellhorn",
+     "name": "port-gellhorn",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "port-live",
+     "name": "Port.live",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "projectmattia",
+     "name": "ProjectMattia",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "ravana",
+     "name": "ravana",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "sixmoon2",
+     "name": "sixmoon2",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "thanos-larp",
+     "name": "thanos-larp",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "vicemon",
+     "name": "ViceMon",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "vigilante",
+     "name": "vigilante",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "vodka",
+     "name": "vodka",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": null,
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "launchervi",
+   "name": "LauncherVI",
+   "repo": "Froizz7/LauncherVI",
+   "category": "launchers",
+   "also": [],
+   "listedAt": "2026-12-10T20:48:52.517Z",
+   "createdAt": "2026-12-10T20:36:05.559Z",
    "likes": 1,
    "works": [
     {
@@ -31,14 +247,955 @@
    ],
    "endorsePoints": 0,
    "gh": {
+    "fullName": "Froizz7/LauncherVI",
+    "description": "LauncherVI : Play and test community builds.",
+    "lead": "LauncherVI — based on VILauncher . A modern Windows &amp; Linux launcher &amp; Command Hub for open-source community builds, built with Tauri 2, React 19, TypeScript &amp; Rust.",
+    "image": "https://raw.githubusercontent.com/Froizz7/LauncherVI/main/assets/banner.png",
+    "avatar": "https://avatars.githubusercontent.com/u/116547074?v=4",
+    "stars": 2,
+    "forks": 0,
+    "pushedAt": "2026-12-10T21:13:10Z",
+    "createdAt": "2026-12-04T22:21:58Z",
+    "licence": "GPL-3.0",
+    "language": "Rust",
+    "topics": [
+     "launcher",
+     "react",
+     "rust",
+     "tauri",
+     "typescript",
+     "windows"
+    ],
+    "homepage": "https://github.com/Froizz7/LauncherVI",
+    "archived": false,
+    "release": {
+     "tag": "v2.9.4",
+     "at": "2026-12-10T21:26:09Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "xuma-launcher",
+   "name": "Xuma Launcher",
+   "repo": "contatoluisgibelli-star/GTA6-XUMA",
+   "category": "launchers",
+   "also": [],
+   "listedAt": "2026-12-10T20:48:53.443Z",
+   "createdAt": "2026-12-10T20:16:14.320Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "vodka",
+     "name": "vodka",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "contatoluisgibelli-star/GTA6-XUMA",
+    "description": "Launcher moderno estilo Steam + Engine larp-xuma (NVIDIA & AMD) + Mod Menu In-Game (F4) + Multi-Conta Xbox",
+    "lead": "Launcher moderno estilo Steam + Engine larp-xuma (NVIDIA & AMD) + Mod Menu In-Game ( F4 ) + Multi-Conta Xbox",
+    "image": "https://raw.githubusercontent.com/contatoluisgibelli-star/GTA6-XUMA/main/docs/screenshots/dashboard.png",
+    "avatar": "https://avatars.githubusercontent.com/u/250890590?v=4",
+    "stars": 1,
+    "forks": 0,
+    "pushedAt": "2026-12-10T20:18:46Z",
+    "createdAt": "2026-12-07T15:28:56Z",
+    "licence": "Custom licence",
+    "language": "HLSL",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v3.6.0",
+     "at": "2026-12-10T20:18:46Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "grass",
+   "name": "Grass",
+   "repo": "grass-mp/grass",
+   "category": "multiplayer",
+   "also": [],
+   "listedAt": "2026-12-10T20:48:55.398Z",
+   "createdAt": "2026-12-10T20:08:24.289Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "grass-mp/grass",
+    "description": "",
+    "lead": "A multiplayer platform for GTA VI: run your own server, build your own game modes",
+    "image": "https://raw.githubusercontent.com/grass-mp/grass/main/docs/assets/logo.png",
+    "avatar": "https://avatars.githubusercontent.com/u/367551882?v=4",
+    "stars": 0,
+    "forks": 0,
+    "pushedAt": "2026-12-10T20:00:49Z",
+    "createdAt": "2026-12-10T19:43:32Z",
+    "licence": "Custom licence",
+    "language": "Python",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": null
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "nightsecond",
+   "name": "Nightsecond",
+   "repo": "N2nd/nightsecond",
+   "category": "launchers",
+   "also": [],
+   "listedAt": "2026-12-10T20:48:56.387Z",
+   "createdAt": "2026-12-10T19:44:25.083Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "N2nd/nightsecond",
+    "description": "A Vice City themed desktop launcher for LARP with Xbox Series X|S modes and automatic updates.",
+    "lead": "A Vice City themed desktop launcher for LARP with Xbox Series X|S modes and automatic LARP runtime updates.",
+    "image": "https://raw.githubusercontent.com/N2nd/nightsecond/main/docs/launcher-play.jpg",
+    "avatar": "https://avatars.githubusercontent.com/u/64019825?v=4",
+    "stars": 2,
+    "forks": 0,
+    "pushedAt": "2026-12-10T19:48:37Z",
+    "createdAt": "2026-12-02T16:39:15Z",
+    "licence": "No licence",
+    "language": "TypeScript",
+    "topics": [
+     "electron",
+     "larp",
+     "launcher",
+     "react",
+     "typescript",
+     "xbox"
+    ],
+    "homepage": "https://launcher.n2nd.de",
+    "archived": false,
+    "release": {
+     "tag": "v0.3.5",
+     "at": "2026-12-10T19:17:50Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "scarlett-launcher",
+   "name": "Scarlett Launcher",
+   "repo": "JAlquezar/ScarlettLauncher",
+   "category": "launchers",
+   "also": [],
+   "listedAt": "2026-12-10T20:49:07.646Z",
+   "createdAt": "2026-12-10T19:20:57.121Z",
+   "likes": 1,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 2,
+     "n": 2,
+     "dev": true
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 2,
+     "n": 2,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "JAlquezar/ScarlettLauncher",
+    "description": "Open-source Windows (.NET 8) launcher for GTA VI PC ports with SHA-256 mod management, INI/HDR editors, PortWatch radar, and an evolving co-op server browser (actively developed early release).",
+    "lead": "Desktop launcher for Windows that installs, updates, and launches open-source compatibility runners (starting with LarpCity and extensible via a configurable multi-port catalog). Scarlett Launcher never includes, downloads, or distributes any game files: it…",
+    "image": null,
+    "avatar": "https://avatars.githubusercontent.com/u/69920656?v=4",
+    "stars": 2,
+    "forks": 0,
+    "pushedAt": "2026-12-10T21:32:03Z",
+    "createdAt": "2026-12-08T19:48:43Z",
+    "licence": "Custom licence",
+    "language": "C#",
+    "topics": [
+     "apache-2-0",
+     "dotnet",
+     "game-launcher",
+     "gta-vi",
+     "larpcity",
+     "mod-manager"
+    ],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v1.0.1",
+     "at": "2026-12-09T17:31:14Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "vicky-love",
+   "name": "Vicky-Love",
+   "repo": "Cosatal/Vicky-Love",
+   "category": "fun",
+   "also": [],
+   "listedAt": "2026-12-10T20:49:09.518Z",
+   "createdAt": "2026-12-10T18:01:31.776Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "Cosatal/Vicky-Love",
+    "description": "",
+    "lead": "Play the whole game as Vicky, in place of Lucia: gameplay, missions and cutscenes. One file, no menu, nothing to set up.",
+    "image": "https://raw.githubusercontent.com/Cosatal/Vicky-Love/main/docs/vicky-prison.webp",
+    "avatar": "https://avatars.githubusercontent.com/u/88252370?v=4",
+    "stars": 1,
+    "forks": 0,
+    "pushedAt": "2026-12-10T18:00:23Z",
+    "createdAt": "2026-12-10T17:54:36Z",
+    "licence": "GPL-3.0",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": null
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "palmline",
+   "name": "Palmline",
+   "repo": "Raxu14/palmline",
+   "category": "menus",
+   "also": [],
+   "listedAt": "2026-12-10T20:49:10.220Z",
+   "createdAt": "2026-12-10T17:41:17.653Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "Raxu14/palmline",
+    "description": "Palmline: in-game mod menu for the larp launcher. Tabs, presets, search, 5 languages.",
+    "lead": "A sunset-pink mod menu that lives inside the game",
+    "image": "https://raw.githubusercontent.com/Raxu14/palmline/main/images/hero.png",
+    "avatar": "https://avatars.githubusercontent.com/u/246275249?v=4",
+    "stars": 5,
+    "forks": 1,
+    "pushedAt": "2026-12-10T17:44:42Z",
+    "createdAt": "2026-12-07T01:25:48Z",
+    "licence": "GPL-3.0",
+    "language": "Rust",
+    "topics": [
+     "larp",
+     "mod-menu",
+     "rust",
+     "trainer"
+    ],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v0.1.0",
+     "at": "2026-12-07T01:46:43Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "sixm",
+   "name": "SixM",
+   "repo": "DerpyLeader/SixM",
+   "category": "multiplayer",
+   "also": [],
+   "listedAt": "2026-12-10T20:49:11.520Z",
+   "createdAt": "2026-12-10T16:37:19.706Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "DerpyLeader/SixM",
+    "description": "SixM: open-source GTA VI (GTA 6) multiplayer framework. Lua-scripted dedicated server and resources, FiveM-style. Pre-alpha: no in-game client yet.",
+    "lead": "An open-source multiplayer framework for GTA VI (GTA 6): a dedicated server, a Lua resource system and a client, with gameplay written as scripts. What FiveM is to GTA V, SixM aims to be for GTA VI. In development: nothing runs inside the game yet.",
+    "image": "https://raw.githubusercontent.com/DerpyLeader/SixM/main/assets/banner.svg",
+    "avatar": "https://avatars.githubusercontent.com/u/50760775?v=4",
+    "stars": 31,
+    "forks": 8,
+    "pushedAt": "2026-12-10T17:36:40Z",
+    "createdAt": "2026-11-25T08:51:06Z",
+    "licence": "MIT",
+    "language": "Rust",
+    "topics": [
+     "dedicated-server",
+     "fivem-alternative",
+     "game-server",
+     "gta-6",
+     "gta-6-mods",
+     "gta-vi"
+    ],
+    "homepage": "https://derpyleader.github.io/SixM/",
+    "archived": false,
+    "release": null
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "simple-camera",
+   "name": "Simple Camera",
+   "repo": "crxhvrd/simplecameraVI",
+   "category": "other",
+   "also": [],
+   "listedAt": "2026-12-10T20:49:12.946Z",
+   "createdAt": "2026-12-10T15:36:00.084Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "crxhvrd/simplecameraVI",
+    "description": "Port of GTA 5 Simple Camera for VISE & ViceHook frameworks",
+    "lead": "A free camera and camera-sequence tool, as a plugin for ViceHook or VISE (VI Script Extender). A port of Simple Camera.",
+    "image": null,
+    "avatar": "https://avatars.githubusercontent.com/u/176632764?v=4",
+    "stars": 2,
+    "forks": 0,
+    "pushedAt": "2026-12-10T20:26:30Z",
+    "createdAt": "2026-12-10T15:12:42Z",
+    "licence": "MIT",
+    "language": "C++",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v0.2.0",
+     "at": "2026-12-10T15:22:35Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "leonida-vr",
+   "name": "Leonida VR",
+   "repo": "Daniel-191/Leonida-VR",
+   "category": "graphics",
+   "also": [],
+   "listedAt": "2026-12-10T20:49:14.336Z",
+   "createdAt": "2026-12-10T15:24:41.707Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "Daniel-191/Leonida-VR",
+    "description": "A project to bring full VR gameplay to an open-world game.",
+    "lead": "Head-tracked LarpCity free roam for the Oculus Rift S.",
+    "image": "https://raw.githubusercontent.com/Daniel-191/Leonida-VR/main/docs/branding/leonida-vr-icon.png",
+    "avatar": "https://avatars.githubusercontent.com/u/145261080?v=4",
+    "stars": 1,
+    "forks": 0,
+    "pushedAt": "2026-12-10T09:54:01Z",
+    "createdAt": "2026-12-09T10:35:14Z",
+    "licence": "GPL-3.0",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": null
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "larxing",
+   "name": "Larxing",
+   "repo": "LarxGames/Larxing",
+   "category": "launchers",
+   "also": [],
+   "listedAt": "2026-12-10T20:49:17.351Z",
+   "createdAt": "2026-12-10T14:53:22.395Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "LarxGames/Larxing",
+    "description": "",
+    "lead": "Grand Theft Auto VI – Custom Port Edition",
+    "image": null,
+    "avatar": "https://avatars.githubusercontent.com/u/365343731?v=4",
+    "stars": 0,
+    "forks": 0,
+    "pushedAt": "2026-12-10T14:49:16Z",
+    "createdAt": "2026-12-10T12:58:19Z",
+    "licence": "Apache-2.0",
+    "language": null,
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "LARXİNG",
+     "at": "2026-12-10T14:48:27Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "gta-vi-spotify-radio",
+   "name": "GTA VI Spotify Radio",
+   "repo": "c4k3ss/GTA-VI-Spotify-Radio",
+   "category": "other",
+   "also": [],
+   "listedAt": "2026-12-10T20:49:15.772Z",
+   "createdAt": "2026-12-10T14:23:46.149Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "c4k3ss/GTA-VI-Spotify-Radio",
+    "description": "Your Spotify as a real station on GTA VI's radio wheel, played through the game's own audio (larp mod)",
+    "lead": "Your Spotify as a real station on GTA VI's radio wheel, played through the game's own audio",
+    "image": "https://raw.githubusercontent.com/c4k3ss/GTA-VI-Spotify-Radio/main/logo.png",
+    "avatar": "https://avatars.githubusercontent.com/u/77441265?v=4",
+    "stars": 0,
+    "forks": 0,
+    "pushedAt": "2026-12-10T20:00:01Z",
+    "createdAt": "2026-12-10T14:19:32Z",
+    "licence": "MIT",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v0.3.0",
+     "at": "2026-12-10T20:03:12Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "vi-larp-ued-vvc-unlocker",
+   "name": "VI Larp UED VVC Unlocker",
+   "repo": "Qu34tin/VI-Larp-UED-VVC-Unlocker",
+   "category": "hooks",
+   "also": [],
+   "listedAt": "2026-12-10T14:04:37.628Z",
+   "createdAt": "2026-12-10T14:00:36.064Z",
+   "likes": 2,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "gimmzy",
+     "name": "Gimmzy",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "larp-xmem",
+     "name": "larp-xmem",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "minixs",
+     "name": "MiniXS",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "thanos-larp",
+     "name": "thanos-larp",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "victory-bogdy",
+     "name": "victory-bogdy",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "victory-rx580",
+     "name": "victory-rx580",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "victory-sauque1",
+     "name": "victory-sauque1",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "victory-xmem",
+     "name": "VIctory-xmem",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "Qu34tin/VI-Larp-UED-VVC-Unlocker",
+    "description": "Windows installer for Gimzzy-Larp and CNF Larp XInput DLL folders, with backup and restore. No game files, code, or assets.",
+    "lead": "One-click unlocker for Gimzzy-Larp, CNF Larp, LarpCity, larp-amd and MiniXS/MiniVI — Ultimate Edition + Vintage Vice City Pack, with controller support.",
+    "image": "https://raw.githubusercontent.com/Qu34tin/VI-Larp-UED-VVC-Unlocker/main/assets/banner.svg",
+    "avatar": "https://avatars.githubusercontent.com/u/346590537?v=4",
+    "stars": 31,
+    "forks": 0,
+    "pushedAt": "2026-12-10T21:35:08Z",
+    "createdAt": "2026-12-06T16:56:31Z",
+    "licence": "Custom licence",
+    "language": "Rust",
+    "topics": [
+     "cnf-larp",
+     "game-mod",
+     "gimzzy-larp",
+     "installer",
+     "ultimate-edition",
+     "vice-city"
+    ],
+    "homepage": "https://qu34tin.github.io/VI-Larp-UED-VVC-Unlocker/",
+    "archived": false,
+    "release": {
+     "tag": "v1.8.1",
+     "at": "2026-12-10T17:01:28Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "vicenativeels",
+   "name": "ViceNativeELS",
+   "repo": "paulohenriquekavasouza/vicenativeels",
+   "category": "fun",
+   "also": [],
+   "listedAt": "2026-12-10T14:04:34.111Z",
+   "createdAt": "2026-12-10T13:54:52.208Z",
+   "likes": 1,
+   "works": [
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "paulohenriquekavasouza/vicenativeels",
+    "description": "",
+    "lead": "ELS-style control of the emergency lights and siren for GTA VI, built on the game's own lightbar and siren systems. In a police car, ambulance or fire truck: lights only, siren on or muted, flash patterns, siren tones, the manual wind-up, the horn over the…",
+    "image": "https://raw.githubusercontent.com/paulohenriquekavasouza/vicenativeels/main/docs/panel.png",
+    "avatar": "https://avatars.githubusercontent.com/u/80009171?v=4",
+    "stars": 1,
+    "forks": 0,
+    "pushedAt": "2026-12-10T14:55:10Z",
+    "createdAt": "2026-12-10T12:45:36Z",
+    "licence": "MIT",
+    "language": "C++",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v1.0.0",
+     "at": "2026-12-10T13:38:35Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "worldsmith-trainer-vi",
+   "name": "WorldSmith Trainer VI",
+   "repo": "WorldSmithVI/WorldSmithTrainerVI",
+   "category": "menus",
+   "also": [],
+   "forge": "gitlab",
+   "repoUrl": "https://gitlab.com/WorldSmithVI/WorldSmithTrainerVI",
+   "listedAt": "2026-12-10T14:04:31.590Z",
+   "createdAt": "2026-12-10T13:06:50.709Z",
+   "likes": 4,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 2,
+     "n": 2,
+     "dev": true
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 1,
+     "n": 1
+    },
+    {
+     "build": "gimmzy",
+     "name": "Gimmzy",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    },
+    {
+     "build": "vodka",
+     "name": "vodka",
+     "yes": 1,
+     "n": 1,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": null,
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "drivelab",
+   "name": "DriveLab",
+   "repo": "eswrg1243124srg/DriveLab",
+   "category": "fun",
+   "also": [],
+   "forge": "codefloe",
+   "repoUrl": "https://codefloe.com/eswrg1243124srg/DriveLab",
+   "listedAt": "2026-12-10T12:19:07.062Z",
+   "createdAt": "2026-12-10T12:19:07.062Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "eswrg1243124srg/DriveLab",
+    "description": "",
+    "lead": "Measured tire-slip feedback, a focused driving HUD, drag measurement, and an in-game control menu — built for the LarpCity larp runtime. One file. Nothing else to install.",
+    "image": "https://codefloe.com/eswrg1243124srg/DriveLab/raw/branch/main/docs/assets/banner.png",
+    "avatar": "https://secure.gravatar.com/avatar/6e9d7a2386fdb4de88a9caf9233c5ae3?d=https%3A%2F%2Fcodefloe.com%2Favatar-placeholder%2F6e9d7a2386fdb4de88a9caf9233c5ae3.png",
+    "stars": 0,
+    "forks": 0,
+    "pushedAt": "2026-12-10T12:41:04Z",
+    "createdAt": "2026-12-03T03:27:57Z",
+    "licence": null,
+    "language": "Python",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": null
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "flyingcarsgtavi",
+   "name": "FlyingCarsGTAVI",
+   "repo": "iMex6K/FlyingCarsGTAVI",
+   "category": "fun",
+   "also": [],
+   "listedAt": "2026-12-10T12:12:17.836Z",
+   "createdAt": "2026-12-10T12:12:17.836Z",
+   "likes": 0,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "iMex6K/FlyingCarsGTAVI",
+    "description": "The San Andreas flying cars cheat for GTA VI. Call CJ and take off.",
+    "lead": "Call CJ to activate flying cars. The flying cars cheat from GTA San Andreas, brought to GTA VI.",
+    "image": "https://raw.githubusercontent.com/iMex6K/FlyingCarsGTAVI/main/docs/images/banner.jpg",
+    "avatar": "https://avatars.githubusercontent.com/u/126696094?v=4",
+    "stars": 1,
+    "forks": 0,
+    "pushedAt": "2026-12-10T20:55:04Z",
+    "createdAt": "2026-12-08T20:02:11Z",
+    "licence": "MIT",
+    "language": "C++",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v1.1.0",
+     "at": "2026-12-10T09:00:31Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "worldsmith-prone-firing",
+   "name": "worldsmith-prone-firing",
+   "repo": "Zyder99/worldsmith-prone-firing",
+   "category": "menus",
+   "also": [],
+   "listedAt": "2026-12-10T12:12:17.512Z",
+   "createdAt": "2026-12-10T12:12:17.512Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "Zyder99/worldsmith-prone-firing",
+    "description": "WorldSmith, public edition: prone and firing while prone, for game build 1.0.2.1. A modified edition of worldsmith by worldsmithh (GPL-3.0-or-later).",
+    "lead": "This is a modified edition of WorldSmith that adds prone and firing while prone, for game build 1.0.2.1. It replaces an existing WorldSmith install and is not worldsmithh's current release.",
+    "image": null,
+    "avatar": "https://avatars.githubusercontent.com/u/367214530?v=4",
+    "stars": 1,
+    "forks": 0,
+    "pushedAt": "2026-12-10T16:18:33Z",
+    "createdAt": "2026-12-10T04:56:10Z",
+    "licence": "GPL-3.0",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "vise-0.1.0",
+     "at": "2026-12-10T16:18:33Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "larpfpv",
+   "name": "LarpFPV",
+   "repo": "Printathan/LarpFPV",
+   "category": "fun",
+   "also": [],
+   "listedAt": "2026-12-10T12:12:17.095Z",
+   "createdAt": "2026-12-10T12:12:17.095Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "Printathan/LarpFPV",
+    "description": "",
+    "lead": "An FPV drone mod for the game run through Larp. Fly a simulated quad with your EdgeTX radio or a gamepad (Xbox, PlayStation): a real Betaflight flight controller (via libfpv), analog or digital video, Betaflight's own OSD, prop and motor sound, and libfpv's…",
+    "image": null,
+    "avatar": "https://avatars.githubusercontent.com/u/206919636?v=4",
+    "stars": 11,
+    "forks": 2,
+    "pushedAt": "2026-12-10T21:30:47Z",
+    "createdAt": "2026-12-07T08:33:36Z",
+    "licence": "GPL-3.0",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v0.7",
+     "at": "2026-12-10T01:08:19Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "vise-skate",
+   "name": "vise-skate",
+   "repo": "xdyujx/vise-skate",
+   "category": "fun",
+   "also": [],
+   "listedAt": "2026-12-10T12:10:50.032Z",
+   "createdAt": "2026-12-10T12:10:50.032Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "xdyujx/vise-skate",
+    "description": "",
+    "lead": "Skate 3 skateboarding in GTA VI (story mode, offline): a VISE plugin (vise-skate.asi) that runs SK8V's Skate 3 engine runtime (SkateVRuntime.dll, vendored with our GTA VI changes in runtime/ and built by setup.ps1) inside the game. You ride Skate 3's…",
+    "image": null,
+    "avatar": "https://avatars.githubusercontent.com/u/367189253?v=4",
+    "stars": 5,
+    "forks": 0,
+    "pushedAt": "2026-12-10T18:23:18Z",
+    "createdAt": "2026-12-10T01:05:50Z",
+    "licence": "MIT",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v0.10.1",
+     "at": "2026-12-10T18:23:19Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "gta-vi-achievements",
+   "name": "GTA VI Achievements",
+   "repo": "Sumo1433/larp-achievements",
+   "category": "other",
+   "also": [],
+   "listedAt": "2026-12-10T11:40:42.103Z",
+   "createdAt": "2026-12-10T09:17:38.841Z",
+   "likes": 2,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 2,
+     "n": 2,
+     "dev": true
+    }
+   ],
+   "endorsePoints": 0,
+   "gh": {
     "fullName": "Sumo1433/larp-achievements",
     "description": "Достижения как на Xbox для larp: плашки при получении и список с прогрессом / Xbox-style achievements for larp",
     "lead": "Мод для larp, который показывает достижения игры. Когда игра засчитывает достижение, внизу экрана появляется плашка со звуком. По F11 открывается список: что получено и когда, сколько процентов у остальных.",
     "image": "https://raw.githubusercontent.com/Sumo1433/larp-achievements/main/docs/toast.png",
     "avatar": "https://avatars.githubusercontent.com/u/215415517?v=4",
-    "stars": 2,
+    "stars": 6,
     "forks": 0,
-    "pushedAt": "2026-12-10T09:05:10Z",
+    "pushedAt": "2026-12-10T16:33:33Z",
     "createdAt": "2026-12-07T19:04:28Z",
     "licence": "Custom licence",
     "language": "Rust",
@@ -53,8 +1210,8 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v2.0.0",
-     "at": "2026-12-08T16:45:08Z"
+     "tag": "v2.1.0",
+     "at": "2026-12-10T16:33:36Z"
     }
    },
    "trending": 0,
@@ -78,9 +1235,9 @@
     "lead": "Run corners, hold blocks, build a crew and work the Trap Phone. Story mode only — the core refuses to run online.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/209900048?v=4",
-    "stars": 2,
+    "stars": 3,
     "forks": 0,
-    "pushedAt": "2026-12-10T11:56:57Z",
+    "pushedAt": "2026-12-10T12:02:25Z",
     "createdAt": "2026-12-09T17:30:51Z",
     "licence": "GPL-3.0",
     "language": "C++",
@@ -104,7 +1261,7 @@
    "also": [],
    "listedAt": "2026-12-10T11:40:44.598Z",
    "createdAt": "2026-12-10T06:52:07.756Z",
-   "likes": 0,
+   "likes": 1,
    "works": [],
    "endorsePoints": 0,
    "gh": {
@@ -113,7 +1270,7 @@
     "lead": "XMP (application/vnd.xmp+zip) is an open, runner-neutral packaging, dependency-resolution, lockfile, and binary capability specification for mods targeting Xbox-to-PC runtime harnesses, translation layers, and desktop mod launchers on Windows and Linux.",
     "image": "https://raw.githubusercontent.com/CaullenOmdahl/xmp/main/assets/standards.png",
     "avatar": "https://avatars.githubusercontent.com/u/77470883?v=4",
-    "stars": 1,
+    "stars": 2,
     "forks": 0,
     "pushedAt": "2026-12-09T17:39:18Z",
     "createdAt": "2026-12-09T16:50:47Z",
@@ -147,7 +1304,26 @@
     }
    ],
    "endorsePoints": 0,
-   "gh": null,
+   "gh": {
+    "fullName": "danik546783/LeonidaNet",
+    "description": "",
+    "lead": "Лаунчер для совместной игры в GTA VI на Windows. Устанавливает раннер Larp или Darner и Menyoo DX12 v3.6.0, показывает доступные серверы и помогает друзьям подключиться к одной комнате. Игровые данные GTA VI понадобятся отдельно.",
+    "image": null,
+    "avatar": "https://avatars.githubusercontent.com/u/184669308?v=4",
+    "stars": 2,
+    "forks": 0,
+    "pushedAt": "2026-12-10T13:20:36Z",
+    "createdAt": "2026-12-09T12:18:25Z",
+    "licence": "No licence",
+    "language": "Python",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v2.0.0",
+     "at": "2026-12-10T07:49:23Z"
+    }
+   },
    "trending": 0,
    "today": 0,
    "stale": false
@@ -177,7 +1353,7 @@
     "lead": "larp (LarpCity) (GTA VI'nin Xbox Series sürümünü Windows'ta çalıştıran açık kaynak proje) için Türkçe paket. Bu depo larp'ın bir çatalıdır; larp'ın kodu ve bizim değişikliklerimiz aynı lisansla (GPL-3.0) burada.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/367134933?v=4",
-    "stars": 1,
+    "stars": 2,
     "forks": 0,
     "pushedAt": "2026-12-09T21:42:56Z",
     "createdAt": "2026-12-09T21:32:08Z",
@@ -236,7 +1412,7 @@
     "avatar": "https://avatars.githubusercontent.com/u/366821908?v=4",
     "stars": 0,
     "forks": 0,
-    "pushedAt": "2026-12-10T06:31:56Z",
+    "pushedAt": "2026-12-10T21:35:46Z",
     "createdAt": "2026-12-09T23:04:02Z",
     "licence": "No licence",
     "language": "PowerShell",
@@ -244,8 +1420,8 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v1.1.1",
-     "at": "2026-12-10T06:31:57Z"
+     "tag": "v1.1.5",
+     "at": "2026-12-10T21:35:49Z"
     }
    },
    "trending": 0,
@@ -284,7 +1460,7 @@
     "lead": "Understand every line the game throws at you. Real-time subtitles for GTA VI on PC: radio and podcasts, songs, pedestrians and the police radio.",
     "image": "https://raw.githubusercontent.com/jimokulou2-ops/gamesub-overlay/main/docs/images/podcast.webp",
     "avatar": "https://avatars.githubusercontent.com/u/275679845?v=4",
-    "stars": 4,
+    "stars": 8,
     "forks": 0,
     "pushedAt": "2026-12-08T15:20:58Z",
     "createdAt": "2026-12-07T23:54:41Z",
@@ -315,7 +1491,7 @@
    "also": [],
    "listedAt": "2026-12-10T11:40:48.922Z",
    "createdAt": "2026-12-10T03:44:40.980Z",
-   "likes": 0,
+   "likes": 1,
    "works": [
     {
      "build": "cnf",
@@ -326,7 +1502,26 @@
     }
    ],
    "endorsePoints": 0,
-   "gh": null,
+   "gh": {
+    "fullName": "bcortezf/VI-MP",
+    "description": "VI:MP: a multiplayer mode for GTA VI under larp, with dedicated servers and FiveM-style Lua resources. Fan project, early and experimental.",
+    "lead": "A multiplayer mode for GTA VI (Xbox Series 1.0.2.1) running under larp, in the spirit of FiveM and alt:V: a dedicated server that holds the players, and a client plugin in each game. The goal is to run FiveM resources (fxmanifest.lua, server.cfg, Lua client…",
+    "image": "https://raw.githubusercontent.com/bcortezf/VI-MP/main/design/screenshots/banner.png",
+    "avatar": "https://avatars.githubusercontent.com/u/51462063?v=4",
+    "stars": 1,
+    "forks": 0,
+    "pushedAt": "2026-12-10T21:04:27Z",
+    "createdAt": "2026-12-10T03:29:06Z",
+    "licence": "MIT",
+    "language": "C++",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v0.2.4",
+     "at": "2026-12-10T21:30:15Z"
+    }
+   },
    "trending": 0,
    "today": 0,
    "stale": false
@@ -339,13 +1534,20 @@
    "also": [],
    "listedAt": "2026-12-10T11:40:50.377Z",
    "createdAt": "2026-12-10T03:44:19.035Z",
-   "likes": 0,
+   "likes": 4,
    "works": [
     {
      "build": "cnf",
      "name": "LarpCity",
-     "yes": 1,
-     "n": 1,
+     "yes": 4,
+     "n": 4,
+     "dev": true
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 2,
+     "n": 2,
      "dev": true
     },
     {
@@ -419,13 +1621,6 @@
      "dev": true
     },
     {
-     "build": "larp-amd",
-     "name": "larp-amd",
-     "yes": 1,
-     "n": 1,
-     "dev": true
-    },
-    {
      "build": "larp-xmem",
      "name": "larp-xmem",
      "yes": 1,
@@ -489,9 +1684,9 @@
     "lead": "A Windows launcher for the community PC runtimes of Grand Theft Auto VI. Kira installs other people's runtime builds, keeps them up to date, starts the game with the one you choose and checks whether your PC is ready.",
     "image": "https://raw.githubusercontent.com/realBritakee/Kira-Launcher/main/screenshots/play.png",
     "avatar": "https://avatars.githubusercontent.com/u/127439938?v=4",
-    "stars": 2,
+    "stars": 4,
     "forks": 0,
-    "pushedAt": "2026-12-10T07:24:03Z",
+    "pushedAt": "2026-12-10T16:57:08Z",
     "createdAt": "2026-12-04T17:41:10Z",
     "licence": "GPL-3.0",
     "language": "Rust",
@@ -506,8 +1701,8 @@
     "homepage": "https://realbritakee.github.io/Kira-Launcher/",
     "archived": false,
     "release": {
-     "tag": "v1.3.1",
-     "at": "2026-12-10T07:24:03Z"
+     "tag": "v1.3.2",
+     "at": "2026-12-10T16:57:09Z"
     }
    },
    "trending": 0,
@@ -522,7 +1717,7 @@
    "also": [],
    "listedAt": "2026-12-10T11:40:51.641Z",
    "createdAt": "2026-12-10T03:25:51.429Z",
-   "likes": 0,
+   "likes": 1,
    "works": [
     {
      "build": "cnf",
@@ -602,9 +1797,9 @@
     "lead": "The AMD-first compatibility launcher. Discover, install and run community Xbox Series compatibility builds, tuned for Radeon.",
     "image": "https://raw.githubusercontent.com/HeavyFeetDev/ember-launcher/main/assets/screenshots/builds.png",
     "avatar": "https://avatars.githubusercontent.com/u/360870314?v=4",
-    "stars": 0,
+    "stars": 2,
     "forks": 0,
-    "pushedAt": "2026-12-10T11:26:45Z",
+    "pushedAt": "2026-12-10T15:55:24Z",
     "createdAt": "2026-12-09T08:12:06Z",
     "licence": "GPL-3.0",
     "language": "C#",
@@ -619,8 +1814,8 @@
     "homepage": "https://github.com/HeavyFeetDev/ember-launcher/releases/latest",
     "archived": false,
     "release": {
-     "tag": "v1.5.2",
-     "at": "2026-12-10T11:26:46Z"
+     "tag": "v1.8.0",
+     "at": "2026-12-10T15:55:25Z"
     }
    },
    "trending": 0,
@@ -670,12 +1865,12 @@
    "gh": {
     "fullName": "PEVsufferer/ViceASI",
     "description": "Small, auditable x64 proxy ASI loader (dinput8 / winmm / version)",
-    "lead": "A small, readable x64 ASI loader. Drop one DLL next to a game and it loads your .asi plugins at startup.",
+    "lead": "A small, readable x64 ASI loader with a native Setup & Plugin Manager. One DLL next to a game loads your .asi plugins at startup, and ViceASI-Setup.exe installs it for you.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/248803271?v=4",
-    "stars": 0,
+    "stars": 2,
     "forks": 0,
-    "pushedAt": "2026-12-10T02:33:20Z",
+    "pushedAt": "2026-12-10T12:57:07Z",
     "createdAt": "2026-12-10T02:26:09Z",
     "licence": "GPL-3.0",
     "language": "C++",
@@ -683,8 +1878,8 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v1.0.0",
-     "at": "2026-12-10T02:35:06Z"
+     "tag": "v1.1.0",
+     "at": "2026-12-10T12:54:04Z"
     }
    },
    "trending": 0,
@@ -716,9 +1911,9 @@
     "lead": "Turn GTA VI Story Mode into a seamless 2, 3, or 4-player co-op experience — locally or online via Parsec. Created by @vyksav",
     "image": "https://raw.githubusercontent.com/vyksav/4PlayersCoop/main/docs/GTAVI-Coop-Image1.jpg",
     "avatar": "https://avatars.githubusercontent.com/u/266433480?v=4",
-    "stars": 27,
-    "forks": 0,
-    "pushedAt": "2026-12-10T06:52:39Z",
+    "stars": 41,
+    "forks": 1,
+    "pushedAt": "2026-12-10T20:25:01Z",
     "createdAt": "2026-12-09T22:40:30Z",
     "licence": "No licence",
     "language": "C++",
@@ -753,9 +1948,9 @@
     "lead": "AI NPCs for GTA VI story mode. Talk to anyone in Vice City by typing or with your microphone, and they answer out loud, remember you, text you, come over and get on with their own lives.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/24349974?v=4",
-    "stars": 6,
+    "stars": 10,
     "forks": 1,
-    "pushedAt": "2026-12-10T01:44:28Z",
+    "pushedAt": "2026-12-10T19:34:57Z",
     "createdAt": "2026-12-10T01:33:30Z",
     "licence": "MIT",
     "language": "C++",
@@ -763,8 +1958,8 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "2.0.1",
-     "at": "2026-12-10T01:44:29Z"
+     "tag": "2.0.16",
+     "at": "2026-12-10T19:32:17Z"
     }
    },
    "trending": 0,
@@ -788,7 +1983,7 @@
     "lead": "First-person driving camera dynamics for build 1.0.2.1.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/22706199?v=4",
-    "stars": 1,
+    "stars": 2,
     "forks": 0,
     "pushedAt": "2026-12-10T10:31:57Z",
     "createdAt": "2026-12-08T22:21:28Z",
@@ -823,7 +2018,7 @@
     "lead": "Play the whole game as Vicki in place of Lucia: her own face, freckles, tattoos, hair and outfits, with Lucia's moves, voice, phone, missions and cutscenes unchanged. Jason stays himself.",
     "image": "https://raw.githubusercontent.com/Sweet-Victory/vicki-mod/main/images/vicky-apartment.jpg",
     "avatar": "https://avatars.githubusercontent.com/u/98639936?v=4",
-    "stars": 17,
+    "stars": 19,
     "forks": 1,
     "pushedAt": "2026-12-10T01:24:01Z",
     "createdAt": "2026-12-03T17:45:25Z",
@@ -873,7 +2068,7 @@
     "lead": "A Kerosene addon for GTA VI on larp and Vodka: your PC's music plays in your car.",
     "image": "https://raw.githubusercontent.com/Yannam-Builds/spotify-radio-kerosene/main/docs/screenshot.png",
     "avatar": "https://avatars.githubusercontent.com/u/102364239?v=4",
-    "stars": 4,
+    "stars": 5,
     "forks": 0,
     "pushedAt": "2026-12-10T00:42:33Z",
     "createdAt": "2026-12-10T00:42:17Z",
@@ -916,8 +2111,8 @@
     "lead": "Multiplayer for GTA VI on PC, in the style of FiveM",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/91030858?v=4",
-    "stars": 7,
-    "forks": 2,
+    "stars": 11,
+    "forks": 3,
     "pushedAt": "2026-12-10T10:08:27Z",
     "createdAt": "2026-12-08T00:49:07Z",
     "licence": "No licence",
@@ -938,7 +2133,7 @@
    "id": "projectmandy",
    "name": "ProjectMandy",
    "repo": "d8ahazard/ProjectMandy",
-   "category": "menus",
+   "category": "launchers",
    "also": [],
    "listedAt": "2026-12-10T00:48:12.230Z",
    "createdAt": "2026-12-10T00:45:17.891Z",
@@ -951,18 +2146,18 @@
     "lead": "Make it yours. A single-player trainer, launcher and experimental creator SDK for building and sharing your own tools.",
     "image": "https://raw.githubusercontent.com/d8ahazard/ProjectMandy/main/assets/projectmandy-banner.png",
     "avatar": "https://avatars.githubusercontent.com/u/1633844?v=4",
-    "stars": 10,
+    "stars": 11,
     "forks": 0,
-    "pushedAt": "2026-12-10T06:05:57Z",
+    "pushedAt": "2026-12-10T18:39:38Z",
     "createdAt": "2026-12-01T01:44:49Z",
     "licence": "GPL-3.0",
     "language": "C++",
     "topics": [
      "cpp",
-     "experimental",
+     "larpcity",
      "modding",
      "python",
-     "single-player"
+     "rust"
     ],
     "homepage": null,
     "archived": false,
@@ -989,7 +2184,7 @@
     "lead": "Drop-in patch sets for the VIctory Linux fork (coasting-villain), larp-linux and the GIMZZY build of larp. GPL-3.0 like the fork.",
     "image": "https://raw.githubusercontent.com/Villain-GH/victory-mods/main/docs/first-person.jpg",
     "avatar": "https://avatars.githubusercontent.com/u/177366759?v=4",
-    "stars": 7,
+    "stars": 8,
     "forks": 0,
     "pushedAt": "2026-12-10T02:11:45Z",
     "createdAt": "2026-12-04T02:49:55Z",
@@ -1024,7 +2219,7 @@
     "lead": "QuicksilverVI is a VISE plugin for GTA VI 1.0.2.1. It gives powers to Jason and Lucia by slowing time to 0.05x while they keep their real-time movement, animation and physics. Optional abilities add heavy mass, a sky-blue trail, touch ragdoll, smash-through…",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/217112072?v=4",
-    "stars": 3,
+    "stars": 5,
     "forks": 0,
     "pushedAt": "2026-12-09T19:58:13Z",
     "createdAt": "2026-12-09T00:15:57Z",
@@ -1052,7 +2247,7 @@
    ],
    "listedAt": "2026-12-09T23:58:55.544Z",
    "createdAt": "2026-12-09T23:58:55.544Z",
-   "likes": 1,
+   "likes": 2,
    "works": [],
    "endorsePoints": 0,
    "gh": {
@@ -1061,7 +2256,7 @@
     "lead": "A mod for larp-winner: go anywhere in the game world. Version V1.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/333115701?v=4",
-    "stars": 9,
+    "stars": 15,
     "forks": 0,
     "pushedAt": "2026-12-09T06:44:36Z",
     "createdAt": "2026-12-09T06:35:12Z",
@@ -1096,7 +2291,7 @@
     "lead": "Talk to anyone on the street in GTA VI with your own voice, and they answer out loud, in character. A mod for the larp build with the VISE script loader.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/333115701?v=4",
-    "stars": 6,
+    "stars": 9,
     "forks": 0,
     "pushedAt": "2026-12-09T23:35:57Z",
     "createdAt": "2026-12-09T23:34:08Z",
@@ -1126,8 +2321,15 @@
    ],
    "listedAt": "2026-12-09T23:58:55.542Z",
    "createdAt": "2026-12-09T23:58:55.542Z",
-   "likes": 1,
-   "works": [],
+   "likes": 2,
+   "works": [
+    {
+     "build": "cnf",
+     "name": "LarpCity",
+     "yes": 1,
+     "n": 1
+    }
+   ],
    "endorsePoints": 0,
    "gh": {
     "fullName": "TideOPL/GotTwoApples",
@@ -1135,9 +2337,9 @@
     "lead": "An open-source DirectX 12 trainer menu and experimental free-roam co-op mod for the Xbox Series game build 1.0.2.1 running on PC under LarpCity (larp.exe).",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/57710757?v=4",
-    "stars": 5,
-    "forks": 0,
-    "pushedAt": "2026-12-10T03:08:48Z",
+    "stars": 13,
+    "forks": 1,
+    "pushedAt": "2026-12-10T21:22:10Z",
     "createdAt": "2026-12-08T12:51:19Z",
     "licence": "GPL-3.0",
     "language": "Rust",
@@ -1161,7 +2363,7 @@
    "also": [],
    "listedAt": "2026-12-09T23:58:55.541Z",
    "createdAt": "2026-12-09T23:58:55.541Z",
-   "likes": 0,
+   "likes": 1,
    "works": [],
    "endorsePoints": 0,
    "gh": {
@@ -1170,7 +2372,7 @@
     "lead": "A standalone Windows installer and DXGI artwork-replacement mod for GTA VI (Xbox Series 1.0.2.1) on Larp and Darner — with Xbox, PlayStation, Nintendo Switch, and Keyboard + Mouse button icons.",
     "image": "https://raw.githubusercontent.com/thyaguster/gta-vi-controller-icons-mod/main/docs/installer-main.png",
     "avatar": "https://avatars.githubusercontent.com/u/27382032?v=4",
-    "stars": 5,
+    "stars": 10,
     "forks": 0,
     "pushedAt": "2026-12-10T05:04:20Z",
     "createdAt": "2026-12-07T00:53:24Z",
@@ -1196,7 +2398,7 @@
    "also": [],
    "listedAt": "2026-12-09T23:55:02.827Z",
    "createdAt": "2026-12-09T23:45:18.566Z",
-   "likes": 1,
+   "likes": 2,
    "works": [
     {
      "build": "cnf",
@@ -1213,9 +2415,9 @@
     "lead": "Play your YouTube or YouTube Music playlists through a custom GTA VI station in Story Mode. Once configured, the station plays without an open browser window.",
     "image": "https://raw.githubusercontent.com/dkznnsx/yt-playlist-radio/main/docs/images/radio-wheel.png",
     "avatar": "https://avatars.githubusercontent.com/u/367164417?v=4",
-    "stars": 4,
+    "stars": 8,
     "forks": 0,
-    "pushedAt": "2026-12-09T23:59:18Z",
+    "pushedAt": "2026-12-10T14:22:13Z",
     "createdAt": "2026-12-09T23:22:30Z",
     "licence": "No licence",
     "language": null,
@@ -1223,8 +2425,8 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v1.0.0",
-     "at": "2026-12-09T23:40:21Z"
+     "tag": "v1.1.0",
+     "at": "2026-12-10T14:22:14Z"
     }
    },
    "trending": 0,
@@ -1270,7 +2472,7 @@
     "lead": "VImenu is a single-player mod menu and trainer for DirectX 12: God Mode, super jump, anti-gravity vehicles, instant braking, weapon loadouts, weather and time control, and teleportation. It is one file, VImenu.asi, loaded by a standard ASI loader or by VISE.",
     "image": "https://raw.githubusercontent.com/PEVsufferer/VImenu/main/docs/images/overlay.png",
     "avatar": "https://avatars.githubusercontent.com/u/248803271?v=4",
-    "stars": 5,
+    "stars": 7,
     "forks": 0,
     "pushedAt": "2026-12-10T01:51:08Z",
     "createdAt": "2026-12-09T19:04:28Z",
@@ -1284,8 +2486,8 @@
      "at": "2026-12-10T01:53:01Z"
     }
    },
-   "trending": 4,
-   "today": 4,
+   "trending": 6,
+   "today": 6,
    "stale": false
   },
   {
@@ -1335,9 +2537,9 @@
     "lead": "Emergency lights and siren in stages for GTA VI. Tap the siren button once for lights only, again for the siren, and a third time for off.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/71161375?v=4",
-    "stars": 4,
+    "stars": 6,
     "forks": 0,
-    "pushedAt": "2026-12-10T01:31:31Z",
+    "pushedAt": "2026-12-10T13:02:50Z",
     "createdAt": "2026-12-09T21:14:05Z",
     "licence": "GPL-3.0",
     "language": "Luau",
@@ -1352,12 +2554,12 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v1.0.1",
-     "at": "2026-12-09T21:54:15Z"
+     "tag": "v1.1.0",
+     "at": "2026-12-10T13:02:50Z"
     }
    },
-   "trending": 3,
-   "today": 3,
+   "trending": 5,
+   "today": 5,
    "stale": false
   },
   {
@@ -1404,7 +2606,7 @@
     "avatar": "https://avatars.githubusercontent.com/u/83509294?v=4",
     "stars": 5,
     "forks": 0,
-    "pushedAt": "2026-12-10T09:49:54Z",
+    "pushedAt": "2026-12-10T16:06:07Z",
     "createdAt": "2026-12-09T17:10:07Z",
     "licence": "MPL-2.0",
     "language": "Rust",
@@ -1444,13 +2646,13 @@
    "endorsePoints": 0,
    "gh": {
     "fullName": "elaaabozak/VI-SP",
-    "description": "VI-SP / VI-MP -  One-Click Setup & Play",
+    "description": "VI-AIO (SP/MP)",
     "lead": "Unofficial fan project. Not affiliated with, endorsed by or connected to Rockstar Games or Take-Two Interactive. No game files are included or linked here: you need your own, legally obtained copy of the game.",
-    "image": "https://raw.githubusercontent.com/elaaabozak/VI-SP/main/docs/screenshot-1.0.3.png",
+    "image": "https://github.com/user-attachments/assets/269bfc15-23f8-4075-aae2-6cd2899bd7b1",
     "avatar": "https://avatars.githubusercontent.com/u/367114284?v=4",
-    "stars": 6,
+    "stars": 7,
     "forks": 0,
-    "pushedAt": "2026-12-10T07:49:56Z",
+    "pushedAt": "2026-12-10T20:27:49Z",
     "createdAt": "2026-12-09T19:34:29Z",
     "licence": "GPL-3.0",
     "language": "HLSL",
@@ -1462,8 +2664,8 @@
      "at": "2026-12-10T07:46:48Z"
     }
    },
-   "trending": 4,
-   "today": 4,
+   "trending": 5,
+   "today": 5,
    "stale": false
   },
   {
@@ -1508,7 +2710,7 @@
     "lead": "FreeCam, Teleport & Benchmarker — a lightweight DirectX 12 camera .asi plugin with a Vice-Neon trainer overlay, simultaneous Controller + Keyboard/Mouse navigation, and persisted waypoint tours.",
     "image": "https://raw.githubusercontent.com/PEVsufferer/ViceCam/main/github%20screenshots/Screenshot%20%28121%29.png",
     "avatar": "https://avatars.githubusercontent.com/u/248803271?v=4",
-    "stars": 3,
+    "stars": 6,
     "forks": 0,
     "pushedAt": "2026-12-10T01:58:57Z",
     "createdAt": "2026-12-09T00:20:05Z",
@@ -1522,8 +2724,8 @@
      "at": "2026-12-10T02:00:48Z"
     }
    },
-   "trending": 1,
-   "today": 1,
+   "trending": 4,
+   "today": 4,
    "stale": false
   },
   {
@@ -1543,9 +2745,9 @@
     "lead": "A keyboard and mouse trainer for LARP story mode on Windows. Set your balance, adjust player stats, clear a wanted level or enable a toggle from the panel or with a numpad shortcut. The panel shows active toggles in green and plays different sounds when you…",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/76078963?v=4",
-    "stars": 6,
+    "stars": 7,
     "forks": 0,
-    "pushedAt": "2026-12-10T02:26:21Z",
+    "pushedAt": "2026-12-10T11:12:13Z",
     "createdAt": "2026-12-08T07:04:23Z",
     "licence": "GPL-3.0",
     "language": "C#",
@@ -1557,8 +2759,8 @@
      "at": "2026-12-10T01:15:16Z"
     }
    },
-   "trending": 3,
-   "today": 3,
+   "trending": 4,
+   "today": 4,
    "stale": false
   },
   {
@@ -1569,7 +2771,7 @@
    "also": [],
    "listedAt": "2026-12-09T15:25:32.489Z",
    "createdAt": "2026-12-09T10:11:55.999Z",
-   "likes": 4,
+   "likes": 5,
    "works": [
     {
      "build": "cnf",
@@ -1582,12 +2784,12 @@
    "gh": {
     "fullName": "iamdopamine/Meritline",
     "description": "A lightweight, native achievement overlay with real-time tracking, automatic localization, minimalist UI, and seamless Xbox controller integration.",
-    "lead": "A native, lightweight achievement overlay designed to restore the console achievement experience on PC.",
-    "image": "https://github.com/user-attachments/assets/05bd6cb5-5700-4f47-8a2b-03000ca44590",
+    "lead": "A native, lightweight achievement overlay for unofficial GTA VI PC runtimes, designed to restore the console achievement experience on PC.",
+    "image": "https://github.com/user-attachments/assets/9cba3142-9176-4d1a-adc0-67b8790d3cc8",
     "avatar": "https://avatars.githubusercontent.com/u/80863527?v=4",
-    "stars": 22,
+    "stars": 29,
     "forks": 0,
-    "pushedAt": "2026-12-09T01:53:00Z",
+    "pushedAt": "2026-12-10T14:28:21Z",
     "createdAt": "2026-12-08T14:28:04Z",
     "licence": "Custom licence",
     "language": "Rust",
@@ -1596,8 +2798,8 @@
     "archived": false,
     "release": null
    },
-   "trending": 9,
-   "today": 9,
+   "trending": 16,
+   "today": 16,
    "stale": false
   },
   {
@@ -1638,7 +2840,7 @@
     "avatar": "https://avatars.githubusercontent.com/u/363291334?v=4",
     "stars": 4,
     "forks": 0,
-    "pushedAt": "2026-12-10T08:32:18Z",
+    "pushedAt": "2026-12-10T18:27:27Z",
     "createdAt": "2026-12-09T02:59:52Z",
     "licence": "GPL-3.0",
     "language": "Rust",
@@ -1646,8 +2848,8 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v0.3.3",
-     "at": "2026-12-09T21:12:52Z"
+     "tag": "v0.3.5",
+     "at": "2026-12-10T18:27:09Z"
     }
    },
    "trending": 2,
@@ -1662,7 +2864,7 @@
    "also": [],
    "listedAt": "2026-12-09T22:54:58.219Z",
    "createdAt": "2026-12-09T00:58:49.730Z",
-   "likes": 1,
+   "likes": 2,
    "works": [],
    "endorsePoints": 0,
    "gh": {
@@ -1671,9 +2873,9 @@
     "lead": "A window to download, build, prepare and start VIctory and its forks on Windows, and to see what each of them really runs at on your PC.",
     "image": "https://raw.githubusercontent.com/DismalWraps/VIctory-Launcher/main/docs/screenshots/play.png",
     "avatar": "https://avatars.githubusercontent.com/u/362343939?v=4",
-    "stars": 53,
-    "forks": 6,
-    "pushedAt": "2026-12-07T10:35:21Z",
+    "stars": 54,
+    "forks": 5,
+    "pushedAt": "2026-12-10T12:34:19Z",
     "createdAt": "2026-11-28T14:57:29Z",
     "licence": "GPL-3.0",
     "language": "PowerShell",
@@ -1681,12 +2883,12 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v1.6.0",
-     "at": "2026-12-07T10:22:53Z"
+     "tag": "v1.7.1",
+     "at": "2026-12-10T12:36:35Z"
     }
    },
-   "trending": 3,
-   "today": 3,
+   "trending": 4,
+   "today": 4,
    "stale": false
   },
   {
@@ -1697,7 +2899,7 @@
    "also": [],
    "listedAt": "2026-12-09T09:35:05.887Z",
    "createdAt": "2026-12-08T22:31:50.349Z",
-   "likes": 3,
+   "likes": 4,
    "works": [
     {
      "build": "cnf",
@@ -1712,15 +2914,15 @@
      "n": 1
     }
    ],
-   "endorsePoints": 5,
+   "endorsePoints": 6,
    "gh": {
     "fullName": "Satanas1275/Kerosene-multiplayer",
     "description": "A multiplayer mod for Victory Kerosene mod menu !",
     "lead": "Co-op for America on ViceHook: the players of a lobby see each other in free roam. Built as Multi.asi, installed beside ViceHook.dll.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/107134873?v=4",
-    "stars": 11,
-    "forks": 1,
+    "stars": 14,
+    "forks": 3,
     "pushedAt": "2026-12-10T09:57:09Z",
     "createdAt": "2026-12-07T09:54:37Z",
     "licence": "Custom licence",
@@ -1733,8 +2935,8 @@
      "at": "2026-12-09T20:49:22Z"
     }
    },
-   "trending": 2,
-   "today": 2,
+   "trending": 5,
+   "today": 5,
    "stale": false
   },
   {
@@ -1752,6 +2954,12 @@
      "name": "LarpCity",
      "yes": 1,
      "n": 1
+    },
+    {
+     "build": "larp-amd",
+     "name": "larp-amd",
+     "yes": 1,
+     "n": 1
     }
    ],
    "endorsePoints": 6,
@@ -1761,8 +2969,8 @@
     "lead": "Play the whole game as Mandy, in place of Lucia: gameplay, missions and cutscenes. One file, no menu, nothing to set up.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/88252370?v=4",
-    "stars": 20,
-    "forks": 0,
+    "stars": 22,
+    "forks": 1,
     "pushedAt": "2026-12-08T23:21:15Z",
     "createdAt": "2026-12-08T18:21:13Z",
     "licence": "GPL-3.0",
@@ -1772,8 +2980,8 @@
     "archived": false,
     "release": null
    },
-   "trending": 7,
-   "today": 7,
+   "trending": 9,
+   "today": 9,
    "stale": false
   },
   {
@@ -1784,7 +2992,7 @@
    "also": [],
    "listedAt": "2026-12-08T21:19:49.270Z",
    "createdAt": "2026-12-08T18:38:37.946Z",
-   "likes": 3,
+   "likes": 4,
    "works": [
     {
      "build": "cnf",
@@ -1806,7 +3014,7 @@
     "lead": "Ultra-lightweight in-process DX12 performance overlay and FrameView-compatible CSV benchmarker.",
     "image": "https://raw.githubusercontent.com/PEVsufferer/ViceMon/main/docs/screenshots/hud-outrun.png",
     "avatar": "https://avatars.githubusercontent.com/u/248803271?v=4",
-    "stars": 6,
+    "stars": 10,
     "forks": 0,
     "pushedAt": "2026-12-10T02:06:34Z",
     "createdAt": "2026-12-08T17:42:59Z",
@@ -1827,8 +3035,8 @@
      "at": "2026-12-10T02:07:59Z"
     }
    },
-   "trending": 1,
-   "today": 0,
+   "trending": 5,
+   "today": 4,
    "stale": false
   },
   {
@@ -1839,7 +3047,7 @@
    "also": [],
    "listedAt": "2026-12-08T13:30:18.218Z",
    "createdAt": "2026-12-08T13:30:18.218Z",
-   "likes": 5,
+   "likes": 6,
    "works": [
     {
      "build": "cnf",
@@ -1861,7 +3069,7 @@
     "lead": "Play the game with any story character in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.",
     "image": "https://raw.githubusercontent.com/Sweet-Victory/protagonist-swap-mod/main/images/vicki-and-raul-story-scene.jpg",
     "avatar": "https://avatars.githubusercontent.com/u/98639936?v=4",
-    "stars": 78,
+    "stars": 85,
     "forks": 2,
     "pushedAt": "2026-12-09T14:59:17Z",
     "createdAt": "2026-12-06T00:49:18Z",
@@ -1875,8 +3083,8 @@
      "at": "2026-12-09T14:58:21Z"
     }
    },
-   "trending": 19,
-   "today": 9,
+   "trending": 26,
+   "today": 16,
    "stale": false
   },
   {
@@ -1909,7 +3117,7 @@
     "lead": "Manual 6 is a semi-realistic manual gearbox for GTA VI (Xbox Series build 1.0.2.1) on VIctory-family PC layers (VIctory forks, Darner, cherrypick and other Rust forks of VIctory), played with a controller.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/130250208?v=4",
-    "stars": 14,
+    "stars": 17,
     "forks": 0,
     "pushedAt": "2026-12-07T04:17:15Z",
     "createdAt": "2026-12-04T22:22:12Z",
@@ -1920,8 +3128,8 @@
     "archived": false,
     "release": null
    },
-   "trending": 2,
-   "today": 0,
+   "trending": 5,
+   "today": 3,
    "stale": false
   },
   {
@@ -1941,9 +3149,9 @@
     "lead": "A mod manager and launcher for GTA VI on PC. Browse, install and update mods, manage profiles and publish from Creator Studio.",
     "image": "https://raw.githubusercontent.com/figa-0/vicemods6-shared/main/docs/design/screens/app-dashboard.png",
     "avatar": "https://avatars.githubusercontent.com/u/365350710?v=4",
-    "stars": 22,
+    "stars": 25,
     "forks": 1,
-    "pushedAt": "2026-12-10T10:48:53Z",
+    "pushedAt": "2026-12-10T18:45:22Z",
     "createdAt": "2026-12-05T23:58:52Z",
     "licence": "No licence",
     "language": "Rust",
@@ -1951,12 +3159,12 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "app-v0.2.14",
-     "at": "2026-12-09T17:16:39Z"
+     "tag": "app-v0.3.1",
+     "at": "2026-12-10T17:51:42Z"
     }
    },
-   "trending": 12,
-   "today": 4,
+   "trending": 15,
+   "today": 7,
    "stale": false
   },
   {
@@ -1984,7 +3192,7 @@
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/202499365?v=4",
     "stars": 19,
-    "forks": 0,
+    "forks": 1,
     "pushedAt": "2026-12-08T21:02:09Z",
     "createdAt": "2026-12-07T02:28:04Z",
     "licence": "GPL-3.0",
@@ -2025,7 +3233,7 @@
     "lead": "A launcher for [larp][larp] and [Darner][darner], which run the Xbox Series build of GTA VI on Windows.",
     "image": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/play.png",
     "avatar": "https://avatars.githubusercontent.com/u/60386439?v=4",
-    "stars": 53,
+    "stars": 54,
     "forks": 6,
     "pushedAt": "2026-12-10T07:31:53Z",
     "createdAt": "2026-12-06T03:01:55Z",
@@ -2039,8 +3247,8 @@
      "at": "2026-12-10T07:31:54Z"
     }
    },
-   "trending": 24,
-   "today": 7,
+   "trending": 25,
+   "today": 8,
    "stale": false
   },
   {
@@ -2051,7 +3259,7 @@
    "also": [],
    "listedAt": "2026-12-08T14:25:46.411Z",
    "createdAt": "2026-12-08T13:30:13.471Z",
-   "likes": 12,
+   "likes": 13,
    "works": [
     {
      "build": "cnf",
@@ -2073,9 +3281,9 @@
     "lead": "A lightweight, beginner-friendly Windows & Linux (Beta) desktop launcher for Androtim/MiniXS built with Tauri v2, Rust, and React/TypeScript.",
     "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/143963999?v=4",
-    "stars": 34,
-    "forks": 4,
-    "pushedAt": "2026-12-10T10:37:27Z",
+    "stars": 42,
+    "forks": 5,
+    "pushedAt": "2026-12-10T21:34:22Z",
     "createdAt": "2026-12-01T11:38:02Z",
     "licence": "GPL-3.0",
     "language": "Rust",
@@ -2083,12 +3291,12 @@
     "homepage": "https://playability.minixs.dev",
     "archived": false,
     "release": {
-     "tag": "v0.2.14",
-     "at": "2026-12-10T00:54:54Z"
+     "tag": "v0.2.16",
+     "at": "2026-12-10T18:07:21Z"
     }
    },
-   "trending": 22,
-   "today": 14,
+   "trending": 30,
+   "today": 22,
    "stale": false
   },
   {
@@ -2099,13 +3307,13 @@
    "also": [],
    "listedAt": "2026-12-08T12:35:29.383Z",
    "createdAt": "2026-12-08T12:35:29.383Z",
-   "likes": 13,
+   "likes": 15,
    "works": [
     {
      "build": "cnf",
      "name": "LarpCity",
-     "yes": 11,
-     "n": 12,
+     "yes": 12,
+     "n": 13,
      "dev": true
     },
     {
@@ -2119,14 +3327,14 @@
      "build": "larp-amd",
      "name": "larp-amd",
      "yes": 5,
-     "n": 6,
+     "n": 7,
      "dev": true
     },
     {
      "build": "minixs",
      "name": "MiniXS",
-     "yes": 2,
-     "n": 2
+     "yes": 3,
+     "n": 3
     },
     {
      "build": "vodka",
@@ -2142,8 +3350,8 @@
     "lead": "A story-mode menu for GTA VI (Xbox Series build 1.0.2.1) running under VIctory, foxhound, darner, larp (listed as CNF, including forks of it such as GIMZZY's build, larp-amd and Nerr), Ocean Drive or Vodka, built on the ViceHook SDK. Offline only.",
     "image": "https://github.com/user-attachments/assets/b0f86cd1-7500-45b1-8f2f-5f3111240581",
     "avatar": "https://avatars.githubusercontent.com/u/196281844?v=4",
-    "stars": 322,
-    "forks": 34,
+    "stars": 350,
+    "forks": 37,
     "pushedAt": "2026-12-09T21:35:03Z",
     "createdAt": "2026-12-03T21:40:03Z",
     "licence": "MIT",
@@ -2163,8 +3371,8 @@
      "at": "2026-12-09T21:35:06Z"
     }
    },
-   "trending": 132,
-   "today": 49,
+   "trending": 160,
+   "today": 77,
    "stale": false
   },
   {
@@ -2175,13 +3383,13 @@
    "also": [],
    "listedAt": "2026-12-08T12:39:36.382Z",
    "createdAt": "2026-12-08T12:34:29.779Z",
-   "likes": 44,
+   "likes": 48,
    "works": [
     {
      "build": "cnf",
      "name": "LarpCity",
-     "yes": 20,
-     "n": 20
+     "yes": 21,
+     "n": 21
     },
     {
      "build": "fatality",
@@ -2192,8 +3400,8 @@
     {
      "build": "larp-amd",
      "name": "larp-amd",
-     "yes": 4,
-     "n": 4
+     "yes": 5,
+     "n": 5
     },
     {
      "build": "larp-xmem",
@@ -2212,12 +3420,12 @@
    "gh": {
     "fullName": "isaac-btw/AmericasLauncher",
     "description": "A modern Windows launcher that automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers on Windows — with live port progress tracking built in.",
-    "lead": "☕ BUY ME A COFFEE You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free!",
+    "lead": "☕ BUY ME A COFFEE You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free! BNB Smart Chain wallet (BEP-20) (Only for AI membership purchases.)",
     "image": "https://raw.githubusercontent.com/isaac-btw/AmericasLauncher/main/docs/images/home-view.png",
     "avatar": "https://avatars.githubusercontent.com/u/350540076?v=4",
-    "stars": 2835,
-    "forks": 230,
-    "pushedAt": "2026-12-10T01:40:50Z",
+    "stars": 2912,
+    "forks": 240,
+    "pushedAt": "2026-12-10T21:34:31Z",
     "createdAt": "2026-11-25T11:02:41Z",
     "licence": "GPL-3.0",
     "language": "C#",
@@ -2230,12 +3438,12 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v2.6.6",
-     "at": "2026-12-10T01:40:51Z"
+     "tag": "v2.6.9",
+     "at": "2026-12-10T20:46:17Z"
     }
    },
-   "trending": 208,
-   "today": 51,
+   "trending": 285,
+   "today": 128,
    "stale": false
   },
   {
@@ -2246,7 +3454,7 @@
    "also": [],
    "listedAt": "2026-12-08T12:39:36.885Z",
    "createdAt": "2026-12-08T12:27:31.872Z",
-   "likes": 3,
+   "likes": 4,
    "works": [
     {
      "build": "cnf",
@@ -2271,12 +3479,12 @@
    "gh": {
     "fullName": "Modmee/modmee-character-editor",
     "description": "In-game character editor for GTA VI: body sliders with the game's own names, size, bounce, clothes fit and whole looks. Press F5. A VISE plugin.",
-    "lead": "An in-game character editor for GTA VI. Press F5 and reshape the character you play: body sliders with the game's own names, size, bounce, clothes fit, skin tone, the game's own hair, makeup, tattoos, clothes and jewellery, or the whole look of another adult…",
+    "lead": "An in-game character editor for GTA VI. Press F5 (on a controller: hold RB , then press D-pad Right ) and reshape the character you play: body sliders with the game's own names, size, bounce, clothes fit, skin tone, the game's own hair, makeup, tattoos,…",
     "image": "https://raw.githubusercontent.com/Modmee/modmee-character-editor/main/assets/banner.png",
     "avatar": "https://avatars.githubusercontent.com/u/366340173?v=4",
-    "stars": 28,
+    "stars": 41,
     "forks": 1,
-    "pushedAt": "2026-12-10T06:23:40Z",
+    "pushedAt": "2026-12-10T20:07:45Z",
     "createdAt": "2026-12-08T05:02:25Z",
     "licence": "GPL-3.0",
     "language": "C++",
@@ -2291,12 +3499,12 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v0.25.3",
-     "at": "2026-12-10T06:23:40Z"
+     "tag": "v0.26.2",
+     "at": "2026-12-10T18:24:49Z"
     }
    },
-   "trending": 24,
-   "today": 8,
+   "trending": 37,
+   "today": 21,
    "stale": false
   },
   {
@@ -2309,7 +3517,7 @@
    ],
    "listedAt": "2026-12-08T12:30:05.604Z",
    "createdAt": "2026-12-08T12:23:42.041Z",
-   "likes": 21,
+   "likes": 23,
    "works": [
     {
      "build": "cnf",
@@ -2355,9 +3563,9 @@
     "lead": "A modular DirectX 12 trainer, overlay, and 1:1 shared-world co-op mod menu for Windows.",
     "image": "https://raw.githubusercontent.com/joeplenty/menyoo-dx12/main/docs/screenshots/ui_01_overview.png",
     "avatar": "https://avatars.githubusercontent.com/u/60745560?v=4",
-    "stars": 249,
-    "forks": 25,
-    "pushedAt": "2026-12-10T04:52:28Z",
+    "stars": 278,
+    "forks": 26,
+    "pushedAt": "2026-12-10T19:36:52Z",
     "createdAt": "2026-11-28T00:22:47Z",
     "licence": "Custom licence",
     "language": "PowerShell",
@@ -2372,12 +3580,12 @@
     "homepage": null,
     "archived": false,
     "release": {
-     "tag": "v3.5.0",
-     "at": "2026-12-10T04:53:02Z"
+     "tag": "v3.7.0",
+     "at": "2026-12-10T19:36:54Z"
     }
    },
-   "trending": 78,
-   "today": 20,
+   "trending": 107,
+   "today": 49,
    "stale": false
   },
   {
@@ -2388,7 +3596,7 @@
    "also": [],
    "listedAt": "2026-12-08T12:18:16.915Z",
    "createdAt": "2026-12-08T12:18:16.915Z",
-   "likes": 20,
+   "likes": 21,
    "works": [
     {
      "build": "cnf",
@@ -2434,9 +3642,9 @@
     "lead": "VISE (VI Script Extender) is an open-source mod loader, scripting framework (hot-reloadable Luau + C++ .asi/.so), and built-in trainer menu (vise-menu.asi) for offline single-player GTA VI (1.0.2.1).",
     "image": "https://raw.githubusercontent.com/letilav0/VISE/main/docs/assets/banner.jpg",
     "avatar": "https://avatars.githubusercontent.com/u/280785812?v=4",
-    "stars": 145,
-    "forks": 18,
-    "pushedAt": "2026-12-10T09:45:25Z",
+    "stars": 150,
+    "forks": 20,
+    "pushedAt": "2026-12-10T19:35:23Z",
     "createdAt": "2026-12-03T22:36:32Z",
     "licence": "MIT",
     "language": "C++",
@@ -2455,91 +3663,157 @@
      "at": "2026-12-09T00:57:17Z"
     }
    },
-   "trending": 37,
-   "today": 10,
+   "trending": 42,
+   "today": 15,
    "stale": false
   }
  ],
  "waiting": [],
  "history": {
-  "gta-vi-achievements": {
+  "larp-launcher": {
+   "2026-12-10": 11
+  },
+  "makita-launcher": {},
+  "launchervi": {
    "2026-12-10": 2
+  },
+  "xuma-launcher": {
+   "2026-12-10": 1
+  },
+  "grass": {
+   "2026-12-10": 0
+  },
+  "nightsecond": {
+   "2026-12-10": 2
+  },
+  "scarlett-launcher": {
+   "2026-12-10": 2
+  },
+  "vicky-love": {
+   "2026-12-10": 1
+  },
+  "palmline": {
+   "2026-12-10": 5
+  },
+  "sixm": {
+   "2026-12-10": 31
+  },
+  "simple-camera": {
+   "2026-12-10": 2
+  },
+  "leonida-vr": {
+   "2026-12-10": 1
+  },
+  "larxing": {
+   "2026-12-10": 0
+  },
+  "gta-vi-spotify-radio": {
+   "2026-12-10": 0
+  },
+  "vi-larp-ued-vvc-unlocker": {
+   "2026-12-10": 31
+  },
+  "vicenativeels": {
+   "2026-12-10": 1
+  },
+  "worldsmith-trainer-vi": {},
+  "drivelab": {
+   "2026-12-10": 0
+  },
+  "flyingcarsgtavi": {
+   "2026-12-10": 1
+  },
+  "worldsmith-prone-firing": {
+   "2026-12-10": 1
+  },
+  "larpfpv": {
+   "2026-12-10": 11
+  },
+  "vise-skate": {
+   "2026-12-10": 5
+  },
+  "gta-vi-achievements": {
+   "2026-12-10": 6
   },
   "zoelife": {
-   "2026-12-10": 2
+   "2026-12-10": 3
   },
   "xmp": {
-   "2026-12-10": 1
+   "2026-12-10": 2
   },
-  "leonidanet": {},
+  "leonidanet": {
+   "2026-12-10": 2
+  },
   "larp-turkce": {
-   "2026-12-10": 1
+   "2026-12-10": 2
   },
   "las-vegas-launcher": {
    "2026-12-10": 0
   },
   "gamesub-overlay": {
-   "2026-12-10": 4
+   "2026-12-10": 8
   },
-  "vi-mp": {},
-  "kia-launcher": {
-   "2026-12-10": 2
-  },
-  "ember-launcher": {
-   "2026-12-10": 0
-  },
-  "viceasl": {
-   "2026-12-10": 0
-  },
-  "4-players-co-op": {
-   "2026-12-10": 27
-  },
-  "vicenet": {
-   "2026-12-10": 6
-  },
-  "fp-drivecam": {
+  "vi-mp": {
    "2026-12-10": 1
   },
-  "vicki-mod": {
-   "2026-12-10": 17
-  },
-  "spotify-radio-kerosene": {
+  "kia-launcher": {
    "2026-12-10": 4
   },
-  "vimp": {
-   "2026-12-10": 7
+  "ember-launcher": {
+   "2026-12-10": 2
   },
-  "projectmandy": {
+  "viceasl": {
+   "2026-12-10": 2
+  },
+  "4-players-co-op": {
+   "2026-12-10": 41
+  },
+  "vicenet": {
    "2026-12-10": 10
   },
+  "fp-drivecam": {
+   "2026-12-10": 2
+  },
+  "vicki-mod": {
+   "2026-12-10": 19
+  },
+  "spotify-radio-kerosene": {
+   "2026-12-10": 5
+  },
+  "vimp": {
+   "2026-12-10": 11
+  },
+  "projectmandy": {
+   "2026-12-10": 11
+  },
   "victory-mods": {
-   "2026-12-10": 7
+   "2026-12-10": 8
   },
   "quicksilvervi": {
-   "2026-12-10": 3
+   "2026-12-10": 5
   },
   "open-all-interiors": {
-   "2026-12-10": 9
+   "2026-12-10": 15
   },
   "ai-npcs": {
-   "2026-12-10": 6
+   "2026-12-10": 9
   },
   "gottwoapples": {
-   "2026-12-10": 5
+   "2026-12-10": 13
   },
   "gta-vi-controller-icons-mod": {
-   "2026-12-10": 5
+   "2026-12-10": 10
   },
   "yt-playlist-radio": {
-   "2026-12-10": 4
+   "2026-12-10": 8
   },
   "vimenu": {
    "2026-12-09": 1,
-   "2026-12-10": 5
+   "2026-12-10": 7
   },
   "lightbar": {
    "2026-12-09": 1,
-   "2026-12-10": 4
+   "2026-12-10": 6
   },
   "benflex1-vi-launcher": {
    "2026-12-09": 1,
@@ -2547,19 +3821,19 @@
   },
   "vi-launcher": {
    "2026-12-09": 2,
-   "2026-12-10": 6
+   "2026-12-10": 7
   },
   "vicecam": {
    "2026-12-09": 2,
-   "2026-12-10": 3
+   "2026-12-10": 6
   },
   "larp-trainer": {
    "2026-12-09": 3,
-   "2026-12-10": 6
+   "2026-12-10": 7
   },
   "meritline": {
    "2026-12-09": 13,
-   "2026-12-10": 22
+   "2026-12-10": 29
   },
   "tz-vi-launcher": {
    "2026-12-09": 2,
@@ -2567,35 +3841,35 @@
   },
   "victory-launcher": {
    "2026-12-09": 50,
-   "2026-12-10": 53
+   "2026-12-10": 54
   },
   "kerosene-multiplayer": {
    "2026-12-09": 9,
-   "2026-12-10": 11
+   "2026-12-10": 14
   },
   "mandy-love": {
    "2026-12-09": 13,
-   "2026-12-10": 20
+   "2026-12-10": 22
   },
   "vicemon": {
    "2026-12-08": 5,
    "2026-12-09": 6,
-   "2026-12-10": 6
+   "2026-12-10": 10
   },
   "protagonist-swap-mod": {
    "2026-12-08": 59,
    "2026-12-09": 69,
-   "2026-12-10": 78
+   "2026-12-10": 85
   },
   "manual-6": {
    "2026-12-08": 12,
    "2026-12-09": 14,
-   "2026-12-10": 14
+   "2026-12-10": 17
   },
   "vicemods6-app": {
    "2026-12-08": 10,
    "2026-12-09": 18,
-   "2026-12-10": 22
+   "2026-12-10": 25
   },
   "hdr-larp": {
    "2026-12-08": 11,
@@ -2605,37 +3879,37 @@
   "ignition": {
    "2026-12-08": 29,
    "2026-12-09": 46,
-   "2026-12-10": 53
+   "2026-12-10": 54
   },
   "minixs-launcher": {
    "2026-12-08": 12,
    "2026-12-09": 20,
-   "2026-12-10": 34
+   "2026-12-10": 42
   },
   "kerosene": {
    "2026-12-08": 190,
    "2026-12-09": 273,
-   "2026-12-10": 322
+   "2026-12-10": 350
   },
   "americaslauncher": {
    "2026-12-08": 2627,
    "2026-12-09": 2784,
-   "2026-12-10": 2835
+   "2026-12-10": 2912
   },
   "modmee-character-editor": {
    "2026-12-08": 4,
    "2026-12-09": 20,
-   "2026-12-10": 28
+   "2026-12-10": 41
   },
   "menyoo-dx12": {
    "2026-12-08": 171,
    "2026-12-09": 229,
-   "2026-12-10": 249
+   "2026-12-10": 278
   },
   "vise": {
    "2026-12-08": 108,
    "2026-12-09": 135,
-   "2026-12-10": 145
+   "2026-12-10": 150
   }
  }
 }
