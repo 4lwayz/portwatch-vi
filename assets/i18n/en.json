@@ -24,6 +24,7 @@
   "theme.dark": "Dark",
 
   "time.justNow": "just now",
+  "time.seconds": "{n}s ago",
   "time.minutes": "{n}m ago",
   "time.hours": "{n}h ago",
   "time.days": "{n}d ago",
