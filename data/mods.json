@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T23:43:08.251Z",
+ "updated": "2026-12-10T23:55:06.553Z",
  "pick": {
   "id": "kerosene",
   "day": "2026-12-10",
@@ -102,7 +102,7 @@
    "also": [],
    "listedAt": "2026-12-10T22:22:17.376Z",
    "createdAt": "2026-12-10T21:46:15.507Z",
-   "likes": 0,
+   "likes": 1,
    "works": [
     {
      "build": "cnf",
@@ -154,9 +154,9 @@
     "lead": "Launcher open-source que deixa a sua versão do port sempre atualizada, para placa NVIDIA ou AMD:",
     "image": "https://raw.githubusercontent.com/RParagon/Launcher-do-rafa/main/docs/logo-horizontal.png",
     "avatar": "https://avatars.githubusercontent.com/u/197094964?v=4",
-    "stars": 658,
+    "stars": 660,
     "forks": 7,
-    "pushedAt": "2026-12-10T23:39:42Z",
+    "pushedAt": "2026-12-10T23:53:50Z",
     "createdAt": "2026-11-28T05:15:35Z",
     "licence": "Custom licence",
     "language": "C#",
@@ -937,8 +937,8 @@
    "gh": {
     "fullName": "c4k3ss/GTA-VI-Spotify-Radio",
     "description": "Your Spotify as a real station on GTA VI's radio wheel, played through the game's own audio (larp mod)",
-    "lead": "Your Spotify as a real station on GTA VI's radio wheel, played through the game's own audio",
-    "image": "https://raw.githubusercontent.com/c4k3ss/GTA-VI-Spotify-Radio/main/logo.png",
+    "lead": "",
+    "image": null,
     "avatar": "https://avatars.githubusercontent.com/u/77441265?v=4",
     "stars": 0,
     "forks": 0,
@@ -949,10 +949,7 @@
     "topics": [],
     "homepage": null,
     "archived": false,
-    "release": {
-     "tag": "v0.3.0",
-     "at": "2026-12-10T20:03:12Z"
-    }
+    "release": null
    },
    "trending": 0,
    "today": 0,
@@ -3871,7 +3868,7 @@
    "2026-12-10": 1
   },
   "launcher-do-rafa": {
-   "2026-12-10": 658
+   "2026-12-10": 660
   },
   "larp-launcher": {
    "2026-12-10": 11
