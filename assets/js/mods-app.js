@@ -145,6 +145,24 @@ function cardPills(m) {
   return `<div class="mod-pills-row">${shownVerdicts.map((w) => `<span class="works-chip v-${w.v.kind}${w.v.early ? ' is-early' : ''}" title="${esc(`${VERDICT_WORD[w.v.kind]} on ${w.name}: worked for ${w.yes} of ${w.n} tester${w.n === 1 ? '' : 's'}${w.dev ? " (one is the developer's own word)" : ''}${w.v.early ? ' (too few answers for a verdict yet)' : ''}`)}">${svg(VERDICT_MARK[w.v.kind])}<span>${esc(w.name)}</span><em>${w.yes}/${w.n}</em></span>`).join('')}${shownTags.map((t) => `<span class="mod-tag-pill">${esc(t)}</span>`).join('')}${overflow > 0 ? `<span class="works-more" title="${esc(`${overflow} more tags & ports`)}">+${overflow}</span>` : ''}</div>`;
 }
 
+// Hand-picked crops for repo images that don't fit the 16:9 banner, so menus and UI stay in view (owner, 2026-12-10).
+// Each applies only while the mod still shows that same image: a new banner from its developer gets the default.
+// pos: which part shows when the image is cropped; fit 'contain': the whole image fitted on a dark backdrop.
+const BANNER_CROPS = {
+  'gta-vi-controller-icons-mod': { src: 'docs/all-icons.png', pos: '50% 0%' },
+  'ignition': { src: 'docs/play.png', pos: '50% 20%' },
+  'meritline': { src: '05bd6cb5-5700-4f47-8a2b-03000ca44590', fit: 'contain', bg: '#000' },
+  'modmee-character-editor': { src: 'assets/banner.png', fit: 'contain', bg: '#111013' },
+  'tz-vi-launcher': { src: 'tzvi-logo-purple.png', fit: 'contain', bg: '#000' },
+  'vicemods6-app': { src: 'app-dashboard.png', pos: '50% 0%' },
+  'victory-launcher': { src: 'screenshots/play.png', pos: '50% 15%' },
+};
+function bannerStyle(m, src) {
+  const k = BANNER_CROPS[m.id];
+  if (!k || !src.includes(k.src)) return '';
+  return ` style="${k.fit === 'contain' ? `object-fit:contain;background:${k.bg || '#000'}` : `object-position:${k.pos}`}"`;
+}
+
 function card(m) {
   const c = modCategory(m.category);
   const liked = mine().liked.includes(m.id);
@@ -155,7 +173,7 @@ function card(m) {
   const repoHref = m.repoUrl || `https://github.com/${m.repo}`;
   return `<article class="mod-card tone-${c.tone}${m.stale ? ' is-stale' : ''}" id="${esc(m.id)}" data-open="${esc(m.id)}">
     <div class="mod-banner${hasImg ? ' has-img' : ''}">
-      ${hasImg ? `<img class="mod-banner-img" src="${esc(bannerSrc)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
+      ${hasImg ? `<img class="mod-banner-img" src="${esc(bannerSrc)}"${bannerStyle(m, bannerSrc)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
       <span class="mod-banner-wm" aria-hidden="true">${svg(c.mark, '')}</span>
       <div class="mod-banner-top">
         <span class="mod-banner-cat">${svg(c.mark, '')}${esc(c.label)}</span>
