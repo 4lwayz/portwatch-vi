@@ -76,7 +76,7 @@ async function start(session) {
   if (error || !isAdmin) {
     $('#db-status').textContent = 'Signed in, but not the admin';
     $('#db-login').hidden = false;
-    $('#db-login').innerHTML = `<h1>Not authorised</h1><p>${esc(session.user.email)} isn't the admin of this site. Only the first account to sign in becomes admin.</p>`;
+    $('#db-login').innerHTML = `<h1>Not authorised</h1><p>${esc(session.user.email)} isn't the admin of this site. Ask the site owner to grant dashboard access.</p>`;
     return;
   }
   $('#db-status').textContent = `Signed in as admin`;

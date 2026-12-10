@@ -22,15 +22,12 @@ language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.admins where user_id = auth.uid());
 $$;
 
--- The first signed-in account may claim admin once; after that, nobody else can.
+-- Provision admins explicitly in the SQL editor using the intended auth.users ID.
+-- Keep the existing RPC name for dashboard clients.
 create or replace function public.claim_admin() returns boolean
-language plpgsql security definer set search_path = '' as $$
-begin
-  if auth.uid() is null then return false; end if;
-  if exists (select 1 from public.admins) then return public.is_admin(); end if;
-  insert into public.admins (user_id) values (auth.uid());
-  return true;
-end $$;
+language sql stable set search_path = '' as $$
+  select public.is_admin();
+$$;
 revoke all on function public.claim_admin() from public, anon;
 grant execute on function public.claim_admin() to authenticated;
 
