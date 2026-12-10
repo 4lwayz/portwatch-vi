@@ -897,8 +897,48 @@ document.addEventListener('click', (ev) => {
   else if (b.dataset.page) { state.page = Math.max(1, Number(b.dataset.page) || 1); render(); $('#grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 });
 $('#q').addEventListener('input', (ev) => { state.q = ev.target.value; state.page = 1; render(); });
-$('#sort').addEventListener('change', (ev) => { state.sort = ev.target.value; state.page = 1; render(); });
-$('#per-page')?.addEventListener('change', (ev) => { state.perPage = Number(ev.target.value) || 20; state.page = 1; render(); });
+function closeDropdowns(except) {
+  $$('.cat-dd.is-open').forEach((dd) => {
+    if (dd === except) return;
+    dd.classList.remove('is-open');
+    dd.querySelector('.cat-select')?.setAttribute('aria-expanded', 'false');
+    const menu = dd.querySelector('.cat-dd-menu');
+    if (menu) menu.hidden = true;
+  });
+}
+$$('.cat-dd').forEach((dd) => {
+  const btn = dd.querySelector('.cat-select');
+  const valEl = dd.querySelector('.cat-select-val');
+  const menu = dd.querySelector('.cat-dd-menu');
+  const kind = dd.dataset.dd;
+  btn?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const opening = !dd.classList.contains('is-open');
+    closeDropdowns(dd);
+    dd.classList.toggle('is-open', opening);
+    btn.setAttribute('aria-expanded', String(opening));
+    if (menu) menu.hidden = !opening;
+  });
+  menu?.addEventListener('click', (ev) => {
+    const opt = ev.target.closest('.cat-dd-opt');
+    if (!opt) return;
+    const val = opt.dataset.val;
+    menu.querySelectorAll('.cat-dd-opt').forEach((o) => {
+      const on = o === opt;
+      o.classList.toggle('is-on', on);
+      o.setAttribute('aria-selected', String(on));
+    });
+    if (valEl) valEl.textContent = opt.textContent.trim();
+    if (kind === 'sort') state.sort = val;
+    else if (kind === 'perPage') state.perPage = Number(val) || 20;
+    state.page = 1;
+    closeDropdowns();
+    btn?.focus();
+    render();
+  });
+});
+document.addEventListener('click', (ev) => { if (!ev.target.closest('.cat-dd')) closeDropdowns(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeDropdowns(); });
 $('#view-toggle')?.addEventListener('click', () => { state.view = state.view === 'grid' ? 'list' : 'grid'; render(); });
 
 // Hash router: #discover (or #cat=...), #submit, #my-mods, or #<mod-slug>.
