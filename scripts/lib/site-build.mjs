@@ -1,12 +1,9 @@
-// Builds the crawlable parts of the site at deploy time from data/tracker.json and data/mods.json: one page
-// per news article, a news archive, an RSS feed, one page per listed mod (mods/<id>), the sitemap, robots.txt
-// and the IndexNow key file.
+// Builds the crawlable parts of the site at deploy time from data/tracker.json: one page per news
+// article, a news archive, an RSS feed, the sitemap and the IndexNow key file.
 // Pure functions with no Node or DOM APIs, so the same code can be checked in a browser;
-// scripts/build-site.mjs does the file I/O in GitHub Actions and on the VPS.
+// scripts/build-site.mjs does the file I/O in GitHub Actions.
 
 import { esc, NEWS_ID_RE, articlePath, coverHtml, newsTime, byNewest, noticesHtml } from '../../assets/js/news-shared.js';
-import { mdBlock } from '../../assets/js/mods-md.js';
-import { modCategory, modCats, modVerdict } from '../../assets/js/mods-shared.js';
 
 export const SITE_URL = 'https://portwatch-vi.xyz/';
 const SITE_NAME = 'PortWatch VI';
@@ -47,9 +44,8 @@ const BRAND = `<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
           <circle cx="16" cy="16" r="12" fill="none" stroke="url(#bm)" stroke-width="5" stroke-linecap="round" stroke-dasharray="52 76" transform="rotate(-90 16 16)"/>
         </svg>`;
 
-// Article pages live in news/ and mod pages in mods/, so every site link is relative to the parent folder.
-function shell({ title, description, canonical, ogType = 'website', image, imageIsSocial, head = '', main, track, section = 'news' }) {
-  const cur = (s) => (s === section ? ' class="is-current"' : '');
+// Article pages live in news/, so every site link is relative to the parent folder.
+function shell({ title, description, canonical, ogType = 'website', image, imageIsSocial, head = '', main, track }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -78,7 +74,7 @@ function shell({ title, description, canonical, ogType = 'website', image, image
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/theme.js"></script>${head}
 </head>
-<body class="page-news${section === 'mods' ? ' page-mod' : ''}">
+<body class="page-news">
   <header class="nav is-scrolled">
     <div class="wrap nav-inner">
       <a class="brand" href="../" aria-label="PortWatch VI home">
@@ -87,8 +83,7 @@ function shell({ title, description, canonical, ogType = 'website', image, image
       </a>
       <nav class="nav-links" aria-label="Sections">
         <a href="../#race">Race</a>
-        <a href="../mods/"${cur('mods')}>Mods</a>
-        <a href="../news/"${cur('news')}>News</a>
+        <a href="./" class="is-current">News</a>
         <a href="../#method">Scoring</a>
       </nav>
     </div>
@@ -106,7 +101,7 @@ ${main}
       </div>
       <div class="footer-meta">
         <p><a href="../">Does GTA VI run on PC yet? See the live tracker.</a></p>
-        <p><a href="../news/feed.xml">News RSS feed</a></p>
+        <p><a href="feed.xml">News RSS feed</a></p>
       </div>
     </div>
   </footer>
@@ -272,130 +267,6 @@ ${items}
 `;
 }
 
-// ---------- Mod pages (mods/<id>) ----------
-// One crawlable page per listed mod, from data/mods.json, so a search for a mod's name can find it here.
-// The catalogue (mods/index.html) stays the place to like a mod or say whether it worked; each page links there.
-// Repo text is untrusted: everything is escaped, and descriptions go through mdBlock (escapes first).
-const MOD_ID_RE = /^[a-z0-9][a-z0-9-]{0,80}$/;
-const modUrl = (m) => `${SITE_URL}mods/${m.id}`;
-const modDay = (m) => [m.gh?.pushedAt, m.listedAt, m.createdAt].map((s) => isoTime(s)).find(Boolean)?.slice(0, 10);
-const cutAt = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length <= n ? t : `${t.slice(0, n - 1).replace(/\s+\S*$/, '')}…`; };
-const modLead = (m) => m.summary || m.gh?.lead || m.gh?.description || '';
-const VERDICT_WORDS = { works: 'Works', mixed: 'Mixed results', broken: "Doesn't work" };
-
-/** Listed mods that get a page: a valid id and a repo, not gone from GitHub; duplicate ids dropped. */
-export function publishableMods(modsData) {
-  const seen = new Set();
-  return (modsData?.mods || []).filter((m) => m && MOD_ID_RE.test(m.id || '') && m.repo && !m.hidden && !seen.has(m.id) && seen.add(m.id));
-}
-
-function modWorks(m) {
-  const rows = (m.works || []).filter((w) => w && w.n > 0).sort((a, b) => b.n - a.n);
-  if (!rows.length) return '<p class="muted">No tester has said yet whether it works on a port. Tried it? Say so in the catalogue.</p>';
-  return `<ul class="mp-works">${rows.map((w) => {
-    const v = modVerdict(w.yes, w.n);
-    const word = v.early ? 'Early reports' : VERDICT_WORDS[v.kind];
-    return `<li class="is-${v.early ? 'early' : v.kind}"><b>${esc(w.name || w.build)}</b><span class="mp-verdict">${esc(word)}</span><span class="mp-count">${w.yes} of ${w.n} said it worked${w.dev ? ', one is the developer\'s own word' : ''}</span></li>`;
-  }).join('')}</ul>`;
-}
-
-function modPage(m, all) {
-  const g = m.gh || {};
-  const cats = modCats(m).map((k) => modCategory(k));
-  const main = modCategory(m.category);
-  const owner = String(m.repo).split('/')[0];
-  const repoUrl = `https://github.com/${m.repo}`;
-  const releasesUrl = `${repoUrl}/releases${g.release ? '/latest' : ''}`;
-  const lead = modLead(m);
-  const banner = httpsOnly(g.image);
-  const description = cutAt(`${m.name}: ${lead || `a ${main.label.toLowerCase()} mod for the GTA VI PC builds`}. Which ports it works on, from PortWatch Lab testers.`, 158);
-  const others = all.filter((o) => o !== m && modCats(o).includes(m.category))
-    .sort((a, b) => (b.gh?.stars || 0) - (a.gh?.stars || 0)).slice(0, 6);
-  const facts = [
-    `by <b>${esc(owner)}</b>`,
-    g.stars != null ? `${g.stars} ${g.stars === 1 ? 'star' : 'stars'} on GitHub` : '',
-    g.licence ? esc(g.licence) : '',
-    g.language ? esc(g.language) : '',
-    g.release?.tag ? `Latest release ${esc(g.release.tag)}` : '',
-    isoTime(g.pushedAt) ? `Updated ${esc(fmtDay(isoTime(g.pushedAt).slice(0, 10)))}` : '',
-  ].filter(Boolean);
-  const body = m.body ? mdBlock(m.body) : (g.lead && g.lead !== lead ? `<p>${esc(g.lead)}</p>` : '');
-  const ld = [{
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: m.name,
-    description: lead || undefined,
-    url: modUrl(m),
-    applicationCategory: 'GameApplication',
-    applicationSubCategory: cats.map((c) => c.label).join(', '),
-    operatingSystem: 'Windows',
-    softwareVersion: g.release?.tag || undefined,
-    license: g.licence && !/licence$/i.test(g.licence) ? g.licence : undefined,
-    author: { '@type': 'Person', name: owner, url: `https://github.com/${owner}` },
-    sameAs: repoUrl,
-    image: banner || undefined,
-    dateModified: isoTime(g.pushedAt) || undefined,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  }, {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: SITE_NAME, item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Mods', item: `${SITE_URL}mods/` },
-      { '@type': 'ListItem', position: 3, name: m.name, item: modUrl(m) },
-    ],
-  }];
-  const mainHtml = `    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">PortWatch VI</a><span aria-hidden="true">/</span><a href="./">Mods</a><span aria-hidden="true">/</span><span>${esc(m.name)}</span></nav>
-    <article class="mod-page">
-      <header class="mp-head">
-        <p class="kicker">GTA VI PC mod | ${cats.map((c) => esc(c.label)).join(' + ')}</p>
-        <h1 class="page-title">${esc(m.name)}</h1>
-        ${lead ? `<p class="sub">${esc(lead)}</p>` : ''}
-        <p class="mp-facts">${facts.map((f) => `<span>${f}</span>`).join('<i aria-hidden="true">|</i>')}</p>
-        <div class="mp-actions">
-          <a class="mp-btn is-primary" href="${esc(releasesUrl)}" rel="noopener nofollow">Download on GitHub</a>
-          <a class="mp-btn" href="${esc(repoUrl)}" rel="noopener nofollow">Source code</a>
-          <a class="mp-btn" href="./#${encodeURIComponent(m.id)}">Like it or report a test</a>
-        </div>
-      </header>
-      ${banner ? `<div class="mp-banner"><img src="${esc(banner)}" alt="${esc(m.name)}" fetchpriority="high" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>` : ''}
-      <section class="mp-section" aria-labelledby="mp-works">
-        <h2 id="mp-works">Works on</h2>
-        ${modWorks(m)}
-      </section>
-      ${body ? `<section class="mp-section" aria-labelledby="mp-about">
-        <h2 id="mp-about">About ${esc(m.name)}</h2>
-        <div class="md-body">${body}</div>
-      </section>` : ''}
-      <p class="fine">Mods are made by their own developers and downloaded from their GitHub pages, not from PortWatch. They need your own copy of the game.</p>
-      ${others.length ? `<section class="mp-section" aria-labelledby="mp-more">
-        <h2 id="mp-more">More ${main.key === 'other' ? 'mods' : esc(main.label.toLowerCase())}</h2>
-        <ul class="mp-more">${others.map((o) => `<li><a href="${encodeURIComponent(o.id)}"><b>${esc(o.name)}</b><span>${esc(cutAt(modLead(o), 90))}</span></a></li>`).join('')}</ul>
-        <p><a class="more-link" href="./">Browse all mods</a></p>
-      </section>` : ''}
-    </article>`;
-  return shell({
-    title: `${m.name}: GTA VI PC mod (${main.label}) | ${SITE_NAME}`,
-    description,
-    canonical: modUrl(m),
-    image: banner || SOCIAL_IMAGE,
-    imageIsSocial: !banner,
-    head: `
-  <script type="application/ld+json">${jsonLd(ld)}</script>`,
-    main: mainHtml,
-    track: `/mods/${m.id}`,
-    section: 'mods',
-  });
-}
-
-function robotsTxt() {
-  return `User-agent: *
-Allow: /
-
-Sitemap: ${SITE_URL}sitemap.xml
-`;
-}
-
 function sitemap(entries) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -408,9 +279,8 @@ ${entries.map((e) => `  <url><loc>${esc(e.loc)}</loc>${e.lastmod ? `<lastmod>${e
  * @returns {{ files: Record<string, string>, entries: { loc: string, lastmod?: string }[] }}
  *   files: path (relative to the site folder) → content; entries: what's in the sitemap.
  */
-export function buildSite(data, modsData = null) {
+export function buildSite(data) {
   const news = publishableNews(data);
-  const mods = publishableMods(modsData);
   const updated = isoTime(data.updated);
   const entries = [
     { loc: SITE_URL, lastmod: updated || undefined },
@@ -418,18 +288,14 @@ export function buildSite(data, modsData = null) {
     { loc: `${SITE_URL}fps/` }, // the fps estimator (fps/index.html, a static page; its data is live)
     { loc: `${SITE_URL}mods/` }, // the mods catalogue (mods/index.html; data/mods.json and the Lab API)
     ...news.map((n) => ({ loc: articleUrl(n), lastmod: isDay(n.updatedAt) ? n.updatedAt : n.date })),
-    ...mods.map((m) => ({ loc: modUrl(m), lastmod: modDay(m) })),
   ];
   const files = {
     'news/index.html': archivePage(news),
     'news/feed.xml': rssFeed(news, updated),
     'sitemap.xml': sitemap(entries),
-    'robots.txt': robotsTxt(),
     [`${INDEXNOW_KEY}.txt`]: INDEXNOW_KEY,
   };
   for (const n of news) files[articlePath(n)] = articlePage(n, news.filter((o) => o !== n));
-  // mods/<id>.html, served at /mods/<id> (nginx tries $uri.html). mods/index.html is the catalogue itself.
-  for (const m of mods) if (m.id !== 'index') files[`mods/${m.id}.html`] = modPage(m, mods);
   return { files, entries };
 }
 
