@@ -395,7 +395,7 @@ function renderSubmit() {
         <div class="studio-rule" style="margin-top:2px">
           <b>Image size &amp; cropping tips:</b>
           <ul style="margin:5px 0 0;padding-left:18px;display:grid;gap:3px">
-            <li><b>Banner:</b> <code>1280×720</code> (16:9) or <code>1600×600</code>. Cards crop to a wide strip (~2.8:1, centered) — keep logos/text <b>centered</b> and away from the <b>top-left &amp; top-right corners</b> (where category &amp; version pills sit).</li>
+            <li><b>Banner:</b> <code>1280×720</code> or <code>1920×1080</code> (16:9). Cards display a 16:9 banner — keep logos/text <b>centered</b> and away from the <b>top-left &amp; top-right corners</b> (where category &amp; version pills sit).</li>
             <li><b>Icon:</b> <code>256×256</code> (1:1 square) with ~10% edge padding (displayed with rounded corners).</li>
             <li><b>Gallery:</b> <code>1280×720</code> or <code>1920×1080</code> (16:9, up to 8 images). Use direct links from GitHub, Codeberg, GitLab, or <code>i.imgur.com</code> (right-click on Imgur → <i>Copy image address</i>).</li>
           </ul>

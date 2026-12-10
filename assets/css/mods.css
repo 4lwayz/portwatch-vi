@@ -212,7 +212,7 @@
 .mod-card.is-target { border-color: var(--tone); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 25%, transparent), var(--shadow); }
 
 /* Rich PortWatch-styled visual banner at top of each gallery card */
-.mod-banner { position: relative; height: 158px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px;
+.mod-banner { position: relative; aspect-ratio: 16 / 9; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px;
   background:
     radial-gradient(95% 120% at 92% 8%, color-mix(in srgb, var(--tone) 32%, transparent), transparent 64%),
     radial-gradient(80% 100% at 8% 100%, color-mix(in srgb, var(--tone) 18%, transparent), transparent 60%),
@@ -244,27 +244,28 @@
 /* Card body & Modrinth-style anatomy */
 .mod-card-body { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 14px; flex: 1; min-width: 0; }
 .mod-card-head { display: flex; gap: 12px; align-items: flex-start; }
-.mod-card-head .mod-ic { width: 44px; height: 44px; border-radius: 12px; margin-top: 1px; }
+.mod-card-head .mod-ic { width: 56px; height: 56px; border-radius: 14px; margin-top: 1px; }
+.mod-card-head .mod-ic svg { width: 26px; height: 26px; }
 .mod-card-head > div { flex: 1; min-width: 0; }
 .mod-title-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
-.mod-card h3 { margin: 0; display: inline; }
-.mod-author { font-size: 12.5px; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mod-card h3 { margin: 0; display: inline; font-size: 16.5px; }
+.mod-author { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .mod-author b { font-weight: 600; color: var(--ink-2); }
-.mod-card .mod-blurb { -webkit-line-clamp: 2; margin: 4px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.mod-card .mod-blurb { -webkit-line-clamp: 2; margin: 4px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
 .mod-card-head-right { display: flex; align-items: center; gap: 4px; flex: none; }
 
 /* Tag pills row (works-on ports + licence/topics) */
 .mod-pills-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.mod-tag-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; background: var(--soft); border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.mod-tag-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--soft); border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .mod-tags { display: inline-flex; gap: 4px; margin-left: 4px; }
 .mod-tags span { padding: 0 6px; border-radius: 5px; background: var(--soft); font-size: 11.5px; font-weight: 600; color: var(--muted); }
 .works-row { display: flex; flex-wrap: wrap; gap: 5px; }
 .works-chip em { margin-left: 2px; }
-.works-more { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 2px 7px; border-radius: 6px; background: var(--soft); align-self: center; }
+.works-more { font-size: 12px; font-weight: 700; color: var(--muted); padding: 3px 10px; border-radius: 999px; background: var(--soft); align-self: center; }
 .works-none { margin: 0; font-size: 12px; color: var(--faint); }
 
 /* Card footer (Modrinth-style stats left, time right, with quick actions) */
-.mod-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent); }
+.mod-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding-top: 4px; }
 .mod-foot-stats { display: inline-flex; align-items: center; gap: 12px; font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .mod-foot-stats > span { display: inline-flex; align-items: center; gap: 4px; }
 .mod-foot-stats svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -287,7 +288,7 @@
 
 /* List view variant */
 .cat-grid.is-list .mod-card { flex-direction: row; align-items: stretch; }
-.cat-grid.is-list .mod-banner { width: 210px; height: auto; min-height: 132px; flex: none; border-bottom: 0; border-right: 1px solid var(--line); }
+.cat-grid.is-list .mod-banner { width: 210px; height: auto; aspect-ratio: auto; min-height: 132px; flex: none; border-bottom: 0; border-right: 1px solid var(--line); }
 .cat-grid.is-list .mod-banner-title { font-size: 17px; }
 
 .mod-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; align-items: center; }
