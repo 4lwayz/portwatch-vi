@@ -1858,8 +1858,16 @@ async function adminAction(req, env) {
         ...also.map((k) => env.LAB_DB.prepare('INSERT INTO mod_also (mod_id, category) VALUES (?, ?)').bind(mod.id, k)),
       ]);
     }
+    // summary: staff's own short card text for a mod nobody has claimed yet ("" clears it, so the card falls back to
+    // the repo's README). Its developer can still rewrite it from My mods once they own it.
+    let summary;
+    if (typeof b.summary === 'string') {
+      summary = b.summary.trim().slice(0, 220) || null;
+      await env.LAB_DB.prepare(`INSERT INTO mod_meta (mod_id, summary) VALUES (?, ?)
+        ON CONFLICT(mod_id) DO UPDATE SET summary = excluded.summary`).bind(mod.id, summary).run();
+    }
     const by = mod.nominated_by ? await env.LAB_DB.prepare('SELECT id, name FROM users WHERE id = ?').bind(mod.nominated_by).first() : null;
-    return json({ ok: true, id: mod.id, status, category, also, nominatedBy: by ? { id: by.id, name: by.name } : null });
+    return json({ ok: true, id: mod.id, status, category, also, summary, nominatedBy: by ? { id: by.id, name: by.name } : null });
   }
   if (b.action === 'untrust' || b.action === 'trust') {
     await env.LAB_DB.prepare('UPDATE users SET untrusted = ?, updated_at = ? WHERE id = ?').bind(b.action === 'untrust' ? 1 : 0, now, String(b.user)).run();
