@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T02:14:35.927Z",
+ "updated": "2026-12-10T02:21:54.221Z",
  "pick": {
   "id": "kerosene",
   "day": "2026-12-10",
@@ -11,6 +11,78 @@
  },
  "testers": 70,
  "mods": [
+  {
+   "id": "vicenet",
+   "name": "ViceNET",
+   "repo": "trevaun23/ViceNET",
+   "category": "fun",
+   "also": [
+    "hooks"
+   ],
+   "listedAt": "2026-12-10T02:18:04.831Z",
+   "createdAt": "2026-12-10T02:18:04.831Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "trevaun23/ViceNET",
+    "description": "NPCs in GTA that talk, remember, react and act.",
+    "lead": "AI NPCs for GTA VI story mode. Talk to anyone in Vice City by typing or with your microphone, and they answer out loud, remember you, text you, come over and get on with their own lives.",
+    "image": null,
+    "avatar": "https://avatars.githubusercontent.com/u/24349974?v=4",
+    "stars": 0,
+    "forks": 0,
+    "pushedAt": "2026-12-10T01:44:28Z",
+    "createdAt": "2026-12-10T01:33:30Z",
+    "licence": "MIT",
+    "language": "C++",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "2.0.1",
+     "at": "2026-12-10T01:44:29Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
+  {
+   "id": "fp-drivecam",
+   "name": "fp-drivecam",
+   "repo": "reqlay/fp-drivecam",
+   "category": "other",
+   "also": [],
+   "listedAt": "2026-12-10T02:15:02.443Z",
+   "createdAt": "2026-12-10T02:15:02.443Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "reqlay/fp-drivecam",
+    "description": "First-person driving camera dynamics for build 1.0.2.1",
+    "lead": "First-person driving camera dynamics for build 1.0.2.1.",
+    "image": null,
+    "avatar": "https://avatars.githubusercontent.com/u/22706199?v=4",
+    "stars": 1,
+    "forks": 0,
+    "pushedAt": "2026-12-10T01:45:15Z",
+    "createdAt": "2026-12-08T22:21:28Z",
+    "licence": "MIT",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "v0.5.0",
+     "at": "2026-12-10T01:47:12Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
   {
    "id": "vicki-mod",
    "name": "vicki-mod",
@@ -29,7 +101,7 @@
     "image": "https://raw.githubusercontent.com/Sweet-Victory/vicki-mod/main/images/vicky-apartment.jpg",
     "avatar": "https://avatars.githubusercontent.com/u/98639936?v=4",
     "stars": 13,
-    "forks": 0,
+    "forks": 1,
     "pushedAt": "2026-12-10T01:24:01Z",
     "createdAt": "2026-12-03T17:45:25Z",
     "licence": "GPL-3.0",
@@ -92,6 +164,8 @@
      "at": "2026-12-10T00:42:34Z"
     }
    },
+   "summary": "Kerosene addon: your PC's music plays in your car when the radio is off",
+   "body": "Plays whatever is running on your PC through your car's radio on **larp** and **Vodka**: Spotify, YouTube, VLC, or anything else in Windows' media controls. Turn the radio off and your music starts. Tune to a station or get out of the car and it pauses.\n\n### Features\n- Starts when the car radio is off, pauses on a station or when you leave the car\n- Pad controls in any car: hold **RS** and press the d-pad: **Up** play/pause, **Right** next, **Left** previous\n- The d-pad is blocked while you hold RS, so no indicators or phone by accident\n- Spotify-style player card with cover, title, artist and progress over a blurred cover; move it, resize it or turn it off from the menu\n- Its own volume setting in the menu; the radio's audio is never touched\n- No account or setup: it controls the player you already have open, through Windows\n\n### Needs\n- larp or Vodka\n- [Kerosene](https://github.com/ACDevkit/Kerosene) installed\n\n### Install\n1. Close larp / Vodka\n2. Put `SpotifyRadio.asi` in the `mods` folder, next to `Kerosene.asi`\n3. In game: **Kerosene > Addons > Spotify Radio > Enabled**\n\nDownload v0.7 from the [releases page](https://github.com/Yannam-Builds/spotify-radio-kerosene/releases/tag/v0.7).",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -135,6 +209,8 @@
      "at": "2026-12-09T18:57:48Z"
     }
    },
+   "summary": "Multiplayer for GTA VI on PC, in the style of FiveM",
+   "body": "Host from your game, or run a dedicated vimp-server.exe. Everyone joins over UDP.\nFiveM-style Lua 5.4 resources with fxmanifest.lua, events, exports, commands, state bags and natives by name, clients download them on join.\nA launcher that finds servers, starts the game and keeps your pack up to date.",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -173,6 +249,8 @@
     "archived": false,
     "release": null
    },
+   "summary": "Experimental single-player trainer and Windows launcher: telekinesis, model/animal switching and vehicle tools. Includes a modified LARP backend; requires your own supported installation.",
+   "body": "ProjectMandy is an experimental single-player trainer and launcher maintained by d8ahazard. This preview includes an attributed modified LARP v1.3.0 backend; it is not an official LARP release or a universal game adapter.\n\nF4 opens the standalone trainer; F2 equips telekinesis. Features include grabbing/throwing NPCs, vehicles and objects, force blasts, model/animal selection, vehicle tools, travel, wardrobe/loadout controls and supported resource cheats. ScriptHook VI provides the host/native-call foundation; SaveGarage support imports compatible local exported saves. Per-model controls, animations and clothing compatibility vary.\n\nExtract ProjectMandy.exe beside Data and select your own supported local installation. No game executables, assets, saves, extracted catalogs or private warm caches are bundled. Original mapping tools read the user’s installation; pinned licensed interoperability definitions retain attribution. Preparation and play use the same game process.\n\nKnown limitations: a registry identity error can leave catalog-dependent browsing/application unavailable; five compute translations remain unsupported; the HUD minimap issue is unresolved. Rendering and performance are experimental. No promised FPS or universal compatibility. The release notes and feature matrix distinguish working, experimental and unavailable behavior.\n\nContributions welcome: original scripts, clearer controls, documentation and reproducible fixes. Please keep game dumps and personal saves out of public reports. Single-player use only. Matching corresponding source, component notices and SHA256 checksums are included with the release.",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -208,6 +286,7 @@
      "at": "2026-12-10T02:12:08Z"
     }
    },
+   "summary": "First person, a reactive driving camera, a speedometer and a clutch.",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -243,6 +322,8 @@
      "at": "2026-12-09T04:40:32Z"
     }
    },
+   "summary": "Quicksilver super-speed powers for Jason and Lucia on VISE: slow the world to 0.05x while moving in real time, with 1000x mass, sky-blue electric trails, touch ragdoll, smash-through, and melee launches.",
+   "body": "QuicksilverVI is a VISE plugin for GTA VI 1.0.2.1 that gives super-speed powers to Jason and Lucia by slowing time to 0.05x while they keep real-time movement, animation, and physics.\n\nFeatures:\n• Slow motion: the world runs at 0.05x while you move, animate, and collide in real time\n• Speed control: D-pad Left / Right adjusts speed in 0.5x steps; D-pad Down resets to 1x\n• Heavy mass (1000x): knock peds and props aside while running\n• Electric trail: sky-blue sparks and smoke follow both hands and feet\n• Touch ragdoll, prop smash-through, and high-power melee launches\n• On-screen speed HUD and per-ability toggles in quicksilver.ini\n\nKnown issues:\n• Jason/Lucia may occasionally stand in place when changing direction\n• Minor clipping into the ground can occur at times",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -280,6 +361,8 @@
      "at": "2026-12-09T06:37:48Z"
     }
    },
+   "summary": "Unlock doors automatically on approach, remove story restrictions from 733 interiors, use weapons indoors, and teleport to named interiors from a menu. Luau mod for LARP-Winner + VISE 0.3.1.",
+   "body": "Explore GTA VI like never before with Open All Interiors V1, a Luau mod designed for LARP-Winner and VISE 0.3.1.\n\nFeatures:\n• Automatically unlock doors as you approach them\n• Remove story restrictions from 733 interior locations\n• Use weapons inside interiors\n• Instantly teleport to named interiors through an interactive menu\n• Easy installation with VISE 0.3.1 — completely free and open-source",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -317,6 +400,8 @@
     "archived": false,
     "release": null
    },
+   "summary": "Talk to any GTA VI street NPC with your microphone and get real-time AI-generated voice replies and dynamic reactions via Google Gemini and ElevenLabs. Requires VISE 0.3.1.",
+   "body": "Bring GTA VI NPCs to life with real-time voice conversations. Walk up to any NPC, hold a button to speak into your microphone, and hear unique AI-generated voice responses in character.\n\nFeatures:\n• Natural voice conversations powered by Google Gemini\n• Unique AI-generated voices tailored to individual NPCs via ElevenLabs\n• Contextual awareness of weather, location, time, player behavior, and conversation memory\n• Dynamic reactions: fleeing, surrendering, walking away, or following you\n• Keyboard and controller support\n• Free and open-source (compatible with LARP builds using VISE 0.3.1; requires your own API keys)\n\nWork in progress: experimental build — voices can occasionally sound unnatural and NPC mouths do not yet lip-sync while speaking.",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -354,6 +439,8 @@
      "at": "2026-12-09T20:20:13Z"
     }
    },
+   "summary": "Open-source DX12 trainer menu and free-roam co-op multiplayer mod for LarpCity with radio, traffic, ped, model, movement, wanted, and weapon sync — no player cap.",
+   "body": "An open-source DirectX 12 trainer menu and experimental free-roam co-op mod for GTA VI (Xbox Series 1.0.2.1) running on PC under LarpCity (larp.exe). Loads as a drop-in dxgi.dll proxy with an optional standalone UDP co-op server.\n\nMultiplayer sync features:\n• Radio sync\n• Traffic & Ped sync\n• Model sync\n• Movement sync\n• Wanted sync\n• Weapon sync\n• No player cap",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -389,6 +476,8 @@
      "at": "2026-12-08T07:52:21Z"
     }
    },
+   "summary": "Standalone Windows installer and DXGI button-icon replacement for GTA VI (1.0.2.1) on Larp and Darner — Xbox, PlayStation, Nintendo Switch, and Keyboard + Mouse icons.",
+   "body": "A standalone Windows installer and DXGI artwork-replacement mod for GTA VI (Xbox Series 1.0.2.1) on Larp and Darner.\n\nFeatures:\n• Xbox, PlayStation (Classic, Color, White, Outline), Nintendo Switch, and Keyboard + Mouse button icons\n• Standalone WebView2 Windows installer with built-in bindings editor\n• Non-destructive DXGI artwork replacement — pick your game or Larp/Darner folder and switch packs any time\n\nDownload the latest installer from the GitHub Releases page.",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -432,6 +521,8 @@
      "at": "2026-12-09T23:40:21Z"
     }
    },
+   "summary": "Adds a custom radio station that plays YouTube and YouTube Music playlists in GTA VI Story Mode, with no browser window required.",
+   "body": "YT Playlist Radio adds a custom station to the GTA VI radio wheel. Play a single YouTube or YouTube Music playlist, or use Random Mix to shuffle tracks from all your configured playlists. The station keeps playing silently when you tune away, so you can return to the song already in progress.\n\nRequires GTA VI build 1.0.2.1 on a VISE-compatible Windows port. Tested with Larp 1.2.1 and VISE 0.3.2.\n\nTo install, download the ZIP from GitHub Releases, close the game, and copy the included plugins folder next to your port's executable. Then open plugins/gta6-custom-radio/youtube.txt and add one playlist per line as Name=URL. Copy the playlist page URL (/playlist?list=), rather than the URL of an individual video (/watch?v=).\n\nOn the radio wheel, use LT to change playlists, RT+B for the next track, RT+X for the previous track, and Y or B to adjust volume.",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -489,6 +580,8 @@
      "at": "2026-12-10T01:53:01Z"
     }
    },
+   "summary": "All-in-one mod menu",
+   "body": "VImenu is an all-in-one single-player mod menu and trainer packed with instant God Mode, super jump, anti-gravity vehicles, instant braking, full weapon loadouts, live weather & time control, and pinpoint teleportation.\nVISE or any ASI Loader compatible. rebind any hotkey or customize the menu colors live in-game, and navigate effortlessly with keyboard, mouse, or controller.",
    "trending": 1,
    "today": 1,
    "stale": false
@@ -555,6 +648,8 @@
      "at": "2026-12-09T21:54:15Z"
     }
    },
+   "summary": "Emergency lights and siren in stages for GTA VI.",
+   "body": "Emergency lights and siren in stages for GTA VI: tap for lights only, again for the siren, again for off. One Luau script for VISE.",
    "trending": 1,
    "today": 1,
    "stale": false
@@ -603,7 +698,7 @@
     "avatar": "https://avatars.githubusercontent.com/u/83509294?v=4",
     "stars": 2,
     "forks": 0,
-    "pushedAt": "2026-12-10T01:56:15Z",
+    "pushedAt": "2026-12-10T02:17:02Z",
     "createdAt": "2026-12-09T17:10:07Z",
     "licence": "MPL-2.0",
     "language": "Rust",
@@ -619,6 +714,8 @@
     "archived": false,
     "release": null
    },
+   "summary": "A modern, open-source Linux launcher and runtime manager with graphics recommendations, isolated saves, live performance monitoring and optional sandboxing.",
+   "body": "VI Launcher is an independent, open-source launcher that aims to make playing GTA VI through compatibility runtimes as simple and accessible as possible, without requiring extensive technical knowledge.\n\nFEATURES\n\n• Modern desktop interface with guided first-time setup\n• Multiple runtime installations and seamless switching\n• Hardware-aware graphics recommendations\n• Isolated save profiles, automatic backups and restoration\n• Live FPS, frame time, GPU and memory monitoring\n• Optional sandboxing and memory safeguards\n• Session history and detailed troubleshooting tools\n• Privacy-focused design with no data collection\n\nAVAILABILITY\n\nAvailable for Linux x86_64 as an AppImage and Arch Linux package. Windows support is planned.\n\nVI Launcher is currently in early alpha and uses an import-first workflow. Automatic runtime installation and broader hardware compatibility are planned for future releases.\n\nDEVELOPMENT\n\nBuilt with Rust, Tauri and React, and licensed under MPL-2.0.\n\nThe project is actively developed with a focus on accessibility, usability, performance and reliability. Community feedback, bug reports, feature suggestions and contributions are welcome!\n\nDISCLAIMER\n\nNo game files or runtime binaries are included. VI Launcher is an independent project and is not affiliated with Rockstar Games or any individual runtime project.",
    "trending": 1,
    "today": 1,
    "stale": false
@@ -626,7 +723,7 @@
   {
    "id": "vi-launcher",
    "name": "VI-SP / VI-MP",
-   "repo": "elaaabozak/VI-Launcher",
+   "repo": "elaaabozak/VI-SP",
    "category": "multiplayer",
    "also": [],
    "listedAt": "2026-12-09T22:54:55.874Z",
@@ -642,14 +739,14 @@
    ],
    "endorsePoints": 0,
    "gh": {
-    "fullName": "elaaabozak/VI-Launcher",
+    "fullName": "elaaabozak/VI-SP",
     "description": "VI-Launcher / VI-MP -  One-Click Setup & Play",
     "lead": "Unofficial fan project. Not affiliated with, endorsed by or connected to Rockstar Games or Take-Two Interactive. No game files are included or linked here: you need your own, legally obtained copy of the game.",
-    "image": "https://raw.githubusercontent.com/elaaabozak/VI-Launcher/main/docs/screenshot-1.0.3.png",
+    "image": "https://raw.githubusercontent.com/elaaabozak/VI-SP/main/docs/screenshot-1.0.3.png",
     "avatar": "https://avatars.githubusercontent.com/u/367114284?v=4",
     "stars": 4,
     "forks": 0,
-    "pushedAt": "2026-12-10T02:10:49Z",
+    "pushedAt": "2026-12-10T02:21:04Z",
     "createdAt": "2026-12-09T19:34:29Z",
     "licence": "No licence",
     "language": "C++",
@@ -661,6 +758,7 @@
      "at": "2026-12-09T23:43:38Z"
     }
    },
+   "body": "**VI-Launcher / VI-MP — One Click. Everything Ready.**\n\nVI-Launcher is an unofficial, open-source Windows launcher designed to simplify the GTA VI PC experience.\n\nThe goal is to bring everything together in one convenient application, allowing users to manage their game installation, configure graphics settings and launch their selected build with just a few clicks.\n\n**Key Features:**\n- One-click setup and launching.\n- Game installation management.\n- Integrated graphics configuration.\n- Easy access to supported PC builds.\n- VI-MP multiplayer interface (currently under development).\n\n**Multiplayer Development**\n\nVI-MP is currently under active development. We are actively looking for C++ developers interested in joining the project and helping build its multiplayer functionality.\n\n**Open Source & Community Driven**\n\nVI-Launcher is developed as an open-source community project under the GPL-3.0 license. Contributions, suggestions, testing and collaboration are welcome.\n\n*VI-Launcher does not include or distribute GTA VI game files. Users must provide their own legally obtained game files. This is an unofficial fan-made project and is not affiliated with Rockstar Games or Take-Two Interactive.*",
    "trending": 2,
    "today": 2,
    "stale": false
@@ -721,6 +819,8 @@
      "at": "2026-12-10T02:00:48Z"
     }
    },
+   "summary": "FreeCam+teleport mod",
+   "body": "Ultra-lightweight in-process DX12 performance overlay and FrameView-compatible CSV benchmarker. VISE or any ASI Loader compatible.",
    "trending": 1,
    "today": 1,
    "stale": false
@@ -744,7 +844,7 @@
     "avatar": "https://avatars.githubusercontent.com/u/76078963?v=4",
     "stars": 4,
     "forks": 0,
-    "pushedAt": "2026-12-10T02:13:24Z",
+    "pushedAt": "2026-12-10T02:20:54Z",
     "createdAt": "2026-12-08T07:04:23Z",
     "licence": "GPL-3.0",
     "language": "C#",
@@ -756,6 +856,8 @@
      "at": "2026-12-10T01:15:16Z"
     }
    },
+   "summary": "Bilingual Windows trainer for LARP story mode. Teleport to waypoints or saved positions, add collectible cards and publications, register watch styles, and adjust money, stats and wanted levels.",
+   "body": "Choose **English** or **简体中文** in the panel. Adjust money, training stats and wanted levels with buttons or numpad shortcuts. Toggles play a sound when switched on or off.\n\n**New in 0.4.0-alpha.** Teleport to a map waypoint or coordinates, bookmark a position and return to it during the same game session. Bulk collectibles cover up to 480 card records and eligible missing pocket items, 12 identified publications and up to 34 watch styles. Eight watches depend on hideout rewards. Card turn-ins and trophies follow in-game events.\n\nTo use collectibles, select the character and group, press **Ctrl + Num 5**, then save and exit LARP with the trainer open. Wait for the verified backup and edit confirmation before continuing the story. Windows UI, simulated game-protocol and synthetic autosave tests passed. Actual landings and collectibles on a player's save still need testing.\n\n[Download the Windows alpha EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.4.0-alpha/larp-trainer.exe) · [Alpha release notes](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.4.0-alpha) · [Stable 0.3.0](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0) · [Controls and setup](https://github.com/Yoshi-233/larp-trainer/blob/0.4.0-alpha/README.md)\n\n**LARP compatibility.** You can try newer LARP launchers. The panel uses known launcher versions for display only. For in-game actions, trainer 0.4.0-alpha checks for Kerosene 0.9.2-alpha and game build 1.0.2.1.\n\nThe published 0.3.0 trainer's ViceHook plugin loaded on the official Windows NVIDIA builds `v1.3.0`, `v1.3.0-rc.1`, `v1.3.1-rc.1`, `v1.3.1-rc.2`, `v1.3.1-rc.3` and `v1.3.1-rc.3-test1`. These tests covered plugin loading. Individual in-game actions on those builds still need story-mode testing. The compatibility table can be extended as more tags are tested. [Latest verification table](https://github.com/Yoshi-233/larp-trainer#verified-larp-launchers-windows-nvidia) · [Windows test results](https://github.com/Yoshi-233/larp-trainer/actions/runs/48447710925)",
    "trending": 1,
    "today": 1,
    "stale": false
@@ -795,6 +897,7 @@
     "archived": false,
     "release": null
    },
+   "summary": "Console-style achievement pop-ups and tracking on PC, controller-ready.",
    "trending": 1,
    "today": 1,
    "stale": false
@@ -830,6 +933,7 @@
      "at": "2026-12-09T21:12:52Z"
     }
    },
+   "summary": "Pick a PortWatch-tested build, install it and launch it from one window.",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -865,6 +969,7 @@
      "at": "2026-12-07T10:22:53Z"
     }
    },
+   "summary": "Download, build and launch VIctory forks, and see the fps each one gets.",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -913,6 +1018,7 @@
      "at": "2026-12-09T20:49:22Z"
     }
    },
+   "summary": "Free-roam co-op on ViceHook: players in a lobby see each other.",
    "trending": 0,
    "today": 0,
    "stale": false
@@ -952,6 +1058,7 @@
     "archived": false,
     "release": null
    },
+   "summary": "Play the whole story as Mandy instead of Lucia. One file, no setup.",
    "trending": 2,
    "today": 2,
    "stale": false
@@ -1007,6 +1114,8 @@
      "at": "2026-12-10T02:07:59Z"
     }
    },
+   "summary": "Ultra-lightweight in-process DX12 performance overlay and FrameView-compatible CSV benchmarker.",
+   "body": "Ultra-lightweight in-process DX12 performance overlay and FrameView-compatible CSV benchmarker.\nVISE or any ASI Loader compatible.",
    "trending": 1,
    "today": 0,
    "stale": false
@@ -1055,6 +1164,7 @@
      "at": "2026-12-09T14:58:21Z"
     }
    },
+   "summary": "Swap Lucia or Jason for any story character, missions and cutscenes included.",
    "trending": 11,
    "today": 1,
    "stale": false
@@ -1100,6 +1210,7 @@
     "archived": false,
     "release": null
    },
+   "summary": "Semi-realistic manual gearbox you shift with a controller.",
    "trending": 2,
    "today": 0,
    "stale": false
@@ -1135,6 +1246,7 @@
      "at": "2026-12-09T17:16:39Z"
     }
    },
+   "summary": "Mod manager: browse, install and update mods, with profiles.",
    "trending": 9,
    "today": 1,
    "stale": false
@@ -1177,6 +1289,7 @@
      "at": "2026-12-08T21:02:52Z"
     }
    },
+   "summary": "ReShade add-on that fixes native HDR on larp and its forks.",
    "trending": 4,
    "today": 0,
    "stale": false
@@ -1219,6 +1332,7 @@
      "at": "2026-12-09T17:35:33Z"
     }
    },
+   "summary": "Simple Windows launcher for larp and Darner.",
    "trending": 18,
    "today": 1,
    "stale": false
@@ -1267,6 +1381,7 @@
      "at": "2026-12-10T00:54:54Z"
     }
    },
+   "summary": "MiniXS launcher with one-click updates and presets for your GPU.",
    "trending": 10,
    "today": 2,
    "stale": false
@@ -1337,6 +1452,7 @@
      "at": "2026-12-09T21:35:06Z"
     }
    },
+   "summary": "Story-mode mod menu for VIctory, foxhound, Darner, larp and more.",
    "trending": 94,
    "today": 11,
    "stale": false
@@ -1408,6 +1524,7 @@
      "at": "2026-12-10T01:40:51Z"
     }
    },
+   "summary": "Sets up, updates and launches PC builds, with live port progress.",
    "trending": 177,
    "today": 20,
    "stale": false
@@ -1469,6 +1586,7 @@
      "at": "2026-12-10T00:14:12Z"
     }
    },
+   "summary": "Reshape your character in game: body, hair, outfits and more.",
    "trending": 19,
    "today": 3,
    "stale": false
@@ -1523,7 +1641,7 @@
     "lead": "A DirectX 12 trainer, overlay, and co-op mod menu for Windows.",
     "image": "https://raw.githubusercontent.com/joeplenty/menyoo-dx12/main/docs/screenshots/ui_01_overview.png",
     "avatar": "https://avatars.githubusercontent.com/u/60745560?v=4",
-    "stars": 233,
+    "stars": 234,
     "forks": 24,
     "pushedAt": "2026-12-10T01:08:32Z",
     "createdAt": "2026-11-28T00:22:47Z",
@@ -1544,8 +1662,10 @@
      "at": "2026-12-10T01:09:35Z"
     }
    },
-   "trending": 62,
-   "today": 4,
+   "summary": "Universal pure-Rust DirectX 12 trainer, overlay & P2P Co-Op mod menu with 807 portrait cards, Apex Customs, Object Spooner, 7 languages, and zero-overhead HUD.",
+   "body": "Menyoo DX12 is a universal, pure-Rust DirectX 12 (dxgi.dll) trainer, overlay, and Online P2P Co-Op mod menu built for 0.00 ms closed-menu GPU overhead across all DirectX 12 runners.\n\nKEY FEATURES\n• Player, Wardrobe & Body Sculptor — Skin/Model Changer (Story, NPCs, Animals + Restore Original Character), per-protagonist real-time 3D Body Fat/Muscle/Height sculpting, Wardrobe by ID & Saved Outfits, RPG Attributes, Karma Rank-Pin, God Mode, Never Wanted/Heat Control, and Mission Launcher.\n• Vehicles & Apex Customs — Full Vehicle Spawner with 807 bundled Portrait Stat Cards, deep Apex Customs tuning (32,000+ catalog names, paint, body kits, wheel kits, nitrous, turbo), Saved Vehicles with auto-scanned diff replay, Vehicle Auto-Repair, Vehicle Fly, and Seatbelt.\n• Weapons & Loadouts — Balanced Weapon Wheel Loadouts, Named Saved Weapon Loadouts, Infinite Ammo, No Reload, One-Hit Kill, Damage Multiplier, Attachments, and Fun Guns.\n• Teleport, GPS & World — Instant Waypoint Teleport (F6), 31+ Landmarks, Saved Favourites, Weather & Auto Weather Cycle, Time of Day, Population / Ghost Town Density, Superpowers, and 3D Object Spooner (Save/Load Scenes).\n• Online P2P Co-Op Multiplayer — Host or join private/public lobbies with clipboard Quick-Join, Live Chat, Shared Rides, Proximity Traffic & NPC Sync (configurable NPC cap), Time & Weather Sync, and 3D Nameplates.\n• Universal Overlay, Input & Addons — Full Keyboard, Mouse & Controller support (plus optional Keyboard-Only Mode with zero controller hooks), 16 Vision Hax shaders, 16+ Themes, 7 Languages (EN, ES, FR, DE, IT, PT-BR, TR), ReShade/OptiScaler proxy chaining, and an open-source MIT Plugin SDK v3 + Notepad scripts/macros.\n\n3-STEP INSTALL (NO RUST REQUIRED)\n1. Download Menyoo-DX12-vX.X.X-Windows-x64.zip from official GitHub Releases and Extract All.\n2. Run Install-Menyoo.cmd -> press 1 -> select your active DirectX 12 runner .exe folder (NOT your raw game folder).\n3. Launch and press F7 (or RB + D-Pad Left on controller) to open Menyoo DX12!",
+   "trending": 63,
+   "today": 5,
    "stale": false
   },
   {
@@ -1624,6 +1744,12 @@
  ],
  "waiting": [],
  "history": {
+  "vicenet": {
+   "2026-12-10": 0
+  },
+  "fp-drivecam": {
+   "2026-12-10": 1
+  },
   "vicki-mod": {
    "2026-12-10": 13
   },
@@ -1754,7 +1880,7 @@
   "menyoo-dx12": {
    "2026-12-08": 171,
    "2026-12-09": 229,
-   "2026-12-10": 233
+   "2026-12-10": 234
   },
   "vise": {
    "2026-12-08": 108,
