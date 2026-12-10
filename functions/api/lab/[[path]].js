@@ -2109,19 +2109,19 @@ export async function onRequest(context) {
   const method = req.method;
   if (!env.LAB_DB) return fail(503, 'The Lab is not set up yet.');
   try {
-    if (path === 'login' && method === 'GET') return login(req, env);
-    if (path === 'callback' && method === 'GET') return callback(req, env);
+    if (path === 'login' && method === 'GET') return await login(req, env);
+    if (path === 'callback' && method === 'GET') return await callback(req, env);
     if (path === 'logout' && method === 'POST') {
       const res = json({ ok: true }, 200, { 'Set-Cookie': setCookie('pwlab', '', 0) });
       res.headers.append('Set-Cookie', hintCookie(false));
       return res;
     }
-    if (path === 'me' && method === 'GET') return me(req, env);
+    if (path === 'me' && method === 'GET') return await me(req, env);
     if (path === 'builds' && method === 'GET') return await cachedList(req, env, context, 'builds', builds);
     if (path === 'mods' && method === 'GET') return await cachedList(req, env, context, 'mods', modsList);
-    if (path.startsWith('user/') && method === 'GET') return publicUser(env, path.slice(5).replace(/\D/g, ''));
-    if (path.startsWith('stats/') && method === 'GET') return buildStats(req, env, context, path.slice(6));
-    if (path === 'samples' && method === 'GET') return samples(req, env, context);
+    if (path.startsWith('user/') && method === 'GET') return await publicUser(env, path.slice(5).replace(/\D/g, ''));
+    if (path.startsWith('stats/') && method === 'GET') return await buildStats(req, env, context, path.slice(6));
+    if (path === 'samples' && method === 'GET') return await samples(req, env, context);
     if (['admin/stats', 'admin/mods-queue', 'admin/mod-review', 'admin/claim-review'].includes(path)) {
       // Cross-origin from the local dashboard (localhost:8080/8081), so every answer carries its CORS headers.
       const cors = dashboardCors(req);
@@ -2143,12 +2143,12 @@ export async function onRequest(context) {
     }
     if (path.startsWith('admin/')) {
       if (!isAdmin(req, env)) return fail(401, 'Not allowed');
-      if (path === 'admin/export' && method === 'GET') return adminExport(req, env);
-      if (path === 'admin/apply' && method === 'POST') return adminApply(req, env);
+      if (path === 'admin/export' && method === 'GET') return await adminExport(req, env);
+      if (path === 'admin/apply' && method === 'POST') return await adminApply(req, env);
       if (path === 'admin/roles' && method === 'POST') return json(await syncRoles(env, 8));
-      if (path === 'admin/evidence' && method === 'GET') return adminEvidence(env);
-      if (path === 'admin/leaderboard' && method === 'GET') return adminLeaderboard(req, env);
-      if (path === 'admin/fluxer' && method === 'POST') return adminFluxer(req, env);
+      if (path === 'admin/evidence' && method === 'GET') return await adminEvidence(env);
+      if (path === 'admin/leaderboard' && method === 'GET') return await adminLeaderboard(req, env);
+      if (path === 'admin/fluxer' && method === 'POST') return await adminFluxer(req, env);
       if (path === 'admin/action' && method === 'POST') return await dropLists(req, await adminAction(req, env));
       return fail(404, 'Not found');
     }
@@ -2165,12 +2165,12 @@ export async function onRequest(context) {
       if (path === 'mod-claim') return await dropLists(req, await modClaim(req, env, user));
       if (path === 'mod-like') return await dropLists(req, await modLike(req, env, user));
       if (!(await stillMember(env, user.id))) return fail(403, `Only members of the PortWatch Lab server on Fluxer can send anything${env.LAB_INVITE_URL ? `. Join here: ${env.LAB_INVITE_URL}` : '.'}`);
-      if (path === 'rig') return saveRig(req, env, user, context);
+      if (path === 'rig') return await saveRig(req, env, user, context);
       if (path === 'report') return await dropLists(req, await submitReport(req, env, user, context));
       if (path === 'nominate') return await dropLists(req, await nominate(req, env, user, context));
       if (path === 'endorse') return await dropLists(req, await endorse(req, env, user, context));
       if (path === 'unendorse') return await dropLists(req, await unendorse(req, env, user));
-      if (path === 'flag') return flagBuild(req, env, user, context);
+      if (path === 'flag') return await flagBuild(req, env, user, context);
       if (path === 'mod-nominate') return await dropLists(req, await modNominate(req, env, user, context));
       if (path === 'mod-endorse') return await dropLists(req, await modEndorse(req, env, user, context, false));
       if (path === 'mod-unendorse') return await dropLists(req, await modEndorse(req, env, user, context, true));
@@ -2180,6 +2180,7 @@ export async function onRequest(context) {
     }
     return fail(404, 'Not found');
   } catch (err) {
-    return fail(500, 'Something went wrong on our side.', { detail: String(err?.message || err).slice(0, 200) });
+    console.error('PortWatch Lab request failed', err);
+    return fail(500, 'Something went wrong on our side.');
   }
 }
