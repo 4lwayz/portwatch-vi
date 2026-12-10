@@ -9,7 +9,10 @@ import { buildSite, changedUrls, indexNowPayload, SITE_URL } from './lib/site-bu
 
 const out = process.argv[2] || '_site';
 const data = JSON.parse(await readFile('data/tracker.json', 'utf8'));
-const { files, entries } = buildSite(data);
+// The mods catalogue's data (scripts/update-mods.mjs), for one page per mod. A missing or broken file only skips them.
+let mods = null;
+try { mods = JSON.parse(await readFile('data/mods.json', 'utf8')); } catch (err) { console.log(`No mod pages: ${err.message}`); }
+const { files, entries } = buildSite(data, mods);
 
 for (const [path, content] of Object.entries(files)) {
   const target = join(out, path);

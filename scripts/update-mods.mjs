@@ -141,6 +141,8 @@ for (const m of api.mods || []) {
     id: m.id, name: m.name, repo: info?.fullName || m.repo, category: m.category, also: m.also || [],
     listedAt: m.listedAt ? new Date(m.listedAt).toISOString() : null, createdAt: new Date(m.createdAt).toISOString(),
     likes: m.likes, works: m.works, endorsePoints: m.endorsePoints, gh: info && !info.gone ? info : null,
+    // Staff or developer card text and page description, for the static mod pages (scripts/lib/site-build.mjs).
+    summary: m.summary || undefined, body: m.body || undefined,
   };
   if (info?.gone) entry.hidden = 'gone';
   if (m.status === 'nominated') { waiting.push(entry); continue; }
