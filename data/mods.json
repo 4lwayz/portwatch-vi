@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T02:13:57.671Z",
+ "updated": "2026-12-10T02:14:35.927Z",
  "pick": {
   "id": "kerosene",
   "day": "2026-12-10",
@@ -11,6 +11,41 @@
  },
  "testers": 70,
  "mods": [
+  {
+   "id": "vicki-mod",
+   "name": "vicki-mod",
+   "repo": "Sweet-Victory/vicki-mod",
+   "category": "fun",
+   "also": [],
+   "listedAt": "2026-12-10T02:14:10.949Z",
+   "createdAt": "2026-12-10T02:14:10.949Z",
+   "likes": 0,
+   "works": [],
+   "endorsePoints": 0,
+   "gh": {
+    "fullName": "Sweet-Victory/vicki-mod",
+    "description": "The Vicki Mod: play as Vicky in place of Lucia. A source-level modification of Darner",
+    "lead": "Play the whole game as Vicki in place of Lucia: her own face, freckles, tattoos, hair and outfits, with Lucia's moves, voice, phone, missions and cutscenes unchanged. Jason stays himself.",
+    "image": "https://raw.githubusercontent.com/Sweet-Victory/vicki-mod/main/images/vicky-apartment.jpg",
+    "avatar": "https://avatars.githubusercontent.com/u/98639936?v=4",
+    "stars": 13,
+    "forks": 0,
+    "pushedAt": "2026-12-10T01:24:01Z",
+    "createdAt": "2026-12-03T17:45:25Z",
+    "licence": "GPL-3.0",
+    "language": "Rust",
+    "topics": [],
+    "homepage": null,
+    "archived": false,
+    "release": {
+     "tag": "alpha-5.0",
+     "at": "2026-12-10T01:23:38Z"
+    }
+   },
+   "trending": 0,
+   "today": 0,
+   "stale": false
+  },
   {
    "id": "spotify-radio-kerosene",
    "name": "Spotify Radio",
@@ -1589,6 +1624,9 @@
  ],
  "waiting": [],
  "history": {
+  "vicki-mod": {
+   "2026-12-10": 13
+  },
   "spotify-radio-kerosene": {
    "2026-12-10": 0
   },
