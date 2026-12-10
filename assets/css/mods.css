@@ -246,13 +246,14 @@
 .mod-card-head { display: flex; gap: 12px; align-items: flex-start; }
 .mod-card-head .mod-ic { width: 56px; height: 56px; border-radius: 14px; margin-top: 1px; }
 .mod-card-head .mod-ic svg { width: 26px; height: 26px; }
-.mod-card-head > div { flex: 1; min-width: 0; }
+.mod-card-head > div:not(.mod-card-head-right) { flex: 1; min-width: 0; }
 .mod-title-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
 .mod-card h3 { margin: 0; display: inline; font-size: 16.5px; }
 .mod-author { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .mod-author b { font-weight: 600; color: var(--ink-2); }
 .mod-card .mod-blurb { -webkit-line-clamp: 2; margin: 4px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
 .mod-card-head-right { display: flex; align-items: center; gap: 4px; flex: none; }
+.mod-card-head-right:not(:has(*)) { display: none; } /* empty for most visitors; it used to take a third of the header */
 
 /* Tag pills row (works-on ports + licence/topics) */
 .mod-pills-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
