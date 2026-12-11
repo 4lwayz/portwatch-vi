@@ -2,6 +2,7 @@
 // the Lab's real reports (GET /api/lab/samples) by assets/js/fps-estimate.js, with how accurate each estimate has
 // been on real testers. Specs live in the address bar's #hash (never sent to a server) and in localStorage.
 import { GPUS, CPUS, guessGpu } from './lab-hardware.js';
+import { hardwarePicker } from './fps-hardware-picker.js';
 import { labNotice, LAB_PLATFORMS, labSystemMark, osFamily } from './lab-engine.js';
 import { hasSessionHint } from './lab-session.js';
 import { readSamples, fitHardware, machine, estimate, backtest, confidence, pooled } from './fps-estimate.js';
@@ -38,10 +39,10 @@ const ago = (at) => {
 const CONF_WORD = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
 
 // ---------- the form ----------
-const vendorGroups = ['NVIDIA', 'AMD', 'Intel'].map((v) => `<optgroup label="${v}">${GPUS.filter((g) => g.vendor === v).map((g) => `<option>${esc(g.name)}</option>`).join('')}</optgroup>`).join('');
-form.gpu.innerHTML = `<option value="">Pick your card</option>${vendorGroups}`;
-const cpuGroup = (label, test) => `<optgroup label="${label}">${CPUS.filter((c) => test(c.name)).map((c) => c.name).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map((n) => `<option>${esc(n)}</option>`).join('')}</optgroup>`;
-form.cpu.innerHTML = `<option value="">Not sure</option>${cpuGroup('AMD', (n) => /^(Ryzen|Threadripper)/.test(n))}${cpuGroup('Intel', (n) => /^(Core|Xeon|Celeron)/.test(n))}`;
+const setGpu = hardwarePicker(form.gpu, GPUS, 'Pick your card');
+const cpus = CPUS.map(({ name }) => ({ name, vendor: /^(Ryzen|Threadripper)/.test(name) ? 'AMD' : 'Intel' }))
+  .sort((a, b) => a.vendor.localeCompare(b.vendor) || a.name.localeCompare(b.name, 'en', { numeric: true }));
+const setCpu = hardwarePicker(form.cpu, cpus, 'Not sure');
 form.ram.innerHTML = `<option value="">Not sure</option>${RAMS.map((r) => `<option value="${r}">${r} GB</option>`).join('')}`;
 
 function detectGpu() {
@@ -58,8 +59,9 @@ function readForm() {
   return { gpu: form.gpu.value, cpu: form.cpu.value, ram: form.ram.value, os: form.os.value, rt: form.rt.value };
 }
 function fillForm(spec) {
-  const pick = (sel, v) => { if (v != null && [...sel.options].some((o) => (o.value || o.text) === String(v))) sel.value = String(v); };
-  pick(form.gpu, spec.gpu); pick(form.cpu, spec.cpu); pick(form.ram, spec.ram);
+  setGpu(spec.gpu);
+  setCpu(spec.cpu);
+  if ([...form.ram.options].some((o) => o.value === String(spec.ram))) form.ram.value = String(spec.ram);
   if (spec.os === 'Windows' || spec.os === 'Linux') form.os.value = spec.os;
   if (spec.rt === 'on' || spec.rt === 'off') form.rt.value = spec.rt;
 }

@@ -35,14 +35,28 @@
 
   <form class="card spec" id="spec" autocomplete="off">
     <div class="spec-grid">
-      <label class="field gpu-field">
-        <span class="field-label">Graphics card <em id="gpu-detected" class="tag" hidden title="Read from your browser on this page. Nothing is sent anywhere.">Detected</em></span>
-        <select name="gpu" required></select>
-      </label>
-      <label class="field">
-        <span class="field-label">Processor</span>
-        <select name="cpu"></select>
-      </label>
+      <div class="field gpu-field">
+        <label class="field-label" for="gpu-search">Graphics card <em id="gpu-detected" class="tag" hidden title="Read from your browser on this page. Nothing is sent anywhere.">Detected</em></label>
+        <div class="hardware-picker">
+          <input id="gpu-search" type="text" role="combobox" aria-required="true" aria-autocomplete="list" aria-expanded="false" aria-controls="gpu-options" placeholder="Search graphics cards" spellcheck="false">
+          <input type="hidden" name="gpu">
+          <div class="hardware-menu" hidden>
+            <div id="gpu-options" role="listbox" aria-label="Graphics cards"></div>
+            <div class="hardware-empty" role="status"></div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="cpu-search">Processor</label>
+        <div class="hardware-picker">
+          <input id="cpu-search" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cpu-options" placeholder="Search CPUs" spellcheck="false">
+          <input type="hidden" name="cpu">
+          <div class="hardware-menu" hidden>
+            <div id="cpu-options" role="listbox" aria-label="Processors"></div>
+            <div class="hardware-empty" role="status"></div>
+          </div>
+        </div>
+      </div>
       <label class="field">
         <span class="field-label">RAM</span>
         <select name="ram"></select>
