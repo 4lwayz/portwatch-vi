@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T19:14:38.319Z",
+ "updated": "2026-12-11T19:16:00.551Z",
  "pick": {
   "id": "menyoo-dx12",
   "day": "2026-12-11",
@@ -14,7 +14,7 @@
  "mods": [
   {
    "id": "leonida-patrol",
-   "name": "leonida-patrol",
+   "name": "Leonida Patrol",
    "repo": "Zockernext/leonida-patrol",
    "category": "fun",
    "also": [],
@@ -46,7 +46,7 @@
   },
   {
    "id": "gta-6-custom-radio-station",
-   "name": "GTA-6-Custom-Radio-Station",
+   "name": "Custom Radio Station",
    "repo": "kunaiss/GTA-6-Custom-Radio-Station",
    "category": "fun",
    "also": [],
@@ -81,7 +81,7 @@
   },
   {
    "id": "furrvi-launcher",
-   "name": "furrVI-launcher",
+   "name": "FurrVI",
    "repo": "furrVIco/furrVI-launcher",
    "category": "launchers",
    "also": [],
@@ -116,7 +116,7 @@
   },
   {
    "id": "dispatch-life",
-   "name": "Dispatch-Life",
+   "name": "Dispatch Life",
    "repo": "HUKZSH/Dispatch-Life",
    "category": "fun",
    "also": [],
@@ -186,7 +186,7 @@
   },
   {
    "id": "scorpion-youtube-phone",
-   "name": "scorpion-youtube-phone",
+   "name": "Scorpion YouTube Phone",
    "repo": "therealencryptedstudios/scorpion-youtube-phone",
    "category": "fun",
    "also": [],
@@ -259,7 +259,7 @@
   },
   {
    "id": "after-hours-save-editor",
-   "name": "After-Hours-Save-Editor",
+   "name": "After Hours Save Lab",
    "repo": "Luckyyx02/After-Hours-Save-Editor",
    "category": "other",
    "also": [],
@@ -1967,7 +1967,7 @@
    "repoUrl": "https://gitlab.com/WorldSmithVI/WorldSmithTrainerVI",
    "listedAt": "2026-12-10T14:04:31.590Z",
    "createdAt": "2026-12-10T13:06:50.709Z",
-   "likes": 5,
+   "likes": 6,
    "works": [
     {
      "build": "bandaid",
