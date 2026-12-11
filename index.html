@@ -259,10 +259,25 @@
               <option value="fps" data-i18n="race.sortFps">Frame rate</option>
             </select>
           </label>
+          <button class="chip" type="button" id="compare-open" data-i18n="cmp.button">Compare</button>
         </div>
       </div>
       <ol class="race" id="race-list"></ol>
     </section>
+
+    <!-- Compare two builds side by side (#414). Filled by bindCompare in app.js. -->
+    <dialog id="compare" class="cmp" aria-labelledby="cmp-title">
+      <div class="cmp-head">
+        <h2 id="cmp-title" data-i18n="cmp.title">Compare builds</h2>
+        <form method="dialog"><button class="cmp-close" aria-label="Close">×</button></form>
+      </div>
+      <div class="cmp-picks">
+        <label><span data-i18n="cmp.a">Build A</span><select id="cmp-a"></select></label>
+        <span class="cmp-vs" aria-hidden="true">vs</span>
+        <label><span data-i18n="cmp.b">Build B</span><select id="cmp-b"></select></label>
+      </div>
+      <table class="cmp-table"><tbody id="cmp-body"></tbody></table>
+    </dialog>
 
     <section class="wrap section changes-section" id="changes" aria-labelledby="changes-title">
       <div class="changes-card card">

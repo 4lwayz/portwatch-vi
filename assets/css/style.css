@@ -1255,3 +1255,27 @@ a.story { text-decoration: none; }
 .effort.has-stats { border-color: color-mix(in srgb, var(--lab-accent) 40%, var(--line)); box-shadow: var(--shadow-lg); }
 @media (prefers-reduced-motion: reduce) { .bs-wrap, .bs-wrap .bs, .stats-btn .chev { transition: none; } }
 @media (max-width: 640px) { .stat-chips { margin-left: 0; } }
+
+/* Compare two builds (#414): a dialog with two build lists and a side-by-side table. */
+.cmp {
+  width: min(680px, 92vw);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+.cmp::backdrop { background: rgba(13, 14, 20, .45); }
+.cmp-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px 0; }
+.cmp-head h2 { margin: 0; font-family: var(--display); font-size: 20px; }
+.cmp-close { border: 0; background: none; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; padding: 2px 8px; border-radius: 8px; }
+.cmp-close:hover { background: var(--soft); color: var(--ink); }
+.cmp-picks { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 16px 22px; }
+.cmp-picks label { display: flex; flex-direction: column; gap: 6px; flex: 1 1 200px; font-size: 12px; color: var(--muted); }
+.cmp-picks select { font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--input-line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.cmp-vs { color: var(--faint); font-size: 12px; padding-bottom: 10px; }
+.cmp-table { width: 100%; border-collapse: collapse; }
+.cmp-table th, .cmp-table td { padding: 9px 22px; text-align: left; font-size: 13px; border-top: 1px solid var(--line); }
+.cmp-table th { color: var(--muted); font-weight: 500; width: 34%; }
+.cmp-table td { font-variant-numeric: tabular-nums; }

@@ -1049,6 +1049,7 @@ function bindControls() {
     if (card && ev.target.closest('[data-bs-retry]')) { card.querySelector('.bs').dataset.state = ''; toggleStats(card, true, false); }
   });
   setRunsOn(state.gpu, state.os, false); // the race was drawn with the remembered pick already
+  bindCompare();
 
   // Avatar fallbacks without inline handlers.
   document.addEventListener('error', (ev) => {
@@ -1080,6 +1081,53 @@ function bindControls() {
     tip.style.left = `${x}px`;
     tip.style.top = `${ev.clientY + 16}px`;
   });
+}
+
+/* ---------- Compare two builds (#414) ----------
+   A dialog with two build lists and the card figures side by side. It reads the same ranked views
+   the race draws, so an RT mode change is picked up whenever it is opened. */
+function bindCompare() {
+  const dlg = $('#compare'), a = $('#cmp-a'), b = $('#cmp-b'), body = $('#cmp-body'), open = $('#compare-open');
+  if (!dlg || !a || !b || !body || !open) return;
+  const figure = (v, key) => {
+    const g = v.gta || {}, L = v.lab || {};
+    const mem = (gb, atLeast) => `${gb} GB${atLeast ? ` (${t('cmp.atLeast')})` : ''}`;
+    switch (key) {
+      case 'score': return L.score != null ? `${pct(L.score)}%` : '–';
+      case 'reached': return L.reached ? msLabel(L.reached) : '–';
+      case 'testers': return v.testers.toLocaleString(locale());
+      case 'reports': return tn('bs.reports', v.reports || 0);
+      case 'fps': return g.fps != null ? t('labCard.fps', { n: g.fps }) : '–';
+      case 'range': return v.fpsRange ? `${v.fpsRange[0]}–${v.fpsRange[1]} fps` : '–';
+      case 'vram': return g.vramGb != null ? mem(g.vramGb, v.memoryAtLeast?.vram) : '–';
+      case 'ram': return g.ramGb != null ? mem(g.ramGb, v.memoryAtLeast?.ram) : '–';
+      default: return '–';
+    }
+  };
+  const ROWS = [
+    ['cmp.score', 'score'], ['cmp.reached', 'reached'], ['ov.testers', 'testers'], ['cmp.reports', 'reports'],
+    ['bs.rowFps', 'fps'], ['cmp.range', 'range'], ['cmp.vram', 'vram'], ['cmp.ram', 'ram'],
+  ];
+  const draw = () => {
+    const { ranked } = labViews(state.rt);
+    const va = ranked.find((v) => v.id === a.value), vb = ranked.find((v) => v.id === b.value);
+    body.innerHTML = ROWS.map(([label, key]) =>
+      `<tr><th scope="row">${esc(t(label))}</th><td>${esc(va ? figure(va, key) : '–')}</td><td>${esc(vb ? figure(vb, key) : '–')}</td></tr>`).join('');
+  };
+  const fill = () => {
+    const { ranked } = labViews(state.rt);
+    const keepA = a.value, keepB = b.value;
+    const opts = ranked.map((v, i) => `<option value="${esc(v.id)}">${i + 1}. ${esc(v.name)}</option>`).join('');
+    a.innerHTML = opts;
+    b.innerHTML = opts;
+    a.value = ranked.some((v) => v.id === keepA) ? keepA : (ranked[0]?.id ?? '');
+    b.value = ranked.some((v) => v.id === keepB) && keepB !== a.value ? keepB : (ranked.find((v) => v.id !== a.value)?.id ?? '');
+    draw();
+  };
+  open.addEventListener('click', () => { fill(); dlg.showModal(); });
+  // The two lists never show the same build.
+  a.addEventListener('change', () => { if (a.value === b.value) b.value = labViews(state.rt).ranked.find((v) => v.id !== a.value)?.id ?? ''; draw(); });
+  b.addEventListener('change', () => { if (b.value === a.value) a.value = labViews(state.rt).ranked.find((v) => v.id !== b.value)?.id ?? ''; draw(); });
 }
 
 let io;
