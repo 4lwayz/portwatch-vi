@@ -339,11 +339,17 @@ async function main() {
     .then((r) => (r.ok ? r.json() : null)).catch(() => null);
   // Translations load alongside the data; initI18n never throws and falls back to English.
   const [res, c] = await Promise.all([
-    fetch(`data/tracker.json`, { cache: 'no-cache' }),
+    // The slim copy of tracker.json (scout bookkeeping left out, see scripts/slim-tracker.mjs); the full
+    // file stays at data/tracker.json, which the footer links to. tracker-site.json only exists after
+    // the build step, so fall back to the full file when serving the repo root locally.
+    fetch(`data/tracker-site.json?ts=${Math.floor(Date.now() / 6e4)}`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r : fetch(`data/tracker.json`, { cache: 'no-cache' })))
+      .catch(() => fetch(`data/tracker.json`, { cache: 'no-cache' }).catch(() => null)),
     community,
     initI18n(),
   ]);
   renderSponsor().catch((err) => console.warn('Sponsor placements skipped:', err));
+  if (!res || !res.ok) throw new Error('tracker data unavailable (for local dev, run: node scripts/slim-tracker.mjs _site)');
   const data = await res.json();
   state.data = data;
   for (const e of data.efforts) Object.assign(e, { _s: scoreEffort(e) });
