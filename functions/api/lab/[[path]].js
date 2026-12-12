@@ -372,7 +372,9 @@ function ensureSource(env) {
 // A change made through the API drops the copies at that location (dropLists), so whoever made it sees it at once.
 const LIST_TTL = 60e3;
 const listKey = (req, path) => new Request(new URL(`/api/lab/_list/${path}`, req.url).toString());
-async function cachedList(req, env, ctx, path, make) {
+// Share a refresh among requests in this isolate and keep the result reusable.
+const listRefreshes = new Map();
+async function cachedList(req, env, path, make) {
   const cache = globalThis.caches?.default;
   const key = listKey(req, path);
   const reply = (body, source) => new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'X-Lab-Cache': source } });
@@ -380,17 +382,43 @@ async function cachedList(req, env, ctx, path, make) {
   try { old = (cache && await cache.match(key)) || null; } catch { /* a cache problem must not stop the answer */ }
   const at = Date.now();
   if (old && at - Number(old.headers.get('X-Lab-At')) < LIST_TTL) return reply(old.body, 'cache');
-  let body;
-  try { body = await (await make(req, env)).text(); } catch (err) {
+  let refresh = listRefreshes.get(key.url);
+  if (!refresh) {
+    refresh = {};
+    refresh.result = (async () => {
+      const body = await (await make(req, env)).text();
+      if (cache && listRefreshes.get(key.url) === refresh) {
+        refresh.write = cache.put(key, new Response(body, {
+          headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Lab-At': String(Date.now()) },
+        })).catch(() => {});
+        await refresh.write;
+      }
+      return body;
+    })().finally(() => {
+      if (listRefreshes.get(key.url) === refresh) listRefreshes.delete(key.url);
+    });
+    listRefreshes.set(key.url, refresh);
+  }
+  try {
+    return reply(await refresh.result, 'fresh');
+  } catch (err) {
     if (old) return reply(old.body, 'old');
     throw err;
   }
-  if (cache) ctx.waitUntil(cache.put(key, new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Lab-At': String(at) } })).catch(() => {}));
-  return reply(body, 'fresh');
 }
 async function dropLists(req, res) {
+  if (!res.ok) return res;
   const cache = globalThis.caches?.default;
-  if (cache && res.ok) await Promise.all(['builds', 'mods'].map((p) => cache.delete(listKey(req, p)))).catch(() => {});
+  await Promise.all(['builds', 'mods'].map(async (path) => {
+    const key = listKey(req, path);
+    const refresh = listRefreshes.get(key.url);
+    listRefreshes.delete(key.url);
+    if (cache) {
+      // If the old refresh was already writing to the cache, remove that write too.
+      await refresh?.write;
+      await cache.delete(key).catch(() => {});
+    }
+  }));
   return res;
 }
 
@@ -2155,8 +2183,8 @@ export async function onRequest(context) {
       return res;
     }
     if (path === 'me' && method === 'GET') return me(req, env);
-    if (path === 'builds' && method === 'GET') return await cachedList(req, env, context, 'builds', builds);
-    if (path === 'mods' && method === 'GET') return await cachedList(req, env, context, 'mods', modsList);
+    if (path === 'builds' && method === 'GET') return await cachedList(req, env, 'builds', builds);
+    if (path === 'mods' && method === 'GET') return await cachedList(req, env, 'mods', modsList);
     if (path.startsWith('user/') && method === 'GET') return publicUser(env, path.slice(5).replace(/\D/g, ''));
     if (path.startsWith('stats/') && method === 'GET') return buildStats(req, env, context, path.slice(6));
     if (path === 'samples' && method === 'GET') return samples(req, env, context);
