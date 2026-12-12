@@ -161,9 +161,6 @@ $$;
 alter table public.threads enable row level security;
 alter table public.posts enable row level security;
 revoke all on public.threads, public.posts from anon, authenticated;
-grant select (id, board, title, body, author, status, flag_reason, reply_count, created_at, last_activity) on public.threads to anon, authenticated;
-grant select (id, thread_id, body, author, status, flag_reason, created_at, like_count) on public.posts to anon, authenticated;
-grant update (status) on public.threads, public.posts to authenticated;
 
 drop policy if exists "read visible threads" on public.threads;
 create policy "read visible threads" on public.threads for select to anon, authenticated using (status = 'visible' or public.is_admin());
@@ -175,7 +172,6 @@ drop policy if exists "admins moderate posts" on public.posts;
 create policy "admins moderate posts" on public.posts for update to authenticated using (public.is_admin()) with check (public.is_admin());
 
 revoke all on function public.create_thread(text, text, text, text), public.create_post(uuid, text, text), public.board_stats() from public;
-grant execute on function public.create_thread(text, text, text, text), public.create_post(uuid, text, text), public.board_stats() to anon, authenticated;
 
 -- ---------- Likes on replies ----------
 -- One like per browser per reply: voter is a salted hash of the reply and a random token kept in that browser,
@@ -239,7 +235,6 @@ begin
   return json_build_object('liked', p_liked, 'likes', (select like_count from public.posts where id = p_post));
 end $$;
 revoke all on function public.set_post_like(uuid, uuid, boolean) from public;
-grant execute on function public.set_post_like(uuid, uuid, boolean) to anon, authenticated;
 notify pgrst, 'reload schema';
 
 -- ---------- Anonymous page views (no cookies, no IPs) ----------
@@ -412,3 +407,9 @@ end $$;
 grant usage on schema public to service_role;
 grant select on public.threads, public.posts, public.admins, public.pageviews to service_role;
 grant update (status) on public.threads, public.posts to service_role;
+
+-- Keep the retired board closed when provisioning or reapplying this schema.
+revoke execute on function public.create_thread(text, text, text, text) from public, anon, authenticated;
+revoke execute on function public.create_post(uuid, text, text) from public, anon, authenticated;
+revoke execute on function public.set_post_like(uuid, uuid, boolean) from public, anon, authenticated;
+revoke execute on function public.board_stats() from public, anon, authenticated;
