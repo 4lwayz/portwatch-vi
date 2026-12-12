@@ -1144,14 +1144,17 @@
       "target": "GTA VI only",
       "summary": "An NVIDIA fork of VIctory on readmet3xt-lab's foxhound, with DLSS, frame generation and an in-game settings menu. PortWatch has verified it: about as playable as the leaders, at 20 fps without frame generation and without crashes.",
       "highlights": [
-        "Platform in its README: GeForce RTX 5070 12 GB, Ryzen 7 9800X3D, 64 GB RAM, Windows 11",
-        "20 fps without frame generation, no crashes, verified by PortWatch. README: 26-30 fps in the opening",
-        "DLSS upscaling and frame generation, 2x to 6x on RTX 50 cards, switched from an in-game F1 menu"
+        "Platform line in its README: RTX 5070 12 GB, Ryzen 7 9800X3D, 64 GB RAM",
+        "20 fps without frame generation, no crashes (PortWatch). On an 8 GB laptop card (RTX 4060 Laptop, 32 GB RAM): 24-26 fps at 1440p DLSS Balanced, 26-30 fps at 1080-to-1440p DLSS Performance",
+        "DLSS upscaling and DLSS-G frame generation; DLSS-G additionally needs Hardware-accelerated GPU scheduling on Windows 11, and runs on RTX 40 laptops once it is on",
+        "FSR 3 frame generation works when the FidelityFX DLLs sit beside the exe (fallback when DLSS-G is unavailable)",
+        "Newest release v2026.11.30.03 (2026-11-30T18:19Z); the board's 2026-11-27 assessment predates roughly 3,750 upstream commits"
       ],
       "blockers": [
         "No ray tracing by default; switching it on gives about 3 fps and a broken picture",
-        "Stutters, worst on a first run while shaders compile; frame generation needs an RTX 40 or later",
-        "Mostly foxhound's code; its release exe is unsigned and can't be checked against the source, so build it yourself"
+        "Stutters, worst on a first run while shaders compile; frame generation needs Hardware-accelerated GPU scheduling (one reboot)",
+        "Mostly foxhound's code; its release exe is unsigned and can't be checked against the source, so build it yourself",
+        "Without frame generation, use --no-framegen-ready: --framegen 0 still enables the frame-generation path, and an F1-menu save overrides the command line"
       ],
       "provenOn": null,
       "gta": {
