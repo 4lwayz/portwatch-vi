@@ -60,7 +60,7 @@ const ICON = {
 
 // The race's "Runs on" filter (owner, 2026-12-01): one card brand and one system at most, remembered on this
 // browser so a visitor picks their PC once.
-const RUNS_ON = { gpu: ['AMD', 'NVIDIA'], os: ['Windows', 'Linux'] };
+const RUNS_ON = { gpu: ['AMD', 'NVIDIA', 'Intel'], os: ['Windows', 'Linux'] };
 const RUNS_ON_KEY = 'pw-runs-on';
 const savedRunsOn = (() => {
   try {
