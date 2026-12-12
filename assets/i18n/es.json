@@ -225,6 +225,8 @@
   "nuked.testersTip": "Personas que lo habían probado en PortWatch Lab.",
 
   "changes.title": "Qué cambió",
+  "changes.showAll": "Mostrar todas las {n} actualizaciones",
+  "changes.collapse": "Contraer",
 
   "race.kicker": "Clasificación",
   "race.title": "La carrera",

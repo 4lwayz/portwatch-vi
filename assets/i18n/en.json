@@ -225,6 +225,8 @@
   "nuked.testersTip": "People who had tested it in PortWatch Lab.",
 
   "changes.title": "What changed",
+  "changes.showAll": "Show all {n} updates",
+  "changes.collapse": "Collapse",
 
   "race.kicker": "Leaderboard",
   "race.title": "The race",
