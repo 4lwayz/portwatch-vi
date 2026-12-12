@@ -84,11 +84,15 @@ async function limited(env, what, who) {
   const [max, windowMs] = LIMITS[what];
   const key = `${what}:${who}`;
   const now = Date.now();
-  const row = await env.LAB_DB.prepare('SELECT n, reset_at FROM rate WHERE key = ?').bind(key).first();
-  if (!row || row.reset_at < now) { await env.LAB_DB.prepare('INSERT OR REPLACE INTO rate (key, n, reset_at) VALUES (?, 1, ?)').bind(key, now + windowMs).run(); return false; }
-  if (row.n >= max) return true;
-  await env.LAB_DB.prepare('UPDATE rate SET n = n + 1 WHERE key = ?').bind(key).run();
-  return false;
+  // Reserve one attempt in a single statement so concurrent requests share the same limit.
+  const result = await env.LAB_DB.prepare(`
+    INSERT INTO rate (key, n, reset_at) VALUES (?, 1, ?)
+    ON CONFLICT(key) DO UPDATE SET
+      n = CASE WHEN rate.reset_at < ? THEN 1 ELSE rate.n + 1 END,
+      reset_at = CASE WHEN rate.reset_at < ? THEN excluded.reset_at ELSE rate.reset_at END
+    WHERE rate.reset_at < ? OR rate.n < ?
+  `).bind(key, now + windowMs, now, now, now, max).run();
+  return result.meta.changes === 0;
 }
 
 // For forms that can fail their checks: peek at the limit up front without counting, then count with limited()
