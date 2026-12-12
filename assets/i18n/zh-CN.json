@@ -24,6 +24,7 @@
   "theme.dark": "深色",
 
   "time.justNow": "刚刚",
+  "time.seconds": "{n} 秒前",
   "time.minutes": "{n} 分钟前",
   "time.hours": "{n} 小时前",
   "time.days": "{n} 天前",

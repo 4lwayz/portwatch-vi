@@ -6,6 +6,7 @@ import { coverHtml, articlePath, newsTime, byNewest, noticesHtml } from './news-
 import { fillPinned } from './pinned.js';
 import { renderModsShelf, boardRank } from './mods-shelf.js';
 import { initI18n, t, tr, tn, locale, getLang } from './i18n.js';
+import { agoParts } from './time-ago.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -42,15 +43,10 @@ const stepLabel = (key, step) => tr(`track.${key}.step.${step.v}`, step.label);
 function ago(iso) {
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return '';
-  const s = (Date.now() - ms) / 1000;
-  if (s < 60) return t('time.justNow');
-  const m = s / 60;
-  if (m < 60) return t('time.minutes', { n: Math.round(m) });
-  const h = m / 60;
-  if (h < 24) return t('time.hours', { n: Math.round(h) });
-  const d = h / 24;
-  if (d < 30) return t('time.days', { n: Math.round(d) });
-  return new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  const parts = agoParts((Date.now() - ms) / 1000);
+  if (!parts) return new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  if (parts.unit === 'seconds' && parts.n < 1) return t('time.justNow');
+  return t(`time.${parts.unit}`, { n: parts.n });
 }
 
 const ICON = {
@@ -368,9 +364,18 @@ async function main() {
 }
 
 /* ---------- Meta & hero ---------- */
+let updatedTimer = 0;
 function renderMeta(data) {
-  $('#nav-updated').textContent = t('nav.updated', { ago: ago(data.updated) });
-  $('#nav-updated').title = new Date(data.updated).toLocaleString(locale());
+  const label = $('#nav-updated');
+  label.title = new Date(data.updated).toLocaleString(locale());
+  const showUpdated = () => {
+    const text = t('nav.updated', { ago: ago(data.updated) });
+    if (label.textContent !== text) label.textContent = text;
+  };
+  showUpdated();
+  // The label follows the clock (seconds under a minute, then minutes, hours ...), not just the next reload.
+  clearInterval(updatedTimer);
+  updatedTimer = setInterval(showUpdated, 1000);
   const sc = data.scout || {};
   $('#scout-status').textContent = sc.lastRun
     ? `${t('footer.scoutRun', { ago: ago(sc.lastRun) })}${sc.lastSummary ? `: ${sc.lastSummary}` : ''}`

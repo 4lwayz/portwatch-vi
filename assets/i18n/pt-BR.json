@@ -24,6 +24,7 @@
   "theme.dark": "Escuro",
 
   "time.justNow": "agora mesmo",
+  "time.seconds": "há {n} s",
   "time.minutes": "há {n} min",
   "time.hours": "há {n} h",
   "time.days": "há {n} d",
