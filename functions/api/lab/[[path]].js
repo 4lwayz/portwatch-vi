@@ -231,31 +231,38 @@ async function currentUser(req, env) {
 
 // ---------- routes ----------
 
+// Only the two sign-in entry points can receive an OAuth return. Keep their in-page state.
+function authReturn(value) {
+  if (typeof value !== 'string' || /[\x00-\x1f\x7f]/.test(value)) return '/lab/';
+  return /^\/(lab|mods)\/(?:#.*)?$/.test(value) ? value : '/lab/';
+}
+
 async function login(req, env) {
   const url = new URL(req.url);
   const state = randomToken(16), verifier = randomToken(48);
   const challenge = b64u(await crypto.subtle.digest('SHA-256', enc.encode(verifier)));
   // Back to the Lab, or to the mods catalogue when the sign-in started there (2026-12-08).
-  const wanted = url.searchParams.get('next') || '/lab/';
-  const next = /^\/(lab|mods)\/(?!\/)/.test(wanted) ? wanted : '/lab/';
+  const next = authReturn(url.searchParams.get('next'));
   const auth = new URL(env.FLUXER_AUTHORIZE_URL || `${api(env)}/oauth2/authorize`);
   Object.entries({ response_type: 'code', client_id: env.FLUXER_CLIENT_ID, redirect_uri: `${url.origin}/api/lab/callback`, scope: 'identify', state, code_challenge: challenge, code_challenge_method: 'S256' })
     .forEach(([k, v]) => auth.searchParams.set(k, v));
-  return new Response(null, { status: 302, headers: { Location: auth.toString(), 'Set-Cookie': setCookie('pwlab_oauth', await seal(env, { state, verifier, next, exp: Date.now() + 10 * 60e3 }), 600) } });
+  return new Response(null, { status: 302, headers: { Location: auth.toString(), 'Cache-Control': 'no-store', 'Set-Cookie': setCookie('pwlab_oauth', await seal(env, { state, verifier, next, exp: Date.now() + 10 * 60e3 }), 600) } });
 }
 
 async function callback(req, env) {
   const url = new URL(req.url);
   const saved = await unseal(env, cookie(req, 'pwlab_oauth'));
-  const back = (msg) => new Response(null, { status: 302, headers: { Location: `/lab/#error=${encodeURIComponent(msg)}`, 'Set-Cookie': setCookie('pwlab_oauth', '', 0) } });
+  const back = (msg) => new Response(null, { status: 302, headers: { Location: `/lab/#error=${encodeURIComponent(msg)}`, 'Cache-Control': 'no-store', 'Set-Cookie': setCookie('pwlab_oauth', '', 0) } });
   if (!saved || !sameText(url.searchParams.get('state') || '', saved.state)) return back('Your sign-in expired. Try again.');
   const tok = await fetch(`${api(env)}/oauth2/token`, {
     method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(8000),
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'authorization_code', code: url.searchParams.get('code') || '', redirect_uri: `${url.origin}/api/lab/callback`, code_verifier: saved.verifier, client_id: env.FLUXER_CLIENT_ID, client_secret: env.FLUXER_CLIENT_SECRET }),
   }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!tok?.access_token) return back('Fluxer did not accept the sign-in. Try again.');
-  const me = await fetch(`${api(env)}/oauth2/userinfo`, { headers: { Authorization: `Bearer ${tok.access_token}` } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const me = await fetch(`${api(env)}/oauth2/userinfo`, { headers: { Authorization: `Bearer ${tok.access_token}` }, redirect: 'error', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const uid = String(me?.id || me?.sub || '');
   if (!/^\d{5,30}$/.test(uid)) return back('Could not read your Fluxer account.');
   // Only members of the Lab server can test. Their join date sets how much their first reports count.
@@ -268,7 +275,7 @@ async function callback(req, env) {
   await env.LAB_DB.prepare(`INSERT INTO users (id, name, joined_at, first_seen, updated_at) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET name = excluded.name, joined_at = MIN(COALESCE(users.joined_at, excluded.joined_at), excluded.joined_at), updated_at = excluded.updated_at`).bind(uid, name, joined, now, now).run();
   const session = await seal(env, { u: uid, exp: now + 30 * DAY });
-  const headers = new Headers({ Location: saved.next || '/lab/' });
+  const headers = new Headers({ Location: authReturn(saved.next), 'Cache-Control': 'no-store' });
   headers.append('Set-Cookie', setCookie('pwlab', session, 30 * 86400));
   headers.append('Set-Cookie', hintCookie(true));
   headers.append('Set-Cookie', setCookie('pwlab_oauth', '', 0));
@@ -2150,6 +2157,7 @@ export async function onRequest(context) {
     if (path === 'login' && method === 'GET') return login(req, env);
     if (path === 'callback' && method === 'GET') return callback(req, env);
     if (path === 'logout' && method === 'POST') {
+      if (badOrigin(req, env)) return fail(403, 'Forms must be sent from the Lab page.');
       const res = json({ ok: true }, 200, { 'Set-Cookie': setCookie('pwlab', '', 0) });
       res.headers.append('Set-Cookie', hintCookie(false));
       return res;
