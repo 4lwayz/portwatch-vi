@@ -1199,6 +1199,50 @@
       }
     },
     {
+      "id": "welcome-to-florida",
+      "name": "WelcomeToFlorida",
+      "repo": "GuoqiFish/WelcomeToFlorida",
+      "branch": "main",
+      "tier": "watchlist",
+      "gpu": [
+        "NVIDIA"
+      ],
+      "approach": "Compatibility layer",
+      "target": "GTA VI only",
+      "summary": "Windows compatibility project integrating Kelvaroq and VIctory-NVIDIA. The project's Nov 28 Series S run reached the first fishing mission on an RTX 5060 Laptop. Fixed outdoor samples were slower than the opening scenes. Self-reported.",
+      "highlights": [
+        "Nov 28: 720p to 1080p DLSS Quality, frame generation off; reached the first fishing mission.",
+        "Nov 29: 8.16–10.18 FPS across two fixed outdoor samples on the same RTX 5060 Laptop.",
+        "Single-file launcher with persistent saves, diagnostic logs and selectable upscaling."
+      ],
+      "blockers": [
+        "Uneven outdoor frame pacing and incomplete shadows and material rendering.",
+        "Win10 community runs used local Agility SDK changes; the current release configuration still needs validation.",
+        "Long-session stability and audio continuity remain unverified."
+      ],
+      "provenOn": null,
+      "gta": {
+        "loads": 1,
+        "boots": 1,
+        "menu": 1,
+        "world": 1,
+        "playable": 1,
+        "story": 0.25,
+        "render": 0.5,
+        "fps": 8.16,
+        "stability": "unknown"
+      },
+      "basedOn": [
+        "kelvaroq",
+        "victory-nvidia"
+      ],
+      "verification": "self-reported",
+      "stats": {},
+      "assessedAt": "2026-11-30",
+      "assessedBy": "manual",
+      "claims": []
+    },
+    {
       "id": "belobug",
       "name": "Belobug",
       "repo": null,
@@ -4915,11 +4959,6 @@
     {
       "repo": "sleep10dev/XPORT",
       "reason": "one-commit groundwork drop; by its own README no game has run",
-      "seenAt": "2026-11-25"
-    },
-    {
-      "repo": "GuoqiFish/WelcomeToFlorida",
-      "reason": "small compatibility probe in two commits; nothing run",
       "seenAt": "2026-11-25"
     },
     {
